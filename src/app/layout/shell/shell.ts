@@ -44,7 +44,11 @@ export class Shell {
   );
 
   // Os demais itens entram conforme as fases forem entregues.
-  private readonly itens: ItemMenu[] = [{ rota: '/inicio', rotulo: 'Início', icone: 'home' }];
+  private readonly itens: ItemMenu[] = [
+    { rota: '/inicio', rotulo: 'Início', icone: 'home' },
+    { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
+    { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ['SUPER_ADMIN'] },
+  ];
 
   protected readonly menu = computed(() =>
     this.itens.filter((i) => !i.perfis || this.auth.temPerfil(...i.perfis)),
