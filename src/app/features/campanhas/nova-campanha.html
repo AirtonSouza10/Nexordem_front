@@ -1,0 +1,232 @@
+<div class="cabecalho">
+  <a mat-icon-button [routerLink]="['/eventos', eventoId, 'campanhas']" aria-label="Voltar para as campanhas">
+    <mat-icon>arrow_back</mat-icon>
+  </a>
+  <div class="titulos">
+    <h1>Nova campanha de e-mail</h1>
+    <span class="secundario">{{ evento()?.titulo }}</span>
+  </div>
+</div>
+
+<mat-stepper orientation="vertical" (selectionChange)="mudouPasso($event)" class="passos">
+  <!-- 1. destinatarios -->
+  <mat-step label="Destinatários">
+    <p class="secundario">Marque um ou mais grupos. Quem estiver em mais de um recebe uma vez só.</p>
+    <ul class="grupos">
+      @for (g of grupos; track g.grupo) {
+        <li>
+          <mat-checkbox [checked]="escolhidos().has(g.grupo)" (change)="alternarGrupo(g.grupo, $event.checked)">
+            {{ g.rotulo }}
+          </mat-checkbox>
+          <span class="secundario">{{ g.ajuda }}</span>
+        </li>
+      }
+    </ul>
+
+    <mat-form-field appearance="outline" class="categorias">
+      <mat-label>Só destas categorias (opcional)</mat-label>
+      <mat-select multiple [value]="categoriaIds()" (selectionChange)="mudarCategorias($event.value)">
+        @for (c of categorias(); track c.id) {
+          <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Vale para os grupos de inscritos; a equipe não tem categoria.</mat-hint>
+    </mat-form-field>
+
+    <div class="manual">
+      <button mat-stroked-button type="button" (click)="abrirLista()">
+        <mat-icon>{{ mostrarLista() ? 'expand_less' : 'person_add' }}</mat-icon>
+        Escolher pessoas na lista
+        @if (manuais().size) {
+          ({{ manuais().size }})
+        }
+      </button>
+      @if (mostrarLista()) {
+        @if (candidatos(); as c) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+            <mat-label>Buscar por nome ou e-mail</mat-label>
+            <input matInput [(ngModel)]="busca" />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+          <ul class="lista-pessoas">
+            @for (d of c.destinatarios; track chave(d)) {
+              @if (visivel(d)) {
+                <li>
+                  <mat-checkbox [checked]="manuais().has(chave(d))" (change)="alternarManual(chave(d), $event.checked)">
+                    <span class="nome">{{ d.nome }}</span>
+                    <span class="secundario">{{ d.origem }}{{ d.email ? ' · ' + d.email : '' }}</span>
+                  </mat-checkbox>
+                </li>
+              }
+            } @empty {
+              <li class="secundario">Ninguém inscrito ou na equipe deste evento.</li>
+            }
+          </ul>
+        } @else {
+          <mat-progress-bar mode="indeterminate" />
+        }
+      }
+    </div>
+
+    <div class="total" aria-live="polite">
+      @if (calculando()) {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (resultado(); as r) {
+        <strong>{{ r.recebem }} pessoa(s) recebem</strong>
+        @if (r.ignorados) {
+          <span class="secundario">{{ r.ignorados }} fica(m) de fora (veja na revisão)</span>
+        }
+      }
+    </div>
+    <div class="navegacao">
+      <button mat-flat-button matStepperNext type="button">Próximo</button>
+    </div>
+  </mat-step>
+
+  <!-- 2. conteudo -->
+  <mat-step label="Texto do e-mail">
+    <div class="conteudo">
+      <div class="campos">
+        <mat-form-field appearance="outline">
+          <mat-label>Começar de um modelo (opcional)</mat-label>
+          <mat-select [value]="modeloId" (selectionChange)="usarModelo($event.value)">
+            <mat-option [value]="null">Escrever do zero</mat-option>
+            @for (m of modelos(); track m.id) {
+              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Assunto</mat-label>
+          <input matInput #campoAssunto [(ngModel)]="assunto" maxlength="200" (focus)="focoAssunto()" />
+        </mat-form-field>
+        <quill-editor
+          [(ngModel)]="corpo"
+          [modules]="{ toolbar: barra }"
+          (onEditorCreated)="editorCriado($event)"
+          placeholder="Escreva a mensagem. As variáveis trocam pelos dados de cada pessoa."
+          class="editor-rico"
+        />
+      </div>
+      <div class="variaveis-menu">
+        <button mat-stroked-button type="button" [matMenuTriggerFor]="menuVariaveis">
+          <mat-icon>data_object</mat-icon> Inserir variável
+        </button>
+        <mat-menu #menuVariaveis="matMenu">
+          @for (v of variaveis(); track v.nome) {
+            <button mat-menu-item type="button" (click)="inserir(v.nome)">{{ v.descricao }}</button>
+          }
+        </mat-menu>
+        <p class="secundario">
+          A variável entra onde está o cursor, no assunto ou no texto. Os dados da inscrição ficam vazios para a
+          equipe.
+        </p>
+      </div>
+    </div>
+    <div class="navegacao">
+      <button mat-button matStepperPrevious type="button">Voltar</button>
+      <button mat-flat-button matStepperNext type="button">Próximo</button>
+    </div>
+  </mat-step>
+
+  <!-- 3. anexos -->
+  <mat-step label="Anexos">
+    <mat-slide-toggle [checked]="anexarCertificado()" (change)="mudarAnexarCertificado($event.checked)">
+      Anexar o certificado de cada pessoa
+    </mat-slide-toggle>
+    <p class="secundario">Quem não tiver certificado válido fica de fora do envio e aparece na revisão.</p>
+
+    <h3 class="subtitulo">Anexos extras</h3>
+    <input #arquivo type="file" accept="application/pdf,image/png,image/jpeg" hidden (change)="escolherAnexo($event)" />
+    <button mat-stroked-button type="button" (click)="arquivo.click()"
+      [disabled]="enviandoAnexo() || anexos().length >= maxAnexos">
+      <mat-icon>attach_file</mat-icon> Adicionar arquivo
+    </button>
+    <span class="secundario"> PDF até 10 MB ou imagem até 5 MB; até {{ maxAnexos }} arquivos. Vão para todos.</span>
+    @if (enviandoAnexo()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <ul class="anexos">
+      @for (a of anexos(); track a.id) {
+        <li>
+          <mat-icon>{{ a.contentType === 'application/pdf' ? 'picture_as_pdf' : 'image' }}</mat-icon>
+          <span class="nome">{{ a.nome }}</span>
+          <span class="secundario">{{ a.tamanho / 1024 | number: '1.0-0' }} KB</span>
+          <button mat-icon-button type="button" (click)="removerAnexo(a.id)" aria-label="Remover anexo">
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="navegacao">
+      <button mat-button matStepperPrevious type="button">Voltar</button>
+      <button mat-flat-button matStepperNext type="button">Revisar</button>
+    </div>
+  </mat-step>
+
+  <!-- 4. revisao -->
+  <mat-step label="Revisão e envio">
+    @if (resultado(); as r) {
+      <p class="resumo">
+        <strong>{{ r.recebem }} pessoa(s) recebem.</strong>
+        @if (anexarCertificado()) {
+          Com o certificado de cada uma.
+        }
+        @if (anexos().length) {
+          {{ anexos().length }} anexo(s) extra(s).
+        }
+      </p>
+      @if (ignorados().length) {
+        <details class="ignorados">
+          <summary>{{ ignorados().length }} fica(m) de fora</summary>
+          <ul>
+            @for (d of ignorados(); track chave(d)) {
+              <li><strong>{{ d.nome }}</strong> <span class="secundario">{{ d.motivo }}</span></li>
+            }
+          </ul>
+        </details>
+      }
+    }
+
+    <div class="topo-previa">
+      <h3 class="subtitulo">Como chega</h3>
+      <div class="botoes">
+        <button mat-icon-button type="button" (click)="gerarPrevia(-1)" aria-label="Destinatário anterior"
+          [disabled]="gerandoPrevia()"><mat-icon>chevron_left</mat-icon></button>
+        <span class="secundario">{{ previa()?.dadosDe }}</span>
+        <button mat-icon-button type="button" (click)="gerarPrevia(1)" aria-label="Próximo destinatário"
+          [disabled]="gerandoPrevia()"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </div>
+    @if (gerandoPrevia()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (erroPrevia(); as e) {
+      <p class="aviso erro"><mat-icon>error</mat-icon> {{ e }}</p>
+    }
+    @if (previa(); as p) {
+      <p class="assunto-previa"><span class="secundario">Assunto:</span> {{ p.assunto }}</p>
+      <app-previa-email [html]="p.html" />
+    }
+
+    <h3 class="subtitulo">Quando enviar</h3>
+    <mat-button-toggle-group [(ngModel)]="quando" aria-label="Quando enviar" hideSingleSelectionIndicator>
+      <mat-button-toggle value="agora"><mat-icon>send</mat-icon> Agora</mat-button-toggle>
+      <mat-button-toggle value="agendar"><mat-icon>schedule</mat-icon> Agendar</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (quando === 'agendar') {
+      <mat-form-field appearance="outline" class="data-hora">
+        <mat-label>Data e hora</mat-label>
+        <input matInput type="datetime-local" [(ngModel)]="agendadoPara" [min]="minimo" />
+        <mat-hint>Os destinatários são conferidos de novo na hora do envio.</mat-hint>
+      </mat-form-field>
+    }
+    <div class="navegacao">
+      <button mat-button matStepperPrevious type="button">Voltar</button>
+      <button mat-flat-button type="button" (click)="enviar()" [disabled]="salvando()">
+        <mat-icon>{{ quando === 'agendar' ? 'schedule_send' : 'send' }}</mat-icon>
+        {{ quando === 'agendar' ? 'Agendar' : 'Enviar agora' }}
+      </button>
+    </div>
+  </mat-step>
+</mat-stepper>

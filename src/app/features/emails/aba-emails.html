@@ -50,6 +50,18 @@
 
 <section class="bloco">
   <div class="topo-aba">
+    <div>
+      <h2>Campanhas</h2>
+      <p class="secundario">Comunicados para um grupo do evento, com certificado em anexo, na hora ou agendados.</p>
+    </div>
+    <a mat-stroked-button [routerLink]="['/eventos', evento().id, 'campanhas']">
+      <mat-icon>campaign</mat-icon> Campanhas de e-mail
+    </a>
+  </div>
+</section>
+
+<section class="bloco">
+  <div class="topo-aba">
     <h2>Envios</h2>
     <div class="botoes">
       <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">

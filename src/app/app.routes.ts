@@ -34,6 +34,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
   },
   {
+    path: 'descadastro/:token',
+    title: 'Comunicados por e-mail',
+    loadComponent: () => import('./features/campanhas/descadastro').then((m) => m.Descadastro),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
@@ -77,6 +82,21 @@ export const routes: Routes = [
         path: 'eventos/:id/presenca',
         title: 'Presença do evento',
         loadComponent: () => import('./features/presenca/presenca-evento').then((m) => m.PresencaEvento),
+      },
+      {
+        path: 'eventos/:id/campanhas',
+        title: 'Campanhas de e-mail',
+        loadComponent: () => import('./features/campanhas/campanhas-evento').then((m) => m.CampanhasEvento),
+      },
+      {
+        path: 'eventos/:id/campanhas/nova',
+        title: 'Nova campanha de e-mail',
+        loadComponent: () => import('./features/campanhas/nova-campanha').then((m) => m.NovaCampanha),
+      },
+      {
+        path: 'eventos/:id/campanhas/:envioId',
+        title: 'Campanha de e-mail',
+        loadComponent: () => import('./features/campanhas/campanha-detalhe').then((m) => m.CampanhaDetalhe),
       },
       {
         path: 'eventos/:id',
