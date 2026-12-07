@@ -43,7 +43,6 @@ export class Shell {
     { initialValue: false },
   );
 
-  // Os demais itens entram conforme as fases forem entregues.
   private readonly itens: ItemMenu[] = [
     { rota: '/inicio', rotulo: 'Início', icone: 'dashboard' },
     { rota: '/comissoes', rotulo: 'Comissões', icone: 'groups', perfis: ['SUPER_ADMIN', 'GESTOR'] },
@@ -52,6 +51,7 @@ export class Shell {
     { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/tipos-pessoa', rotulo: 'Tipos de pessoa', icone: 'category', perfis: ['SUPER_ADMIN'] },
     { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ['SUPER_ADMIN'] },
+    { rota: '/auditoria', rotulo: 'Auditoria', icone: 'history', perfis: ['SUPER_ADMIN'] },
   ];
 
   protected readonly menu = computed(() =>

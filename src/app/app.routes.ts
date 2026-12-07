@@ -4,6 +4,7 @@ import { anonimoGuard, authGuard, perfilGuard } from './core/auth/auth.guards';
 export const routes: Routes = [
   {
     path: 'login',
+    title: 'Entrar',
     canActivate: [anonimoGuard],
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
@@ -21,48 +22,69 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {
         path: 'inicio',
+        title: 'Início',
         loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
       },
       {
         path: 'unidades',
+        title: 'Unidades',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
-        loadComponent: () => import('./features/unidades/unidades-lista').then((m) => m.UnidadesLista),
+        loadComponent: () =>
+          import('./features/unidades/unidades-lista').then((m) => m.UnidadesLista),
       },
       {
         path: 'comissoes',
+        title: 'Comissões',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
-        loadComponent: () => import('./features/comissoes/comissoes-lista').then((m) => m.ComissoesLista),
+        loadComponent: () =>
+          import('./features/comissoes/comissoes-lista').then((m) => m.ComissoesLista),
       },
       {
         path: 'comissoes/:id',
+        title: 'Comissão',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
-        loadComponent: () => import('./features/comissoes/comissao-detalhe').then((m) => m.ComissaoDetalhe),
+        loadComponent: () =>
+          import('./features/comissoes/comissao-detalhe').then((m) => m.ComissaoDetalhe),
       },
       {
         path: 'inscricoes',
+        title: 'Inscrições',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
-        loadComponent: () => import('./features/inscricoes/inscricoes-lista').then((m) => m.InscricoesLista),
+        loadComponent: () =>
+          import('./features/inscricoes/inscricoes-lista').then((m) => m.InscricoesLista),
       },
       {
         path: 'pessoas',
+        title: 'Pessoas',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
         loadComponent: () => import('./features/pessoas/pessoas-lista').then((m) => m.PessoasLista),
       },
       {
         path: 'pessoas/:id',
+        title: 'Ficha da pessoa',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
         loadComponent: () => import('./features/pessoas/pessoa-ficha').then((m) => m.PessoaFicha),
       },
       {
         path: 'tipos-pessoa',
+        title: 'Tipos de pessoa',
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () =>
           import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
       },
       {
-        path: 'gestores',
+        path: 'auditoria',
+        title: 'Auditoria',
         canActivate: [perfilGuard('SUPER_ADMIN')],
-        loadComponent: () => import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),
+        loadComponent: () =>
+          import('./features/auditoria/auditoria-lista').then((m) => m.AuditoriaLista),
+      },
+      {
+        path: 'gestores',
+        title: 'Gestores',
+        canActivate: [perfilGuard('SUPER_ADMIN')],
+        loadComponent: () =>
+          import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),
       },
     ],
   },

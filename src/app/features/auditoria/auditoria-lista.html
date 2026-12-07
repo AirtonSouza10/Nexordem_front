@@ -1,0 +1,154 @@
+<div class="cabecalho">
+  <h1>Auditoria</h1>
+  <button mat-button (click)="limpar()"><mat-icon>filter_alt_off</mat-icon> Limpar filtros</button>
+</div>
+
+<form class="filtros" [formGroup]="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Registro</mat-label>
+    <mat-select formControlName="entidade">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (e of entidades(); track e) {
+        <mat-option [value]="e">{{ nomeEntidade(e) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  @if (filtros.controls.entidadeId.value) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Código do registro</mat-label>
+      <input matInput type="number" formControlName="entidadeId" />
+    </mat-form-field>
+  }
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Ação</mat-label>
+    <mat-select formControlName="acao">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (a of acoes; track a) {
+        <mat-option [value]="a">{{ nomeAcao[a] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Usuário</mat-label>
+    <mat-select formControlName="usuarioId">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (u of usuarios(); track u.id) {
+        <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="data">
+    <mat-label>De</mat-label>
+    <input matInput type="date" formControlName="de" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="data">
+    <mat-label>Até</mat-label>
+    <input matInput type="date" formControlName="ate" />
+  </mat-form-field>
+</form>
+
+<div class="tabela-container">
+  @if (carregando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <table mat-table [dataSource]="dados()" multiTemplateDataRows>
+    <ng-container matColumnDef="dataHora">
+      <th mat-header-cell *matHeaderCellDef>Data e hora</th>
+      <td mat-cell *matCellDef="let r">{{ r.dataHora | date: 'dd/MM/yyyy HH:mm' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="usuario">
+      <th mat-header-cell *matHeaderCellDef>Usuário</th>
+      <td mat-cell *matCellDef="let r">
+        {{ autor(r) }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acao">
+      <th mat-header-cell *matHeaderCellDef>Ação</th>
+      <td mat-cell *matCellDef="let r">
+        <span class="status acao" [class]="'status acao ac-' + r.acao">{{ nomeAcao[r.acao] }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="registro">
+      <th mat-header-cell *matHeaderCellDef>Registro</th>
+      <td mat-cell *matCellDef="let r">
+        <div>{{ nomeEntidade(r.entidade) }}{{ r.entidadeId ? ' #' + r.entidadeId : '' }}</div>
+        <div class="secundario">
+          @if (link(r); as l) {
+            <a [routerLink]="l" (click)="$event.stopPropagation()">{{ descricao(r) || 'Abrir' }}</a>
+          } @else {
+            {{ descricao(r) }}
+          }
+        </div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="expandir">
+      <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+      <td mat-cell *matCellDef="let r" class="acoes">
+        <button
+          mat-icon-button
+          [attr.aria-label]="aberto() === r.id ? 'Ocultar detalhes' : 'Ver o que mudou'"
+          [matTooltip]="aberto() === r.id ? 'Ocultar detalhes' : 'Ver o que mudou'"
+          (click)="alternar(r); $event.stopPropagation()"
+        >
+          <mat-icon>{{ aberto() === r.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="detalhe">
+      <td mat-cell *matCellDef="let r" [attr.colspan]="colunas.length" class="detalhe-celula">
+        @if (aberto() === r.id) {
+          @let lista = mudancasDe(r);
+          @if (lista.length) {
+            <table class="mudancas">
+              <thead>
+                <tr>
+                  <th>Campo</th>
+                  @if (r.dadosAntes) {
+                    <th>Antes</th>
+                  }
+                  @if (r.dadosDepois) {
+                    <th>{{ r.dadosAntes ? 'Depois' : 'Valor' }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of lista; track m.campo) {
+                  <tr>
+                    <td>{{ m.campo }}</td>
+                    @if (r.dadosAntes) {
+                      <td class="antes">{{ m.antes }}</td>
+                    }
+                    @if (r.dadosDepois) {
+                      <td class="depois">{{ m.depois }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="secundario">Nenhum campo mudou.</p>
+          }
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let row; columns: colunas" class="linha" (click)="alternar(row)"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: ['detalhe']"
+      class="linha-detalhe"
+      [class.oculta]="aberto() !== row.id"
+    ></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+    </tr>
+  </table>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pagina().page"
+    [pageSize]="pagina().size"
+    [pageSizeOptions]="[20, 50, 100]"
+    (page)="mudarPagina($event)"
+  />
+</div>

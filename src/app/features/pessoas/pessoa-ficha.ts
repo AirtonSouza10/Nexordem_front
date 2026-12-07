@@ -15,6 +15,7 @@ import {
   Pessoa,
   PessoaVinculo,
 } from '../../core/models/comissoes.models';
+import { AuthService } from '../../core/auth/auth.service';
 import { confirmar } from '../../shared/confirmacao-dialog';
 import { formatarTelefone } from '../../shared/formatos';
 import { NotificacaoService } from '../../shared/notificacao.service';
@@ -36,6 +37,7 @@ export class PessoaFicha {
   private readonly notificacao = inject(NotificacaoService);
 
   protected readonly tipos = inject(TiposPessoaService);
+  protected readonly admin = inject(AuthService).temPerfil('SUPER_ADMIN');
   protected readonly nomeCargo = NOME_CARGO;
   protected readonly nomeContato = NOME_STATUS_CONTATO;
   protected readonly nomeStatus = NOME_STATUS_VINCULO;

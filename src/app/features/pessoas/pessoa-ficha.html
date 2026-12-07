@@ -4,17 +4,31 @@
   <div class="cabecalho">
     <div>
       <h1>{{ p.nomeCompleto }}</h1>
-      <span class="secundario">{{ p.tipoNome }}{{ p.licenciadoOab ? ' · Licenciado(a) da OAB' : '' }}</span>
+      <span class="secundario"
+        >{{ p.tipoNome }}{{ p.licenciadoOab ? ' · Licenciado(a) da OAB' : '' }}</span
+      >
       @if (!p.ativo) {
         <span class="status inativo">Inativa</span>
       }
       @if (!p.cpf && !p.oabNumero) {
-        <span class="status sd-SEM_CONTATO" matTooltip="Cadastro importado das fichas sem CPF nem OAB. Complete ao editar.">
+        <span
+          class="status sd-SEM_CONTATO"
+          matTooltip="Cadastro importado das fichas sem CPF nem OAB. Complete ao editar."
+        >
           Sem documento
         </span>
       }
     </div>
     <div class="botoes">
+      @if (admin) {
+        <a
+          mat-button
+          routerLink="/auditoria"
+          [queryParams]="{ entidade: 'Pessoa', entidadeId: p.id }"
+        >
+          <mat-icon>history</mat-icon> Histórico
+        </a>
+      }
       <button mat-stroked-button (click)="alternarStatus()">
         <mat-icon>{{ p.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon>
         {{ p.ativo ? 'Inativar' : 'Reativar' }}
@@ -25,12 +39,27 @@
 
   <mat-card appearance="outlined" class="dados">
     <dl>
-      <div><dt>CPF</dt><dd>{{ p.cpf ?? '—' }}</dd></div>
-      <div><dt>OAB</dt><dd>{{ p.oabNumero ? p.oabNumero + '/' + p.oabUf : '—' }}</dd></div>
-      <div><dt>E-mail</dt><dd>{{ p.email ?? '—' }}</dd></div>
-      <div><dt>Telefone</dt><dd>{{ p.telefone ? telefone(p.telefone) : '—' }}</dd></div>
+      <div>
+        <dt>CPF</dt>
+        <dd>{{ p.cpf ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>OAB</dt>
+        <dd>{{ p.oabNumero ? p.oabNumero + '/' + p.oabUf : '—' }}</dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd>{{ p.email ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Telefone</dt>
+        <dd>{{ p.telefone ? telefone(p.telefone) : '—' }}</dd>
+      </div>
       @if (tipos.estudante(p.tipo) || p.instituicaoEnsino) {
-        <div><dt>Instituição de ensino</dt><dd>{{ p.instituicaoEnsino ?? '—' }}</dd></div>
+        <div>
+          <dt>Instituição de ensino</dt>
+          <dd>{{ p.instituicaoEnsino ?? '—' }}</dd>
+        </div>
       }
     </dl>
   </mat-card>
@@ -55,7 +84,9 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>Situação</th>
         <td mat-cell *matCellDef="let v">
-          <span class="status" [class.inativo]="v.status !== 'APROVADO'">{{ nomeStatus[v.status] }}</span>
+          <span class="status" [class.inativo]="v.status !== 'APROVADO'">{{
+            nomeStatus[v.status]
+          }}</span>
         </td>
       </ng-container>
       <ng-container matColumnDef="contato">
@@ -69,7 +100,9 @@
       <tr mat-header-row *matHeaderRowDef="colunas"></tr>
       <tr mat-row *matRowDef="let row; columns: colunas"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell vazio" [attr.colspan]="colunas.length">Esta pessoa ainda não participa de nenhuma comissão.</td>
+        <td class="mat-cell vazio" [attr.colspan]="colunas.length">
+          Esta pessoa ainda não participa de nenhuma comissão.
+        </td>
       </tr>
     </table>
   </div>
