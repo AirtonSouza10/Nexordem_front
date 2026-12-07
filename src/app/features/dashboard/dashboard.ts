@@ -14,7 +14,8 @@ import { Dashboard, LinhaComissaoDashboard } from '../../core/models/dashboard.m
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 
-type Coluna = 'nome' | 'status' | 'advogados' | 'preenchidos' | 'vagos' | 'semCargo' | 'estudantes' | 'total';
+type Coluna =
+  'nome' | 'status' | 'advogados' | 'preenchidos' | 'vagos' | 'semCargo' | 'estudantes' | 'total';
 
 const VALOR: Record<Coluna, (l: LinhaComissaoDashboard) => string | number> = {
   nome: (l) => l.nome,
@@ -30,7 +31,16 @@ const VALOR: Record<Coluna, (l: LinhaComissaoDashboard) => string | number> = {
 /** Painel da unidade: totais e uma linha por comissao ativa. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, MatButtonModule, MatFormFieldModule, MatSelectModule, MatTableModule, MatSortModule, MatIconModule, MatProgressBarModule],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatTableModule,
+    MatSortModule,
+    MatIconModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './dashboard.html',
   styleUrls: ['../../shared/lista.scss', './dashboard.scss'],
 })
@@ -40,7 +50,16 @@ export class DashboardUnidade {
   protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly nomeStatus = NOME_STATUS_DIRETORIA;
-  protected readonly colunas: Coluna[] = ['nome', 'status', 'advogados', 'preenchidos', 'vagos', 'semCargo', 'estudantes', 'total'];
+  protected readonly colunas: Coluna[] = [
+    'nome',
+    'status',
+    'advogados',
+    'preenchidos',
+    'vagos',
+    'semCargo',
+    'estudantes',
+    'total',
+  ];
 
   protected readonly dados = signal<Dashboard | null>(null);
   protected readonly carregando = signal(false);
@@ -55,7 +74,10 @@ export class DashboardUnidade {
     return lista.sort((a, b) => {
       const va = f(a);
       const vb = f(b);
-      return (typeof va === 'string' ? va.localeCompare(vb as string, 'pt-BR') : va - (vb as number)) * sinal;
+      return (
+        (typeof va === 'string' ? va.localeCompare(vb as string, 'pt-BR') : va - (vb as number)) *
+        sinal
+      );
     });
   });
 

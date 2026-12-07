@@ -74,6 +74,7 @@
 
   <div class="tabela-container">
     <table
+      class="tabela-painel"
       mat-table
       [dataSource]="linhas()"
       matSort
@@ -83,60 +84,79 @@
     >
       <ng-container matColumnDef="nome">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Comissão</th>
-        <td mat-cell *matCellDef="let l">
+        <td mat-cell data-label="Comissão" *matCellDef="let l">
           <a [routerLink]="['/comissoes', l.id]">{{ l.nome }}</a>
         </td>
-        <td mat-footer-cell *matFooterCellDef>Total</td>
+        <td mat-footer-cell data-label="Comissão" *matFooterCellDef>Total</td>
       </ng-container>
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Status diretoria</th>
-        <td mat-cell *matCellDef="let l">
+        <td mat-cell data-label="Status diretoria" *matCellDef="let l">
           <span class="status" [class]="'status sd-' + l.statusDiretoria">{{
             nomeStatus[l.statusDiretoria]
           }}</span>
         </td>
-        <td mat-footer-cell *matFooterCellDef></td>
+        <td mat-footer-cell data-label="Status diretoria" *matFooterCellDef></td>
       </ng-container>
       <ng-container matColumnDef="advogados">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Total advogados</th>
-        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.totalAdvogados }}</td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.advogados }}</td>
+        <td mat-cell data-label="Total advogados" *matCellDef="let l" class="num">
+          {{ l.contagem.totalAdvogados }}
+        </td>
+        <td mat-footer-cell data-label="Total advogados" *matFooterCellDef class="num">
+          {{ d.totais.advogados }}
+        </td>
       </ng-container>
       <ng-container matColumnDef="preenchidos">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Cargos preenchidos</th>
-        <td mat-cell *matCellDef="let l" class="num">
+        <td mat-cell data-label="Cargos preenchidos" *matCellDef="let l" class="num">
           {{ l.contagem.cargosDiretoriaPreenchidos }}
         </td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.cargosPreenchidos }}</td>
+        <td mat-footer-cell data-label="Cargos preenchidos" *matFooterCellDef class="num">
+          {{ d.totais.cargosPreenchidos }}
+        </td>
       </ng-container>
       <ng-container matColumnDef="vagos">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Cargos vagos</th>
         <td
           mat-cell
+          data-label="Cargos vagos"
           *matCellDef="let l"
           class="num"
           [class.destaque]="l.contagem.cargosDiretoriaVagos > 0"
         >
           {{ l.contagem.cargosDiretoriaVagos }}
         </td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.cargosVagos }}</td>
+        <td mat-footer-cell data-label="Cargos vagos" *matFooterCellDef class="num">
+          {{ d.totais.cargosVagos }}
+        </td>
       </ng-container>
       <ng-container matColumnDef="semCargo">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Membros sem cargo</th>
-        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.membrosSemCargo }}</td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.membrosSemCargo }}</td>
+        <td mat-cell data-label="Membros sem cargo" *matCellDef="let l" class="num">
+          {{ l.contagem.membrosSemCargo }}
+        </td>
+        <td mat-footer-cell data-label="Membros sem cargo" *matFooterCellDef class="num">
+          {{ d.totais.membrosSemCargo }}
+        </td>
       </ng-container>
       <ng-container matColumnDef="estudantes">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Estudantes e ouvintes</th>
-        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.estudantesEOuvintes }}</td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.estudantesEOuvintes }}</td>
+        <td mat-cell data-label="Estudantes e ouvintes" *matCellDef="let l" class="num">
+          {{ l.contagem.estudantesEOuvintes }}
+        </td>
+        <td mat-footer-cell data-label="Estudantes e ouvintes" *matFooterCellDef class="num">
+          {{ d.totais.estudantesEOuvintes }}
+        </td>
       </ng-container>
       <ng-container matColumnDef="total">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Total geral</th>
-        <td mat-cell *matCellDef="let l" class="num">
+        <td mat-cell data-label="Total geral" *matCellDef="let l" class="num">
           <strong>{{ l.contagem.totalGeral }}</strong>
         </td>
-        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.totalIntegrantes }}</td>
+        <td mat-footer-cell data-label="Total geral" *matFooterCellDef class="num">
+          {{ d.totais.totalIntegrantes }}
+        </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="colunas; sticky: true"></tr>
