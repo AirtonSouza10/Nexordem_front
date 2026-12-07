@@ -197,3 +197,156 @@ export type AcaoStatusEvento =
   | 'reabrir-inscricoes'
   | 'iniciar'
   | 'finalizar';
+
+// ---------------------------- precos (fase 2) ----------------------------
+
+export interface CategoriaParticipante {
+  id: number;
+  codigo: string;
+  nome: string;
+  descricao: string | null;
+  exigeComprovante: boolean;
+  ativo: boolean;
+  ordem: number;
+}
+
+export interface CategoriaRequest {
+  nome: string;
+  descricao: string | null;
+  exigeComprovante: boolean;
+  ordem: number | null;
+}
+
+export interface LoteIngresso {
+  id: number;
+  eventoId: number;
+  nome: string;
+  valor: number;
+  inicioVigencia: string | null;
+  fimVigencia: string | null;
+  quantidadeMaxima: number | null;
+  ordem: number;
+  vendidos: number;
+  vigenteAgora: boolean;
+}
+
+export interface LoteRequest {
+  nome: string;
+  valor: number;
+  inicioVigencia: string | null;
+  fimVigencia: string | null;
+  quantidadeMaxima: number | null;
+  ordem: number | null;
+}
+
+export type TipoDesconto = 'PERCENTUAL' | 'VALOR_FIXO' | 'ISENCAO';
+export type CriterioDesconto = 'CATEGORIA' | 'CUPOM' | 'MEMBRO_COMISSAO' | 'LISTA_CPF' | 'PRIMEIROS_N';
+
+export const NOME_TIPO_DESCONTO: Record<TipoDesconto, string> = {
+  PERCENTUAL: 'Percentual',
+  VALOR_FIXO: 'Valor fixo',
+  ISENCAO: 'Isenção',
+};
+
+export const NOME_CRITERIO: Record<CriterioDesconto, string> = {
+  CATEGORIA: 'Por categoria',
+  CUPOM: 'Cupom',
+  MEMBRO_COMISSAO: 'Integrante de comissão',
+  LISTA_CPF: 'Lista de CPFs',
+  PRIMEIROS_N: 'Primeiras inscrições',
+};
+
+export interface RegraDesconto {
+  id: number;
+  eventoId: number | null;
+  unidadeId: number | null;
+  unidadeNome: string | null;
+  nome: string;
+  tipo: TipoDesconto;
+  valor: number | null;
+  criterio: CriterioDesconto;
+  categoriaId: number | null;
+  categoriaNome: string | null;
+  codigoCupom: string | null;
+  comissaoId: number | null;
+  comissaoNome: string | null;
+  limiteUsos: number | null;
+  usosRealizados: number;
+  inicioVigencia: string | null;
+  fimVigencia: string | null;
+  exigeComprovante: boolean;
+  cumulativa: boolean;
+  prioridade: number;
+  ativo: boolean;
+  cpfs: string[];
+}
+
+export interface RegraRequest {
+  nome: string;
+  tipo: TipoDesconto;
+  valor: number | null;
+  criterio: CriterioDesconto;
+  categoriaId: number | null;
+  codigoCupom: string | null;
+  comissaoId: number | null;
+  limiteUsos: number | null;
+  inicioVigencia: string | null;
+  fimVigencia: string | null;
+  exigeComprovante: boolean;
+  cumulativa: boolean;
+  prioridade: number;
+  ativo: boolean;
+  cpfs: string[];
+  unidadeId: number | null;
+}
+
+export interface SimulacaoRequest {
+  categoriaId: number;
+  cupom: string | null;
+  cpf: string | null;
+  comissaoId: number | null;
+  dataReferencia: string | null;
+}
+
+export interface ResultadoPreco {
+  valorBase: number;
+  loteId: number | null;
+  loteNome: string | null;
+  descontos: {
+    regraId: number;
+    nome: string;
+    tipo: TipoDesconto;
+    valorRegra: number | null;
+    valorDesconto: number;
+  }[];
+  valorDesconto: number;
+  valorFinal: number;
+  isento: boolean;
+  exigeComprovante: boolean;
+  cupomInvalido: boolean;
+}
+
+/** Texto curto do desconto: "50%", "R$ 20,00", "Isenção". */
+export function resumoDesconto(r: Pick<RegraDesconto, 'tipo' | 'valor'>): string {
+  if (r.tipo === 'ISENCAO') return 'Isenção';
+  const v = r.valor ?? 0;
+  return r.tipo === 'PERCENTUAL'
+    ? `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
+    : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+/** Quem recebe o desconto, em uma linha. */
+export function resumoCriterio(r: RegraDesconto): string {
+  switch (r.criterio) {
+    case 'CATEGORIA':
+      return `Categoria ${r.categoriaNome ?? ''}`.trim();
+    case 'CUPOM':
+      return `Cupom ${r.codigoCupom ?? ''}`.trim();
+    case 'MEMBRO_COMISSAO':
+      return r.comissaoNome ? `Integrantes da ${r.comissaoNome}` : 'Integrantes de qualquer comissão da unidade';
+    case 'LISTA_CPF':
+      return `${r.cpfs.length} CPF(s) da lista`;
+    case 'PRIMEIROS_N':
+      return `Primeiras ${r.limiteUsos ?? 0} inscrições`;
+  }
+}

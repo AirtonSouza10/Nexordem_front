@@ -1,0 +1,167 @@
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (evento().gratuito) {
+  <p class="vazio">
+    Este evento é gratuito: não há lotes nem descontos. Para cobrar, desmarque "Gratuito" em Dados gerais e informe
+    o valor.
+  </p>
+} @else {
+  <!-- lotes -->
+  <div class="topo-secao">
+    <div>
+      <h2>Lotes de ingresso</h2>
+      <p class="ajuda">
+        Sem lote vigente, vale o valor base do evento ({{ evento().valorBase | currency: 'BRL' }}).
+      </p>
+    </div>
+    @if (podeEditar()) {
+      <button mat-stroked-button (click)="abrirLote()"><mat-icon>add</mat-icon> Novo lote</button>
+    }
+  </div>
+  <ul class="cartoes">
+    @for (l of lotes(); track l.id) {
+      <li class="cartao">
+        <div class="corpo">
+          <span class="valor">{{ l.valor | currency: 'BRL' }}</span>
+          <strong>{{ l.nome }}</strong>
+          <span class="lote-quando">
+            @if (l.inicioVigencia || l.fimVigencia) {
+              {{ l.inicioVigencia ? 'De ' + (l.inicioVigencia | date: 'dd/MM/yy HH:mm') : '' }}
+              {{ l.fimVigencia ? 'até ' + (l.fimVigencia | date: 'dd/MM/yy HH:mm') : '' }}
+            } @else {
+              Sem período definido
+            }
+          </span>
+          <div class="chips">
+            @if (l.vigenteAgora) {
+              <span class="chip destaque">Vigente agora</span>
+            }
+            <span class="chip">
+              {{ l.vendidos }}{{ l.quantidadeMaxima ? '/' + l.quantidadeMaxima : '' }} inscrições
+            </span>
+            <span class="chip apagado">Ordem {{ l.ordem }}</span>
+          </div>
+        </div>
+        @if (podeEditar()) {
+          <div class="acoes">
+            <button mat-icon-button matTooltip="Editar" aria-label="Editar lote" (click)="abrirLote(l)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Excluir" aria-label="Excluir lote" (click)="excluirLote(l)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </li>
+    } @empty {
+      <li class="vazio">Nenhum lote: todos pagam o valor base do evento.</li>
+    }
+  </ul>
+
+  <!-- regras -->
+  <div class="topo-secao">
+    <div>
+      <h2>Descontos e isenções</h2>
+      <p class="ajuda">
+        Isenção vence tudo. Entre os demais, vale o maior desconto; os cumulativos se somam entre si, mas nunca com
+        um não cumulativo (fica o que for melhor para o participante).
+      </p>
+    </div>
+    @if (podeEditar()) {
+      <div class="botoes">
+        <button mat-stroked-button (click)="importar()"><mat-icon>file_copy</mat-icon> Usar padrão</button>
+        <button mat-stroked-button (click)="abrirRegra()"><mat-icon>add</mat-icon> Novo desconto</button>
+      </div>
+    }
+  </div>
+  <ul class="regras">
+    @for (r of regras(); track r.id) {
+      <li>
+        <app-regra-cartao
+          [regra]="r"
+          [podeEditar]="podeEditar()"
+          (editar)="abrirRegra(r)"
+          (excluir)="excluirRegra(r)"
+        />
+      </li>
+    } @empty {
+      <li class="vazio">Nenhum desconto: todos pagam o valor do lote.</li>
+    }
+  </ul>
+
+  <!-- simulador -->
+  <div class="topo-secao">
+    <div>
+      <h2>Simular preço</h2>
+      <p class="ajuda">Confira quanto alguém pagaria, com as regras acima, antes de abrir as inscrições.</p>
+    </div>
+  </div>
+  <div class="simulador">
+    <form [formGroup]="sim" (ngSubmit)="simular()" class="campos">
+      <mat-form-field appearance="outline">
+        <mat-label>Categoria</mat-label>
+        <mat-select formControlName="categoriaId">
+          @for (c of precos.categoriasAtivas(); track c.id) {
+            <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cupom</mat-label>
+        <input matInput formControlName="cupom" maxlength="30" style="text-transform: uppercase" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>CPF (listas de CPF)</mat-label>
+        <input matInput formControlName="cpf" maxlength="14" inputmode="numeric" (input)="formatarCpf()" />
+      </mat-form-field>
+      @if (podeEditar()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Integrante da comissão</mat-label>
+          <mat-select formControlName="comissaoId">
+            <mat-option [value]="null">Nenhuma</mat-option>
+            @for (c of comissoes(); track c.id) {
+              <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Data da inscrição</mat-label>
+        <input matInput type="datetime-local" formControlName="dataReferencia" />
+        <mat-hint>Vazio: agora</mat-hint>
+      </mat-form-field>
+      <div>
+        <button mat-flat-button type="submit" [disabled]="simulando()">
+          <mat-icon>calculate</mat-icon> Simular
+        </button>
+      </div>
+    </form>
+
+    @if (resultado(); as r) {
+      <div class="resultado" aria-live="polite">
+        <div class="linha-valor">
+          <span>{{ r.loteNome ?? 'Valor base do evento' }}</span>
+          <span>{{ r.valorBase | currency: 'BRL' }}</span>
+        </div>
+        @for (d of r.descontos; track d.regraId) {
+          <div class="linha-valor">
+            <span>{{ d.nome }} ({{ descontoAplicado(d) }})</span>
+            <span>− {{ d.valorDesconto | currency: 'BRL' }}</span>
+          </div>
+        }
+        <div class="linha-valor total">
+          <span>{{ r.isento ? 'Isento' : 'Total a pagar' }}</span>
+          <span>{{ r.valorFinal | currency: 'BRL' }}</span>
+        </div>
+        @if (r.cupomInvalido) {
+          <span class="alerta">O cupom informado não existe, está inativo, fora do prazo ou esgotado.</span>
+        }
+        @if (r.exigeComprovante) {
+          <span class="secundario">O participante precisará enviar comprovante.</span>
+        }
+      </div>
+    }
+  </div>
+}

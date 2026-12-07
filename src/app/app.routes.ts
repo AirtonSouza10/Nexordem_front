@@ -76,6 +76,20 @@ export const routes: Routes = [
         loadComponent: () => import('./features/pessoas/pessoa-ficha').then((m) => m.PessoaFicha),
       },
       {
+        path: 'categorias-participante',
+        title: 'Categorias de participante',
+        canActivate: [perfilGuard('SUPER_ADMIN')],
+        loadComponent: () =>
+          import('./features/precos/categorias-lista').then((m) => m.CategoriasLista),
+      },
+      {
+        path: 'descontos-padrao',
+        title: 'Descontos padrão',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/precos/descontos-padrao').then((m) => m.DescontosPadrao),
+      },
+      {
         path: 'tipos-pessoa',
         title: 'Tipos de pessoa',
         canActivate: [perfilGuard('SUPER_ADMIN')],

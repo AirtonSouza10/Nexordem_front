@@ -10,6 +10,12 @@ import {
   Evento,
   EventoRequest,
   EventoResumo,
+  LoteIngresso,
+  LoteRequest,
+  RegraDesconto,
+  RegraRequest,
+  ResultadoPreco,
+  SimulacaoRequest,
   MembroEquipe,
   SessaoEvento,
   SessaoRequest,
@@ -134,5 +140,47 @@ export class EventosService {
     return this.http.get<UsuarioOpcao[]>(`${this.url}/${id}/usuarios-disponiveis`, {
       params: montarParams({ termo }),
     });
+  }
+
+  // lotes
+  lotes(id: number): Observable<LoteIngresso[]> {
+    return this.http.get<LoteIngresso[]>(`${this.url}/${id}/lotes`);
+  }
+
+  salvarLote(id: number, loteId: number | null, dados: LoteRequest): Observable<LoteIngresso> {
+    return loteId
+      ? this.http.put<LoteIngresso>(`${this.url}/${id}/lotes/${loteId}`, dados)
+      : this.http.post<LoteIngresso>(`${this.url}/${id}/lotes`, dados);
+  }
+
+  excluirLote(id: number, loteId: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/lotes/${loteId}`);
+  }
+
+  // regras de desconto
+  regras(id: number): Observable<RegraDesconto[]> {
+    return this.http.get<RegraDesconto[]>(`${this.url}/${id}/regras-desconto`);
+  }
+
+  salvarRegra(id: number, regraId: number | null, dados: RegraRequest): Observable<RegraDesconto> {
+    return regraId
+      ? this.http.put<RegraDesconto>(`${this.url}/${id}/regras-desconto/${regraId}`, dados)
+      : this.http.post<RegraDesconto>(`${this.url}/${id}/regras-desconto`, dados);
+  }
+
+  excluirRegra(id: number, regraId: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/regras-desconto/${regraId}`);
+  }
+
+  modelosDeDesconto(id: number): Observable<RegraDesconto[]> {
+    return this.http.get<RegraDesconto[]>(`${this.url}/${id}/regras-desconto/modelos`);
+  }
+
+  importarRegras(id: number, regraIds: number[]): Observable<RegraDesconto[]> {
+    return this.http.post<RegraDesconto[]>(`${this.url}/${id}/regras-desconto/importar`, { regraIds });
+  }
+
+  simularPreco(id: number, dados: SimulacaoRequest): Observable<ResultadoPreco> {
+    return this.http.post<ResultadoPreco>(`${this.url}/${id}/simular-preco`, dados);
   }
 }

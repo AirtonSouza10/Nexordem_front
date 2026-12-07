@@ -34,6 +34,7 @@ import { formatarCargaHoraria, paraInputDataHora } from '../../shared/formatos';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissoesService } from '../comissoes/comissoes.service';
+import { AbaPrecos } from '../precos/aba-precos';
 import { AbaEquipe } from './aba-equipe';
 import { AbaProgramacao } from './aba-programacao';
 import { AbaPublicacao } from './aba-publicacao';
@@ -74,6 +75,7 @@ interface AcaoMenu {
     AbaProgramacao,
     AbaEquipe,
     AbaPublicacao,
+    AbaPrecos,
   ],
   templateUrl: './evento-editor.html',
   styleUrls: ['./eventos.scss', './evento-editor.scss'],

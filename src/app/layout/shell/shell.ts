@@ -50,7 +50,14 @@ export class Shell {
     { rota: '/inscricoes', rotulo: 'Inscrições', icone: 'how_to_reg', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/pessoas', rotulo: 'Pessoas', icone: 'badge', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
+    { rota: '/descontos-padrao', rotulo: 'Descontos padrão', icone: 'sell', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/tipos-pessoa', rotulo: 'Tipos de pessoa', icone: 'category', perfis: ['SUPER_ADMIN'] },
+    {
+      rota: '/categorias-participante',
+      rotulo: 'Categorias de participante',
+      icone: 'style',
+      perfis: ['SUPER_ADMIN'],
+    },
     { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ['SUPER_ADMIN'] },
     { rota: '/auditoria', rotulo: 'Auditoria', icone: 'history', perfis: ['SUPER_ADMIN'] },
   ];

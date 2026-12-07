@@ -294,6 +294,16 @@
     </ng-template>
   </mat-tab>
 
+  @if (evento()?.papel !== 'CHECKIN') {
+    <mat-tab label="Ingressos e descontos" [disabled]="!evento()">
+      <ng-template matTabContent>
+        @if (evento(); as e) {
+          <app-aba-precos [evento]="e" [podeEditar]="podeEditar()" />
+        }
+      </ng-template>
+    </mat-tab>
+  }
+
   <mat-tab label="Publicação" [disabled]="!evento()">
     <ng-template matTabContent>
       @if (evento(); as e) {
