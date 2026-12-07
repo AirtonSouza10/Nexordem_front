@@ -8,10 +8,12 @@ import {
   ConfiguracaoCertificado,
   EmissaoCertificados,
   ModeloCertificado,
+  CampoPosicionado,
   ModeloCertificadoRequest,
   OrientacaoCertificado,
   PainelCertificados,
   TipoCertificado,
+  TipoModelo,
   ValidacaoCertificado,
 } from '../../core/models/certificados.models';
 import { VariavelEmail } from '../../core/models/emails.models';
@@ -52,11 +54,26 @@ export class CertificadosService {
     return this.variaveis$;
   }
 
+  /** Envia a imagem de fundo (PNG, JPG ou PDF de uma pagina). */
+  enviarFundo(arquivo: File): Observable<{ id: string; contentType: string }> {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    return this.http.post<{ id: string; contentType: string }>(`${this.api}/modelos-certificado/fundos`, form);
+  }
+
+  /** O fundo como imagem (o PDF vem convertido em PNG), para o editor visual. */
+  imagemFundo(id: string): Observable<Blob> {
+    return this.http.get(`${this.api}/modelos-certificado/fundos/${id}`, { responseType: 'blob' });
+  }
+
   previaModelo(dados: {
+    tipo: TipoModelo;
     orientacao: OrientacaoCertificado;
     htmlConteudo: string;
     cssConteudo: string | null;
     versoHtml: string | null;
+    imagemFundoId: string | null;
+    campos: CampoPosicionado[] | null;
     verso: boolean;
   }): Observable<Blob> {
     return this.http.post(`${this.api}/modelos-certificado/pre-visualizar`, dados, {

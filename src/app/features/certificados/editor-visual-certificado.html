@@ -1,0 +1,215 @@
+<div class="editor-visual">
+  <div class="area-pagina">
+    <div class="ferramentas">
+      <span class="secundario">Adicionar:</span>
+      <button mat-stroked-button type="button" (click)="adicionar('TEXTO')" [disabled]="desabilitado()">
+        <mat-icon>title</mat-icon> Texto
+      </button>
+      <button mat-stroked-button type="button" (click)="adicionar('QRCODE')" [disabled]="desabilitado()">
+        <mat-icon>qr_code_2</mat-icon> QR code
+      </button>
+      <button mat-stroked-button type="button" (click)="adicionar('ASSINATURAS')" [disabled]="desabilitado()">
+        <mat-icon>draw</mat-icon> Assinaturas
+      </button>
+    </div>
+
+    <div
+      #pagina
+      class="pagina"
+      [style.aspect-ratio]="proporcaoPagina()"
+      [style.background-image]="fundoUrl() ? 'url(' + fundoUrl() + ')' : null"
+      (click)="selecionar(null)"
+    >
+      @if (!fundoUrl()) {
+        <p class="sem-fundo"><mat-icon>image</mat-icon> Envie a imagem de fundo</p>
+      }
+      @for (c of campos(); track $index; let i = $index) {
+        <div
+          class="campo"
+          [class.selecionado]="selecionado() === i"
+          [class.qrcode]="c.tipo === 'QRCODE'"
+          [class.assinaturas]="c.tipo === 'ASSINATURAS'"
+          [ngStyle]="estilo(c)"
+          cdkDrag
+          cdkDragBoundary=".pagina"
+          [cdkDragDisabled]="desabilitado()"
+          (cdkDragStarted)="selecionar(i)"
+          (cdkDragEnded)="soltou(i, $event)"
+          (click)="selecionar(i, $event)"
+          (keydown)="tecla(i, $event)"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="nomeTipo[c.tipo] + (c.conteudo ? ': ' + c.conteudo : '') + '. Use as setas para mover.'"
+        >
+          @switch (c.tipo) {
+            @case ('TEXTO') {
+              <span class="texto">{{ texto(c) || 'Texto vazio' }}</span>
+            }
+            @case ('QRCODE') {
+              <mat-icon class="icone-qr">qr_code_2</mat-icon>
+            }
+            @case ('ASSINATURAS') {
+              <div class="colunas">
+                @for (n of [1, 2]; track n) {
+                  <div class="coluna">
+                    <span class="linha-assinatura"></span>
+                    <strong>Nome de quem assina</strong>
+                    <span class="cargo">Cargo</span>
+                  </div>
+                }
+              </div>
+            }
+          }
+          @if (!desabilitado()) {
+            <span
+              class="alca"
+              aria-hidden="true"
+              (pointerdown)="redimensionar(i, $event)"
+              (mousedown)="naoArrastar($event)"
+              (touchstart)="naoArrastar($event)"
+            ></span>
+          }
+        </div>
+      }
+    </div>
+    <p class="secundario">
+      Arraste os campos para posicionar e puxe o canto para mudar o tamanho. Com um campo selecionado, as setas
+      do teclado ajustam a posição (Shift move mais).
+    </p>
+  </div>
+
+  <aside class="propriedades">
+    @if (campo(); as c) {
+      <div class="topo-propriedades">
+        <h3>{{ nomeTipo[c.tipo] }}</h3>
+        <div>
+          <button mat-icon-button type="button" (click)="duplicar()" [disabled]="desabilitado()" matTooltip="Duplicar"
+            aria-label="Duplicar campo"><mat-icon>content_copy</mat-icon></button>
+          <button mat-icon-button type="button" (click)="remover()" [disabled]="desabilitado()" matTooltip="Remover"
+            aria-label="Remover campo"><mat-icon>delete</mat-icon></button>
+        </div>
+      </div>
+
+      @if (c.tipo === 'TEXTO') {
+        <mat-form-field appearance="outline" class="cheio">
+          <mat-label>Texto</mat-label>
+          <textarea
+            #area
+            matInput
+            rows="3"
+            [ngModel]="c.conteudo"
+            (ngModelChange)="alterarSelecionado({ conteudo: $event })"
+            [disabled]="desabilitado()"
+          ></textarea>
+        </mat-form-field>
+        <button mat-button type="button" [matMenuTriggerFor]="menuVariaveis" [disabled]="desabilitado()">
+          <mat-icon>data_object</mat-icon> Inserir variável
+        </button>
+        <mat-menu #menuVariaveis="matMenu">
+          @for (v of variaveisDeTexto(); track v.nome) {
+            <button mat-menu-item type="button" (click)="inserirVariavel(v.nome, area)">
+              <span>{{ v.descricao }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+
+      @if (c.tipo === 'QRCODE') {
+        <p class="secundario">Abre a página de validação do certificado. Fica sempre quadrado.</p>
+      }
+      @if (c.tipo === 'ASSINATURAS') {
+        <p class="secundario">As assinaturas configuradas em cada evento, lado a lado dentro da caixa.</p>
+      }
+
+      @if (c.tipo !== 'QRCODE') {
+        <div class="linha">
+          <mat-form-field appearance="outline">
+            <mat-label>Fonte</mat-label>
+            <mat-select [ngModel]="c.fonte" (ngModelChange)="alterarSelecionado({ fonte: $event })"
+              [disabled]="desabilitado()">
+              <mat-option value="SERIF">Serifada (Times)</mat-option>
+              <mat-option value="SANS">Sem serifa (Helvetica)</mat-option>
+              <mat-option value="MONO">Monoespaçada (Courier)</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="curto">
+            <mat-label>Tamanho (pt)</mat-label>
+            <input matInput type="number" min="4" max="200" [ngModel]="c.tamanho"
+              (ngModelChange)="alterarSelecionado({ tamanho: numero($event, 4, 200) })" [disabled]="desabilitado()" />
+          </mat-form-field>
+        </div>
+        <div class="linha alinhada">
+          <label class="cor">
+            <span>Cor</span>
+            <input type="color" [ngModel]="c.cor" (ngModelChange)="alterarSelecionado({ cor: $event })"
+              [disabled]="desabilitado()" />
+          </label>
+          @if (c.tipo === 'TEXTO') {
+            <mat-button-toggle-group
+              [value]="c.alinhamento"
+              (change)="alterarSelecionado({ alinhamento: $event.value })"
+              [disabled]="desabilitado()"
+              aria-label="Alinhamento"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="ESQUERDA" aria-label="À esquerda"><mat-icon>format_align_left</mat-icon></mat-button-toggle>
+              <mat-button-toggle value="CENTRO" aria-label="Centralizado"><mat-icon>format_align_center</mat-icon></mat-button-toggle>
+              <mat-button-toggle value="DIREITA" aria-label="À direita"><mat-icon>format_align_right</mat-icon></mat-button-toggle>
+            </mat-button-toggle-group>
+          }
+        </div>
+        <div class="linha">
+          @if (c.tipo === 'TEXTO') {
+            <mat-checkbox [ngModel]="c.negrito" (ngModelChange)="alterarSelecionado({ negrito: $event })"
+              [disabled]="desabilitado()">Negrito</mat-checkbox>
+          }
+          <mat-checkbox [ngModel]="c.italico" (ngModelChange)="alterarSelecionado({ italico: $event })"
+            [disabled]="desabilitado()">Itálico</mat-checkbox>
+        </div>
+      }
+
+      <h4>Posição e tamanho (% da página)</h4>
+      <div class="linha">
+        <mat-form-field appearance="outline" class="curto">
+          <mat-label>Esquerda</mat-label>
+          <input matInput type="number" min="0" max="100" step="0.5" [ngModel]="c.x"
+            (ngModelChange)="alterarSelecionado({ x: numero($event, 0, 100) })" [disabled]="desabilitado()" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="curto">
+          <mat-label>Topo</mat-label>
+          <input matInput type="number" min="0" max="100" step="0.5" [ngModel]="c.y"
+            (ngModelChange)="alterarSelecionado({ y: numero($event, 0, 100) })" [disabled]="desabilitado()" />
+        </mat-form-field>
+      </div>
+      <div class="linha">
+        <mat-form-field appearance="outline" class="curto">
+          <mat-label>{{ c.tipo === 'QRCODE' ? 'Lado' : 'Largura' }}</mat-label>
+          <input matInput type="number" min="0.5" max="100" step="0.5" [ngModel]="c.largura"
+            (ngModelChange)="alterarSelecionado({ largura: numero($event, 0.5, 100) })" [disabled]="desabilitado()" />
+        </mat-form-field>
+        @if (c.tipo === 'ASSINATURAS') {
+          <mat-form-field appearance="outline" class="curto">
+            <mat-label>Altura</mat-label>
+            <input matInput type="number" min="5" max="100" step="0.5" [ngModel]="c.altura"
+              (ngModelChange)="alterarSelecionado({ altura: numero($event, 5, 100) })" [disabled]="desabilitado()" />
+          </mat-form-field>
+        }
+      </div>
+    } @else {
+      <h3>Campos</h3>
+      <p class="secundario">Clique num campo da página para ajustar texto, fonte, cor e posição.</p>
+      <ul class="lista-campos">
+        @for (c of campos(); track $index; let i = $index) {
+          <li>
+            <button type="button" class="item-campo" (click)="selecionar(i, $event)">
+              <mat-icon>{{ c.tipo === 'QRCODE' ? 'qr_code_2' : c.tipo === 'ASSINATURAS' ? 'draw' : 'title' }}</mat-icon>
+              <span>{{ c.tipo === 'TEXTO' ? c.conteudo : nomeTipo[c.tipo] }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="secundario">Nenhum campo. Use os botões acima da página para adicionar.</li>
+        }
+      </ul>
+    }
+  </aside>
+</div>

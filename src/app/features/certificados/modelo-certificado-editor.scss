@@ -35,3 +35,30 @@
 code {
   overflow-wrap: anywhere;
 }
+
+.formato,
+.fundo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.titulo-verso {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.codigo.verso {
+  min-height: 160px;
+}
+
+.secao-visual {
+  margin-top: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+  }
+}

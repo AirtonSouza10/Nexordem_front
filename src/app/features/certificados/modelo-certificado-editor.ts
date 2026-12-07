@@ -1,7 +1,8 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,13 +14,20 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { debounceTime, filter, switchMap } from 'rxjs';
+import { debounceTime, filter, merge, skip, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { ModeloCertificado, OrientacaoCertificado } from '../../core/models/certificados.models';
+import {
+  CampoPosicionado,
+  ModeloCertificado,
+  OrientacaoCertificado,
+  TipoModelo,
+} from '../../core/models/certificados.models';
 import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
+import { camposPadrao } from './campos-certificado';
 import { CertificadosService } from './certificados.service';
+import { EditorVisualCertificado } from './editor-visual-certificado';
 import { VisualizadorPdf } from './visualizador-pdf';
 
 type Campo = 'htmlConteudo' | 'cssConteudo' | 'versoHtml';
@@ -46,6 +54,7 @@ h1 { font-size: 40pt; margin: 10mm 0; }
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
+    MatButtonToggleModule,
     MatCheckboxModule,
     MatFormFieldModule,
     MatIconModule,
@@ -56,6 +65,7 @@ h1 { font-size: 40pt; margin: 10mm 0; }
     MatTabsModule,
     MatTooltipModule,
     VisualizadorPdf,
+    EditorVisualCertificado,
   ],
   templateUrl: './modelo-certificado-editor.html',
   styleUrls: ['../emails/modelo-email-editor.scss', './modelo-certificado-editor.scss'],
@@ -77,6 +87,11 @@ export class ModeloCertificadoEditor {
   protected readonly gerandoPrevia = signal(false);
   protected readonly erroPrevia = signal<string | null>(null);
   protected comVerso = false;
+  /** Modelo com imagem de fundo: o arquivo enviado, a imagem para a tela e os campos posicionados. */
+  protected readonly fundoId = signal<string | null>(null);
+  protected readonly fundoUrl = signal<string | null>(null);
+  protected readonly enviandoFundo = signal(false);
+  protected readonly campos = signal<CampoPosicionado[]>([]);
   protected readonly exemploVerso = 'Ex.: <h2>Programação</h2>{{{evento.programacao}}}';
 
   /** Campo onde a variavel clicada entra. */
@@ -85,8 +100,9 @@ export class ModeloCertificadoEditor {
   protected readonly form = inject(NonNullableFormBuilder).group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     unidadeId: [null as number | null],
+    tipo: ['HTML' as TipoModelo],
     orientacao: ['PAISAGEM' as OrientacaoCertificado, Validators.required],
-    htmlConteudo: [HTML_INICIAL, Validators.required],
+    htmlConteudo: [HTML_INICIAL],
     cssConteudo: [CSS_INICIAL],
     versoHtml: [''],
     ativo: [true],
@@ -98,6 +114,8 @@ export class ModeloCertificadoEditor {
   });
 
   constructor() {
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => this.trocarUrlFundo(null));
     const id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
     if (id) {
       this.carregando.set(true);
@@ -107,12 +125,17 @@ export class ModeloCertificadoEditor {
           this.form.reset({
             nome: m.nome,
             unidadeId: m.unidadeId,
+            tipo: m.tipo,
             orientacao: m.orientacao,
-            htmlConteudo: m.htmlConteudo,
+            htmlConteudo: m.htmlConteudo ?? '',
             cssConteudo: m.cssConteudo ?? '',
             versoHtml: m.versoHtml ?? '',
             ativo: m.ativo,
           });
+          this.form.controls.tipo.disable();
+          this.campos.set(m.campos ?? []);
+          this.fundoId.set(m.imagemFundoId);
+          if (m.imagemFundoId) this.carregarFundo(m.imagemFundoId);
           if (!this.podeEditar()) this.form.disable();
           this.carregando.set(false);
           this.gerarPrevia();
@@ -123,10 +146,57 @@ export class ModeloCertificadoEditor {
       if (!this.superAdmin) this.form.controls.unidadeId.setValue(this.unidadeAtual.id());
       this.gerarPrevia();
     }
-    // previa automatica pouco depois de parar de digitar
-    this.form.valueChanges
-      .pipe(debounceTime(1500), takeUntilDestroyed(inject(DestroyRef)))
+    // ao escolher "imagem de fundo" num modelo novo, ja vem com os campos de partida
+    this.form.controls.tipo.valueChanges.pipe(takeUntilDestroyed(destroy)).subscribe((t) => {
+      if (t === 'IMAGEM_FUNDO' && !this.campos().length) {
+        this.campos.set(camposPadrao(this.form.controls.orientacao.value));
+      }
+    });
+    // previa automatica pouco depois de parar de digitar ou de mexer nos campos
+    merge(this.form.valueChanges, toObservable(this.campos).pipe(skip(1)))
+      .pipe(debounceTime(1500), takeUntilDestroyed(destroy))
       .subscribe(() => this.gerarPrevia());
+  }
+
+  protected get comFundo(): boolean {
+    return this.form.controls.tipo.value === 'IMAGEM_FUNDO';
+  }
+
+  protected escolherFundo(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    input.value = '';
+    if (!arquivo) return;
+    if (arquivo.size > 10 * 1024 * 1024) {
+      this.notificacao.aviso('O arquivo passa de 10 MB.');
+      return;
+    }
+    this.enviandoFundo.set(true);
+    this.service.enviarFundo(arquivo).subscribe({
+      next: (f) => {
+        this.enviandoFundo.set(false);
+        this.fundoId.set(f.id);
+        this.form.markAsDirty();
+        this.carregarFundo(f.id);
+        this.gerarPrevia();
+      },
+      error: () => this.enviandoFundo.set(false),
+    });
+  }
+
+  private carregarFundo(id: string): void {
+    this.service.imagemFundo(id).subscribe((b) => this.trocarUrlFundo(URL.createObjectURL(b)));
+  }
+
+  private trocarUrlFundo(url: string | null): void {
+    const antiga = this.fundoUrl();
+    if (antiga) URL.revokeObjectURL(antiga);
+    this.fundoUrl.set(url);
+  }
+
+  protected alterarCampos(lista: CampoPosicionado[]): void {
+    this.campos.set(lista);
+    this.form.markAsDirty();
   }
 
   protected foco(campo: Campo, ev: FocusEvent): void {
@@ -139,7 +209,7 @@ export class ModeloCertificadoEditor {
     const bruta = ['certificado.texto', 'certificado.qrcode', 'assinaturas', 'evento.programacao'].includes(nome);
     const texto = bruta ? `{{{${nome}}}}` : `{{${nome}}}`;
     const alvo = this.alvo ?? null;
-    const campo: Campo = alvo?.campo ?? 'htmlConteudo';
+    const campo: Campo = alvo?.campo ?? (this.comFundo ? 'versoHtml' : 'htmlConteudo');
     const ctrl = this.form.controls[campo];
     const valor = ctrl.value ?? '';
     const ini = alvo?.el.selectionStart ?? valor.length;
@@ -155,14 +225,17 @@ export class ModeloCertificadoEditor {
 
   protected gerarPrevia(): void {
     const v = this.form.getRawValue();
-    if (!v.htmlConteudo.trim()) return;
+    if (v.tipo === 'HTML' ? !v.htmlConteudo.trim() : !this.fundoId()) return;
     this.gerandoPrevia.set(true);
     this.service
       .previaModelo({
+        tipo: v.tipo,
         orientacao: v.orientacao,
         htmlConteudo: v.htmlConteudo,
         cssConteudo: v.cssConteudo || null,
         versoHtml: v.versoHtml || null,
+        imagemFundoId: v.tipo === 'IMAGEM_FUNDO' ? this.fundoId() : null,
+        campos: v.tipo === 'IMAGEM_FUNDO' ? this.campos() : null,
         verso: this.comVerso && !!v.versoHtml,
       })
       .subscribe({
@@ -179,17 +252,27 @@ export class ModeloCertificadoEditor {
   }
 
   protected salvar(): void {
-    if (this.form.invalid) {
+    const v = this.form.getRawValue();
+    const semHtml = v.tipo === 'HTML' && !v.htmlConteudo.trim();
+    if (this.form.invalid || semHtml) {
       this.form.markAllAsTouched();
+      if (semHtml) this.notificacao.aviso('Informe o HTML da frente.');
+      return;
+    }
+    if (v.tipo === 'IMAGEM_FUNDO' && !this.fundoId()) {
+      this.notificacao.aviso('Envie a imagem de fundo do certificado.');
       return;
     }
     this.salvando.set(true);
-    const v = this.form.getRawValue();
+    const comFundo = v.tipo === 'IMAGEM_FUNDO';
     this.service
       .salvarModelo(this.modelo()?.id ?? null, {
         ...v,
-        cssConteudo: v.cssConteudo || null,
+        htmlConteudo: comFundo ? null : v.htmlConteudo,
+        cssConteudo: comFundo ? null : v.cssConteudo || null,
         versoHtml: v.versoHtml || null,
+        imagemFundoId: comFundo ? this.fundoId() : null,
+        campos: comFundo ? this.campos() : null,
       })
       .subscribe({
         next: (m) => {

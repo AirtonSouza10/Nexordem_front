@@ -32,6 +32,7 @@ import { CertificadosService } from './certificados.service';
               <div class="chips">
                 <span class="chip" [class.destaque]="!!m.unidadeNome">{{ m.unidadeNome ?? 'Todas as unidades' }}</span>
                 <span class="chip apagado">{{ m.orientacao === 'PAISAGEM' ? 'Paisagem' : 'Retrato' }}</span>
+                <span class="chip apagado">{{ m.tipo === 'IMAGEM_FUNDO' ? 'Imagem de fundo' : 'HTML' }}</span>
                 @if (m.versoHtml) {
                   <span class="chip apagado">Com verso</span>
                 }

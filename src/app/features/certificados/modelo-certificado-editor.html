@@ -58,6 +58,41 @@
       <mat-slide-toggle formControlName="ativo" class="ativo">Ativo</mat-slide-toggle>
     </div>
 
+    <div class="formato">
+      <span class="secundario">Formato</span>
+      @if (modelo()) {
+        <strong>{{ comFundo ? 'Imagem de fundo (editor visual)' : 'HTML e CSS' }}</strong>
+      } @else {
+        <mat-button-toggle-group formControlName="tipo" aria-label="Formato do modelo">
+          <mat-button-toggle value="IMAGEM_FUNDO"><mat-icon>wallpaper</mat-icon> Imagem de fundo</mat-button-toggle>
+          <mat-button-toggle value="HTML"><mat-icon>code</mat-icon> HTML e CSS</mat-button-toggle>
+        </mat-button-toggle-group>
+      }
+    </div>
+
+    @if (comFundo) {
+      <div class="fundo">
+        <input #arquivoFundo type="file" accept="image/png,image/jpeg,application/pdf" hidden
+          (change)="escolherFundo($event)" />
+        <button mat-stroked-button type="button" (click)="arquivoFundo.click()"
+          [disabled]="!podeEditar() || enviandoFundo()">
+          <mat-icon>upload</mat-icon> {{ fundoId() ? 'Trocar imagem de fundo' : 'Enviar imagem de fundo' }}
+        </button>
+        <span class="secundario">PNG, JPG ou PDF de uma página, até 10 MB, na proporção A4 da orientação escolhida.</span>
+      </div>
+      @if (enviandoFundo()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <h3 class="titulo-verso">Verso (opcional, em HTML)</h3>
+      <textarea
+        class="codigo verso"
+        formControlName="versoHtml"
+        spellcheck="false"
+        aria-label="HTML do verso"
+        [placeholder]="exemploVerso"
+        (focus)="foco('versoHtml', $event)"
+      ></textarea>
+    } @else {
     <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" class="abas-codigo">
       <mat-tab label="Frente (HTML)">
         <textarea
@@ -95,6 +130,7 @@
       Use medidas em mm e posição absoluta (a página tem margem zero). Fontes: serif, sans-serif ou monospace.
       Os blocos prontos (texto, QR code, assinaturas, programação) usam três chaves: <code>{{ '{{{assinaturas}}}' }}</code>.
     </p>
+    }
   </form>
 
   <aside class="variaveis">
@@ -118,6 +154,20 @@
     </ul>
   </aside>
 </div>
+
+@if (comFundo) {
+  <section class="secao-visual">
+    <h2>Posição dos campos</h2>
+    <app-editor-visual-certificado
+      [orientacao]="form.controls.orientacao.value"
+      [fundoUrl]="fundoUrl()"
+      [variaveis]="variaveis()"
+      [desabilitado]="!podeEditar()"
+      [campos]="campos()"
+      (camposChange)="alterarCampos($event)"
+    />
+  </section>
+}
 
 <section class="previa">
   <div class="topo-previa">

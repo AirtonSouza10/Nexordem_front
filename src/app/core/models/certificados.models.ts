@@ -17,16 +17,41 @@ export const NOME_STATUS_CERTIFICADO: Record<StatusCertificado, string> = {
   SUBSTITUIDO: 'Substituído',
 };
 
+export type TipoModelo = 'HTML' | 'IMAGEM_FUNDO';
+export type TipoCampo = 'TEXTO' | 'QRCODE' | 'ASSINATURAS';
+export type FonteCampo = 'SERIF' | 'SANS' | 'MONO';
+export type AlinhamentoCampo = 'ESQUERDA' | 'CENTRO' | 'DIREITA';
+
+/** Campo do modelo com fundo: posicao e tamanho em % da pagina, a partir do canto superior esquerdo. */
+export interface CampoPosicionado {
+  tipo: TipoCampo;
+  conteudo: string | null;
+  x: number;
+  y: number;
+  largura: number;
+  altura: number;
+  fonte: FonteCampo;
+  /** Em pontos. */
+  tamanho: number;
+  cor: string;
+  alinhamento: AlinhamentoCampo;
+  negrito: boolean;
+  italico: boolean;
+}
+
 export interface ModeloCertificado {
   id: number;
   unidadeId: number | null;
   unidadeNome: string | null;
   nome: string;
-  tipo: 'HTML' | 'IMAGEM_FUNDO';
+  tipo: TipoModelo;
   orientacao: OrientacaoCertificado;
-  htmlConteudo: string;
+  htmlConteudo: string | null;
   cssConteudo: string | null;
   versoHtml: string | null;
+  imagemFundoId: string | null;
+  imagemFundoTipo: string | null;
+  campos: CampoPosicionado[];
   ativo: boolean;
   padrao: boolean;
   atualizadoEm: string;
@@ -35,10 +60,13 @@ export interface ModeloCertificado {
 export interface ModeloCertificadoRequest {
   unidadeId: number | null;
   nome: string;
+  tipo: TipoModelo;
   orientacao: OrientacaoCertificado;
-  htmlConteudo: string;
+  htmlConteudo: string | null;
   cssConteudo: string | null;
   versoHtml: string | null;
+  imagemFundoId: string | null;
+  campos: CampoPosicionado[] | null;
   ativo: boolean;
 }
 
