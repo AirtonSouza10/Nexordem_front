@@ -9,6 +9,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
+    path: 'agenda',
+    title: 'Agenda de eventos',
+    loadComponent: () => import('./features/agenda/agenda').then((m) => m.Agenda),
+  },
+  {
+    path: 'agenda/:slug',
+    title: 'Evento',
+    loadComponent: () => import('./features/agenda/evento-publico').then((m) => m.EventoPublicoPagina),
+  },
+  {
+    path: 'minha-inscricao',
+    title: 'Minha inscrição',
+    loadComponent: () => import('./features/agenda/minha-inscricao').then((m) => m.MinhaInscricaoPagina),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
@@ -36,6 +51,12 @@ export const routes: Routes = [
         path: 'eventos',
         title: 'Eventos',
         loadComponent: () => import('./features/eventos/eventos-lista').then((m) => m.EventosLista),
+      },
+      {
+        path: 'eventos/:id/inscricoes',
+        title: 'Inscrições do evento',
+        loadComponent: () =>
+          import('./features/inscricoes-evento/inscricoes-evento').then((m) => m.InscricoesEvento),
       },
       {
         path: 'eventos/:id',

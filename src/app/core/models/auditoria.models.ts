@@ -50,4 +50,7 @@ export const NOME_ENTIDADE: Record<string, string> = {
   CategoriaParticipante: 'Categoria de participante',
   LoteIngresso: 'Lote de ingresso',
   RegraDesconto: 'Regra de desconto',
+  InscricaoEvento: 'Inscrição em evento',
+  Pagamento: 'Pagamento',
+  PerguntaFormulario: 'Pergunta do formulário',
 };

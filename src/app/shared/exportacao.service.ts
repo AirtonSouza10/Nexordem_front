@@ -26,11 +26,30 @@ export class ExportacaoService {
     this.baixar('/inscricoes', filtros, 'inscricoes.xlsx');
   }
 
-  private baixar(caminho: string, filtros: Record<string, unknown>, nomePadrao: string): void {
+  /** Baixa um arquivo de qualquer endpoint da API (url completa). */
+  baixarDe(url: string, filtros: Record<string, unknown>, nomePadrao: string): void {
+    this.baixar(url, filtros, nomePadrao, true);
+  }
+
+  /** Abre um arquivo protegido (comprovante) em outra aba. */
+  abrir(url: string): void {
+    const aba = window.open('', '_blank');
+    this.http.get(url, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const local = URL.createObjectURL(blob);
+        if (aba) aba.location.href = local;
+        else window.open(local, '_blank');
+        setTimeout(() => URL.revokeObjectURL(local), 60_000);
+      },
+      error: () => aba?.close(),
+    });
+  }
+
+  private baixar(caminho: string, filtros: Record<string, unknown>, nomePadrao: string, completa = false): void {
     if (this.exportando()) return;
     this.exportando.set(true);
     this.http
-      .get(`${this.api}${caminho}`, {
+      .get(completa ? caminho : `${this.api}${caminho}`, {
         params: montarParams(filtros),
         responseType: 'blob',
         observe: 'response',

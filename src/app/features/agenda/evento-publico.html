@@ -1,0 +1,272 @@
+<app-topo-publico />
+
+@if (naoEncontrado()) {
+  <main class="conteudo estreito">
+    <p class="vazio">Evento não encontrado. <a routerLink="/agenda">Ver a agenda</a></p>
+  </main>
+} @else if (!evento()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (resultado(); as r) {
+  <!-- confirmacao -->
+  <main class="conteudo estreito">
+    <div class="painel sucesso">
+      <mat-icon class="grande">{{ r.status === 'LISTA_ESPERA' ? 'hourglass_top' : 'check_circle' }}</mat-icon>
+      <h1>
+        @switch (r.status) {
+          @case ('CONFIRMADA') { Inscrição confirmada! }
+          @case ('LISTA_ESPERA') { Você está na lista de espera }
+          @default { Inscrição recebida }
+        }
+      </h1>
+      <p>{{ r.eventoTitulo }} · {{ r.eventoInicio | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+      <span class="secundario">Seu código de inscrição</span>
+      <span class="codigo">{{ r.codigo }}</span>
+      <p class="secundario">Guarde este código. Com ele e o seu CPF você acompanha, envia comprovantes ou cancela a
+        inscrição.</p>
+    </div>
+
+    @if (r.status === 'LISTA_ESPERA') {
+      <p class="aviso">
+        <mat-icon>info</mat-icon>
+        <span>As vagas estão ocupadas. Você é o nº {{ r.posicaoListaEspera }} da fila e será chamado se alguém
+          cancelar.</span>
+      </p>
+    }
+    @if (r.status === 'PENDENTE_PAGAMENTO') {
+      <div class="painel">
+        <h3>Pagamento</h3>
+        <div class="valores">
+          <span>Valor</span><strong>{{ r.valorFinal | currency: 'BRL' }}</strong>
+        </div>
+        @if (r.instrucoesPagamento) {
+          <p class="instrucoes">{{ r.instrucoesPagamento }}</p>
+        }
+        <p class="secundario">Depois de pagar, envie o comprovante em "Minha inscrição". A equipe confere e confirma.</p>
+      </div>
+    }
+    @if (r.status === 'PENDENTE_APROVACAO') {
+      <p class="aviso">
+        <mat-icon>description</mat-icon>
+        <span>A equipe vai conferir o comprovante da sua categoria.
+          @if (!r.comprovanteStatus) { Envie o comprovante em "Minha inscrição". }</span>
+      </p>
+    }
+    <p>
+      <a mat-flat-button routerLink="/minha-inscricao" [queryParams]="{ codigo: r.codigo }">
+        <mat-icon>badge</mat-icon> Minha inscrição
+      </a>
+      <a mat-button routerLink="/agenda">Voltar para a agenda</a>
+    </p>
+  </main>
+} @else {
+  @let e = evento()!;
+  <main class="conteudo">
+    @if (e.bannerUrl) {
+      <img class="banner" [src]="url(e.bannerUrl)" alt="" />
+    }
+    <div class="colunas">
+      <!-- sobre o evento -->
+      <article>
+        <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
+        <h1>{{ e.titulo }}</h1>
+        <div class="infos">
+          <span class="linha-info"><mat-icon>schedule</mat-icon>
+            {{ e.dataInicio | date: "EEEE, dd/MM/yyyy 'às' HH:mm" }} até {{ e.dataFim | date: 'dd/MM HH:mm' }}</span>
+          @if (e.local) {
+            <span class="linha-info"><mat-icon>place</mat-icon>{{ e.local }}{{ e.endereco ? ' · ' + e.endereco : '' }}</span>
+          }
+          <span class="linha-info"><mat-icon>apartment</mat-icon>{{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}</span>
+          @if (e.cargaHorariaTotal) {
+            <span class="linha-info"><mat-icon>timer</mat-icon>Carga horária: {{ carga(e.cargaHorariaTotal) }}</span>
+          }
+        </div>
+        @if (e.status === 'CANCELADO') {
+          <p class="aviso perigo"><mat-icon>cancel</mat-icon><span>Evento cancelado. {{ e.motivoCancelamento }}</span></p>
+        }
+        @if (e.descricao) {
+          <div class="descricao" [innerHTML]="e.descricao"></div>
+        }
+
+        @if (e.programacao.length) {
+          <h2>Programação</h2>
+          <ul class="sessoes">
+            @for (s of e.programacao; track $index) {
+              <li>
+                <strong>{{ s.titulo }}</strong>
+                <div class="secundario">
+                  {{ s.inicio | date: 'dd/MM HH:mm' }} – {{ s.fim | date: 'HH:mm' }}{{ s.local ? ' · ' + s.local : '' }}
+                </div>
+                @if (s.descricao) {
+                  <div>{{ s.descricao }}</div>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (e.equipe.length) {
+          <h2>Palestrantes e equipe</h2>
+          <ul class="equipe">
+            @for (m of e.equipe; track $index) {
+              <li>
+                @if (m.fotoUrl) {
+                  <img [src]="url(m.fotoUrl)" alt="" loading="lazy" />
+                }
+                <div>
+                  <strong>{{ m.nome }}</strong>
+                  <div class="secundario">{{ m.funcaoDescricao || nomeFuncao[m.funcao] }}{{ m.sessaoTitulo ? ' · ' + m.sessaoTitulo : '' }}</div>
+                  @if (m.miniCurriculo) {
+                    <div>{{ m.miniCurriculo }}</div>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <!-- inscricao -->
+      <aside class="lateral">
+        <div class="painel">
+          @if (e.gratuito) {
+            <span class="preco-destaque">Gratuito</span>
+          } @else {
+            <span class="secundario">{{ e.loteAtual ?? 'Valor' }}</span>
+            <div class="preco-destaque">{{ e.valorAtual | currency: 'BRL' }}</div>
+            @if (e.lotes.length > 1) {
+              <ul class="lotes">
+                @for (l of e.lotes; track $index) {
+                  <li [class.vigente]="l.vigente" [class.esgotado]="l.esgotado">
+                    <span>{{ l.nome }}{{ l.fim ? ' · até ' + (l.fim | date: 'dd/MM') : '' }}</span>
+                    <span>{{ l.valor | currency: 'BRL' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            @if (e.descontos.length) {
+              <h3>Descontos</h3>
+              <ul class="lotes">
+                @for (d of e.descontos; track $index) {
+                  <li>
+                    <span>{{ d.nome }}<br /><span class="secundario">{{ d.quem }}{{ d.exigeComprovante ? ' · com comprovante' : '' }}</span></span>
+                    <span>{{ d.tipo === 'ISENCAO' ? 'Isento' : d.tipo === 'PERCENTUAL' ? d.valor + '%' : '− ' + (d.valor | currency: 'BRL') }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          @if (e.vagasRestantes !== null) {
+            <p class="secundario">
+              {{ e.vagasRestantes > 0 ? e.vagasRestantes + ' vaga(s) restante(s)' : 'Vagas esgotadas' }}
+            </p>
+          }
+        </div>
+
+        <div class="painel">
+          @if (!e.inscricoesAbertas) {
+            <h2>Inscrições</h2>
+            <p>{{ e.situacaoInscricao }}</p>
+            @if (e.inscricoesAbertura) {
+              <p class="secundario">Abertura: {{ e.inscricoesAbertura | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+            }
+          } @else if (e.vagasRestantes === 0 && !e.permiteListaEspera) {
+            <h2>Inscrições</h2>
+            <p>As vagas estão esgotadas.</p>
+          } @else {
+            <h2>Inscreva-se</h2>
+            @if (vaiParaEspera()) {
+              <p class="aviso"><mat-icon>hourglass_top</mat-icon><span>Vagas esgotadas: sua inscrição entra na lista de espera.</span></p>
+            }
+            <form [formGroup]="form" (ngSubmit)="enviar()">
+              <mat-form-field appearance="outline">
+                <mat-label>Você participa como</mat-label>
+                <mat-select formControlName="categoriaId">
+                  @for (c of e.categorias; track c.id) {
+                    <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>Escolha uma opção</mat-error>
+              </mat-form-field>
+              @if (categoria()?.descricao) {
+                <p class="secundario categoria-ajuda">{{ categoria()?.descricao }}</p>
+              }
+
+              <app-campos-participante [grupo]="form.controls.participante" [exigeOab]="exigeOab()" />
+
+              @if (e.temCupons) {
+                <mat-form-field appearance="outline">
+                  <mat-label>Cupom de desconto (opcional)</mat-label>
+                  <input matInput formControlName="cupom" maxlength="30" autocomplete="off" />
+                  @if (preco()?.cupomInvalido) {
+                    <mat-hint class="erro">Cupom inválido ou esgotado</mat-hint>
+                  }
+                </mat-form-field>
+              }
+
+              @if (e.perguntas.length) {
+                <h3>Mais informações</h3>
+                <app-campos-perguntas [perguntas]="e.perguntas" [grupo]="respostas()" />
+              }
+
+              @if (pedeComprovante()) {
+                <h3>Comprovante</h3>
+                <p class="secundario">
+                  Envie um documento que comprove a sua categoria ou o desconto (carteira de estudante, declaração...).
+                  Se preferir, envie depois em "Minha inscrição". PDF ou imagem, até 5 MB.
+                </p>
+                <div class="arquivo">
+                  <button mat-stroked-button type="button" (click)="entradaComprovante.click()">
+                    <mat-icon>attach_file</mat-icon> {{ comprovante() ? 'Trocar arquivo' : 'Escolher arquivo' }}
+                  </button>
+                  @if (comprovante(); as a) {
+                    <span class="secundario">{{ a.name }}</span>
+                  }
+                  <input #entradaComprovante type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
+                         (change)="escolherComprovante($event)" />
+                </div>
+              }
+
+              @if (preco(); as p) {
+                <h3>Resumo</h3>
+                <div class="valores">
+                  <span>{{ p.loteNome ?? 'Valor' }}</span><span>{{ p.valorBase | currency: 'BRL' }}</span>
+                  @for (d of p.descontos; track d.regraId) {
+                    <span class="secundario">{{ d.nome }}</span>
+                    <span class="secundario">− {{ d.valorDesconto | currency: 'BRL' }}</span>
+                  }
+                  <strong class="total">Total</strong>
+                  <strong class="total">{{ p.isento ? 'Isento' : (p.valorFinal | currency: 'BRL') }}</strong>
+                </div>
+              }
+
+              <!-- armadilha para robos: pessoas nao veem este campo -->
+              <div class="armadilha" aria-hidden="true">
+                <label>Site <input formControlName="site" tabindex="-1" autocomplete="off" /></label>
+              </div>
+
+              <mat-checkbox formControlName="aceite" class="enviar">
+                Autorizo o uso dos meus dados para a organização deste evento (inscrição, avisos, presença e
+                certificado), conforme a LGPD.
+              </mat-checkbox>
+              @if (form.controls.aceite.invalid && form.controls.aceite.touched) {
+                <span class="erro">É preciso autorizar para se inscrever.</span>
+              }
+
+              @if (e.captchaChaveSite) {
+                <app-turnstile [chave]="e.captchaChaveSite" (token)="captcha.set($event)" />
+              }
+
+              <button mat-flat-button type="submit" class="enviar" [disabled]="enviando()">
+                {{ vaiParaEspera() ? 'Entrar na lista de espera' : 'Confirmar inscrição' }}
+              </button>
+              @if (enviando()) {
+                <mat-progress-bar mode="indeterminate" />
+              }
+            </form>
+          }
+          <p class="secundario">Já se inscreveu? <a routerLink="/minha-inscricao">Consulte sua inscrição</a>.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+}

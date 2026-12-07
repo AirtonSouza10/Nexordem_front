@@ -1,0 +1,115 @@
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="cabecalho">
+  <div class="titulos">
+    <a mat-icon-button [routerLink]="['/eventos', id()]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+    <div>
+      <h1>Inscrições</h1>
+      @if (evento(); as e) {
+        <span class="secundario">
+          {{ e.titulo }} · {{ e.dataInicio | date: 'dd/MM/yyyy HH:mm' }}
+          · {{ ativas() }}{{ e.capacidade ? ' de ' + e.capacidade : '' }} vagas ocupadas
+        </span>
+      }
+    </div>
+  </div>
+  @if (evento() && !encerrado()) {
+    <div class="acoes-topo">
+      <button mat-stroked-button (click)="exportar()" [disabled]="exportacao.exportando()">
+        <mat-icon>download</mat-icon> Exportar
+      </button>
+      <button mat-flat-button [matMenuTriggerFor]="menuNova"><mat-icon>person_add</mat-icon> Inscrever</button>
+      <mat-menu #menuNova="matMenu">
+        <button mat-menu-item (click)="nova()"><mat-icon>person</mat-icon><span>Uma pessoa</span></button>
+        <button mat-menu-item (click)="emLote('comissao')">
+          <mat-icon>groups</mat-icon><span>Integrantes de uma comissão</span>
+        </button>
+        <button mat-menu-item (click)="emLote('planilha')">
+          <mat-icon>upload_file</mat-icon><span>Importar planilha</span>
+        </button>
+      </mat-menu>
+    </div>
+  } @else if (evento()) {
+    <button mat-stroked-button (click)="exportar()" [disabled]="exportacao.exportando()">
+      <mat-icon>download</mat-icon> Exportar
+    </button>
+  }
+</div>
+
+@if (encerrado()) {
+  <p class="aviso-fim">Evento {{ evento()?.status === 'CANCELADO' ? 'cancelado' : 'finalizado' }}: as inscrições
+    estão só para consulta.</p>
+}
+
+<div class="contadores">
+  @for (s of status; track s) {
+    <button type="button" class="contador" [class.ativo]="filtros.controls.status.value === s" (click)="filtrarStatus(s)">
+      <strong>{{ resumo()[s] ?? 0 }}</strong>
+      <span class="secundario">{{ nomeStatus[s] }}</span>
+    </button>
+  }
+</div>
+
+<form class="filtros" [formGroup]="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+    <mat-label>Buscar por nome, CPF, e-mail ou código</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput formControlName="termo" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Situação</mat-label>
+    <mat-select formControlName="status">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (s of status; track s) {
+        <mat-option [value]="s">{{ nomeStatus[s] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Categoria</mat-label>
+    <mat-select formControlName="categoriaId">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (c of precos.categorias(); track c.id) {
+        <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</form>
+
+<ul class="grade">
+  @for (i of dados(); track i.id) {
+    <li>
+      <button type="button" class="cartao" (click)="abrir(i)">
+        <span class="linha-topo">
+          <span class="nome">{{ i.nome }}</span>
+          <span class="valor">{{ i.isento ? 'Isento' : (i.valorFinal | currency: 'BRL') }}</span>
+        </span>
+        <span class="secundario">{{ i.cpfMascarado }} · {{ i.email }}</span>
+        <span class="secundario">{{ i.codigo }} · {{ i.categoriaNome }} · {{ i.dataInscricao | date: 'dd/MM/yy HH:mm' }}</span>
+        <span class="chips">
+          <span class="st-insc" [class]="'st-insc st-' + i.status">{{ nomeStatus[i.status] }}</span>
+          @if (i.exigeComprovante && i.comprovanteStatus !== 'APROVADO') {
+            <span class="chip" [class.alerta]="i.comprovanteStatus === 'PENDENTE'"
+                  [class.perigo]="i.comprovanteStatus === 'RECUSADO'">
+              {{ i.comprovanteStatus ? nomeComprovante[i.comprovanteStatus] : 'Sem comprovante' }}
+            </span>
+          }
+          @if (i.origem !== 'FORMULARIO_PUBLICO') {
+            <span class="chip">{{ nomeOrigem[i.origem] }}</span>
+          }
+        </span>
+      </button>
+    </li>
+  } @empty {
+    @if (!carregando()) {
+      <li class="vazio">Nenhuma inscrição encontrada.</li>
+    }
+  }
+</ul>
+
+@if (total() > tamanho) {
+  <mat-paginator [length]="total()" [pageSize]="tamanho" [pageIndex]="pagina()" [hidePageSize]="true"
+                 (page)="mudarPagina($event)" />
+}

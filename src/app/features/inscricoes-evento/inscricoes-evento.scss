@@ -1,0 +1,61 @@
+// Inscricoes do evento: cartoes (sem tabela, sem rolagem lateral)
+.st-insc {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+
+  &.st-CONFIRMADA {
+    background: #d7f5dd;
+    color: #0b5d1e;
+  }
+  &.st-PENDENTE_PAGAMENTO,
+  &.st-PENDENTE_APROVACAO {
+    background: #fff1cc;
+    color: #6b4a00;
+  }
+  &.st-LISTA_ESPERA {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+  &.st-RECUSADA,
+  &.st-CANCELADA {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.secundario {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-small);
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+
+  &.alerta {
+    background: #fff1cc;
+    color: #6b4a00;
+  }
+  &.ok {
+    background: #d7f5dd;
+    color: #0b5d1e;
+  }
+  &.perigo {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}

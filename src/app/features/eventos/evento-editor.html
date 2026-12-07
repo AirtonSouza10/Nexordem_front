@@ -23,6 +23,9 @@
     }
   </div>
   @if (evento(); as e) {
+    @if (e.papel !== 'CHECKIN') {
+      <a mat-flat-button [routerLink]="['/eventos', e.id, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
+    }
     @if (e.papel === 'GESTAO') {
       <button mat-stroked-button [matMenuTriggerFor]="menuAcoes">
         <mat-icon>more_vert</mat-icon> Ações
@@ -299,6 +302,13 @@
       <ng-template matTabContent>
         @if (evento(); as e) {
           <app-aba-precos [evento]="e" [podeEditar]="podeEditar()" />
+        }
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Formulário de inscrição" [disabled]="!evento()">
+      <ng-template matTabContent>
+        @if (evento(); as e) {
+          <app-aba-formulario [evento]="e" [podeEditar]="podeEditar()" />
         }
       </ng-template>
     </mat-tab>
