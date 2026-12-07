@@ -39,6 +39,7 @@ import { AbaPrecos } from '../precos/aba-precos';
 import { AbaEquipe } from './aba-equipe';
 import { AbaProgramacao } from './aba-programacao';
 import { AbaPublicacao } from './aba-publicacao';
+import { AbaEmails } from '../emails/aba-emails';
 import { EventosService } from './eventos.service';
 import { MotivoDialog } from './motivo-dialog';
 
@@ -76,6 +77,7 @@ interface AcaoMenu {
     AbaProgramacao,
     AbaEquipe,
     AbaPublicacao,
+    AbaEmails,
     AbaPrecos,
     AbaFormulario,
   ],

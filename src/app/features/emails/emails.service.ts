@@ -1,0 +1,81 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable, shareReplay } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { montarParams } from '../../core/http/params';
+import { Pagina } from '../../core/models/auth.models';
+import {
+  ConfiguracaoEmailEvento,
+  EmailMensagem,
+  ModeloEmail,
+  ModeloEmailRequest,
+  PreviaEmail,
+  StatusEmail,
+  VariavelEmail,
+} from '../../core/models/emails.models';
+
+/** Modelos de e-mail e e-mails dos eventos. */
+@Injectable({ providedIn: 'root' })
+export class EmailsService {
+  private readonly http = inject(HttpClient);
+  private readonly api = environment.apiUrl;
+  private variaveis$?: Observable<VariavelEmail[]>;
+
+  modelos(): Observable<ModeloEmail[]> {
+    return this.http.get<ModeloEmail[]>(`${this.api}/modelos-email`);
+  }
+
+  modelo(id: number): Observable<ModeloEmail> {
+    return this.http.get<ModeloEmail>(`${this.api}/modelos-email/${id}`);
+  }
+
+  salvarModelo(id: number | null, dados: ModeloEmailRequest): Observable<ModeloEmail> {
+    return id
+      ? this.http.put<ModeloEmail>(`${this.api}/modelos-email/${id}`, dados)
+      : this.http.post<ModeloEmail>(`${this.api}/modelos-email`, dados);
+  }
+
+  excluirModelo(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/modelos-email/${id}`);
+  }
+
+  variaveis(): Observable<VariavelEmail[]> {
+    this.variaveis$ ??= this.http.get<VariavelEmail[]>(`${this.api}/modelos-email/variaveis`).pipe(shareReplay(1));
+    return this.variaveis$;
+  }
+
+  previa(dados: { assunto: string; corpoHtml: string; codigoInscricao: string | null }): Observable<PreviaEmail> {
+    return this.http.post<PreviaEmail>(`${this.api}/modelos-email/pre-visualizar`, dados);
+  }
+
+  // por evento
+  configuracao(eventoId: number): Observable<ConfiguracaoEmailEvento> {
+    return this.http.get<ConfiguracaoEmailEvento>(`${this.api}/eventos/${eventoId}/emails-automaticos`);
+  }
+
+  salvarConfiguracao(eventoId: number, dados: ConfiguracaoEmailEvento): Observable<ConfiguracaoEmailEvento> {
+    return this.http.put<ConfiguracaoEmailEvento>(`${this.api}/eventos/${eventoId}/emails-automaticos`, dados);
+  }
+
+  mensagens(eventoId: number, status: StatusEmail | null, page: number): Observable<Pagina<EmailMensagem>> {
+    return this.http.get<Pagina<EmailMensagem>>(`${this.api}/eventos/${eventoId}/emails`, {
+      params: montarParams({ status, page, size: 20 }),
+    });
+  }
+
+  resumo(eventoId: number): Observable<Record<StatusEmail, number>> {
+    return this.http.get<Record<StatusEmail, number>>(`${this.api}/eventos/${eventoId}/emails/resumo`);
+  }
+
+  corpo(eventoId: number, id: number): Observable<{ html: string }> {
+    return this.http.get<{ html: string }>(`${this.api}/eventos/${eventoId}/emails/${id}/corpo`);
+  }
+
+  reenviar(eventoId: number, id: number): Observable<EmailMensagem> {
+    return this.http.post<EmailMensagem>(`${this.api}/eventos/${eventoId}/emails/${id}/reenviar`, {});
+  }
+
+  reenviarFalhas(eventoId: number): Observable<{ reenviados: number }> {
+    return this.http.post<{ reenviados: number }>(`${this.api}/eventos/${eventoId}/emails/reenviar-falhas`, {});
+  }
+}

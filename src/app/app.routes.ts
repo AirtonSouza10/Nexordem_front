@@ -64,6 +64,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/eventos/evento-editor').then((m) => m.EventoEditor),
       },
       {
+        path: 'modelos-email',
+        title: 'Modelos de e-mail',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/emails/modelos-email').then((m) => m.ModelosEmail),
+      },
+      {
+        path: 'modelos-email/:id',
+        title: 'Modelo de e-mail',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/emails/modelo-email-editor').then((m) => m.ModeloEmailEditor),
+      },
+      {
         path: 'comissoes',
         title: 'Comissões',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],

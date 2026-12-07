@@ -312,6 +312,13 @@
         }
       </ng-template>
     </mat-tab>
+    <mat-tab label="E-mails" [disabled]="!evento()">
+      <ng-template matTabContent>
+        @if (evento(); as e) {
+          <app-aba-emails [evento]="e" [podeEditar]="podeEditar()" />
+        }
+      </ng-template>
+    </mat-tab>
   }
 
   <mat-tab label="Publicação" [disabled]="!evento()">

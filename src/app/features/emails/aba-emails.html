@@ -1,0 +1,140 @@
+<section class="bloco">
+  <div class="topo-aba">
+    <div>
+      <h2>E-mails automáticos</h2>
+      <p class="secundario">
+        Escolha quais e-mails o sistema envia sozinho neste evento. O texto vem dos
+        <a routerLink="/modelos-email">modelos de e-mail</a>.
+      </p>
+    </div>
+    @if (podeEditar()) {
+      <button mat-flat-button type="button" (click)="salvarConfig()" [disabled]="!config() || salvandoConfig()">
+        <mat-icon>save</mat-icon> Salvar
+      </button>
+    }
+  </div>
+
+  @if (config(); as c) {
+    <ul class="opcoes">
+      @for (o of opcoes; track o.campo) {
+        <li>
+          <mat-slide-toggle
+            [checked]="c[o.campo]"
+            (change)="alternar(o.campo, $event.checked)"
+            [disabled]="!podeEditar()"
+          >
+            {{ o.rotulo }}
+          </mat-slide-toggle>
+          <span class="secundario">{{ o.ajuda }}</span>
+          @if (o.campo === 'lembrete' && c.lembrete) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dias">
+              <mat-label>Dias antes</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                max="30"
+                [ngModel]="c.lembreteDiasAntes"
+                (ngModelChange)="dias($event)"
+                [disabled]="!podeEditar()"
+              />
+            </mat-form-field>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</section>
+
+<section class="bloco">
+  <div class="topo-aba">
+    <h2>Envios</h2>
+    <div class="botoes">
+      <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+      @if (podeEditar() && (resumo()?.FALHA ?? 0) > 0) {
+        <button mat-stroked-button type="button" (click)="reenviarFalhas()">
+          <mat-icon>replay</mat-icon> Reenviar falhas
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (resumo(); as r) {
+    <div class="contadores">
+      @for (s of statusLista; track s) {
+        <button
+          type="button"
+          class="contador"
+          [class]="'contador s-' + s"
+          [class.ativo]="filtro() === s"
+          (click)="filtrar(s)"
+          [attr.aria-pressed]="filtro() === s"
+        >
+          <strong>{{ r[s] ?? 0 }}</strong>
+          <span>{{ nomeStatus[s] }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (carregando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <ul class="mensagens">
+    @for (m of mensagens(); track m.id) {
+      <li class="mensagem">
+        <div class="corpo">
+          <strong>{{ m.nomeDestinatario ?? m.destinatario }}</strong>
+          <span class="secundario">{{ m.destinatario }}</span>
+          <span>{{ m.assunto }}</span>
+          <div class="chips">
+            <span class="chip" [class]="'chip s-' + m.status">{{ nomeStatus[m.status] }}</span>
+            <span class="chip apagado">{{ nomeFinalidade[m.finalidade] }}</span>
+            <span class="chip apagado">
+              @if (m.enviadoEm) {
+                Enviado em {{ m.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                Criado em {{ m.criadoEm | date: 'dd/MM/yyyy HH:mm' }}
+              }
+            </span>
+            @if (m.tentativas > 0 && m.status !== 'ENVIADO') {
+              <span class="chip apagado">{{ m.tentativas }} tentativa(s)</span>
+            }
+          </div>
+          @if (m.erro && m.status !== 'ENVIADO') {
+            <span class="erro">{{ m.erro }}</span>
+          }
+        </div>
+        <div class="acoes">
+          <button mat-icon-button type="button" (click)="ver(m)" matTooltip="Ver e-mail" aria-label="Ver e-mail">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          @if (podeEditar() && (m.status === 'FALHA' || m.status === 'CANCELADO')) {
+            <button mat-icon-button type="button" (click)="reenviar(m)" matTooltip="Reenviar" aria-label="Reenviar">
+              <mat-icon>replay</mat-icon>
+            </button>
+          }
+        </div>
+      </li>
+    } @empty {
+      @if (!carregando()) {
+        <li class="vazio">Nenhum e-mail {{ filtro() ? 'com este status' : 'enviado ainda' }}.</li>
+      }
+    }
+  </ul>
+
+  @if (total() > 20) {
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pagina()"
+      [pageSize]="20"
+      [hidePageSize]="true"
+      (page)="mudarPagina($event)"
+    />
+  }
+</section>
