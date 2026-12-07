@@ -23,7 +23,13 @@
     }
   </div>
   @if (evento(); as e) {
+    @if (e.status !== 'RASCUNHO' && e.status !== 'CANCELADO') {
+      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'checkin']"><mat-icon>qr_code_scanner</mat-icon> Check-in</a>
+    }
     @if (e.papel !== 'CHECKIN') {
+      @if (e.status !== 'RASCUNHO') {
+        <a mat-stroked-button [routerLink]="['/eventos', e.id, 'presenca']"><mat-icon>fact_check</mat-icon> Presença</a>
+      }
       <a mat-flat-button [routerLink]="['/eventos', e.id, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
     }
     @if (e.papel === 'GESTAO') {

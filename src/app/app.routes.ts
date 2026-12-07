@@ -59,6 +59,16 @@ export const routes: Routes = [
           import('./features/inscricoes-evento/inscricoes-evento').then((m) => m.InscricoesEvento),
       },
       {
+        path: 'eventos/:id/checkin',
+        title: 'Check-in',
+        loadComponent: () => import('./features/presenca/checkin').then((m) => m.Checkin),
+      },
+      {
+        path: 'eventos/:id/presenca',
+        title: 'Presença do evento',
+        loadComponent: () => import('./features/presenca/presenca-evento').then((m) => m.PresencaEvento),
+      },
+      {
         path: 'eventos/:id',
         title: 'Evento',
         loadComponent: () => import('./features/eventos/evento-editor').then((m) => m.EventoEditor),

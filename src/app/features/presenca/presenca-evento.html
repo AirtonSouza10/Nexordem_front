@@ -1,0 +1,113 @@
+<div class="cabecalho">
+  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+  <div class="titulos">
+    <h1>Presença</h1>
+    <span class="secundario">{{ painel()?.titulo }}</span>
+  </div>
+  <div class="botoes">
+    @if (painel()?.aceitaCheckin) {
+      <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'checkin']"><mat-icon>qr_code_scanner</mat-icon> Check-in</a>
+    }
+    @if (painel() && painel()!.papel !== 'CHECKIN') {
+      <button mat-stroked-button type="button" (click)="abrirPdf()">
+        <mat-icon>print</mat-icon> Lista para assinatura (PDF)
+      </button>
+    }
+  </div>
+</div>
+
+@if (painel(); as p) {
+  @if (p.sessoes.length) {
+    <ul class="sessoes" aria-label="Sessões">
+      @for (s of p.sessoes; track s.id) {
+        <li>
+          <button type="button" class="sessao" [class.ativa]="s.id === sessaoId()" (click)="escolherSessao(s.id)"
+            [attr.aria-pressed]="s.id === sessaoId()">
+            <strong>{{ s.titulo }}</strong>
+            <span class="secundario">{{ s.inicio | date: 'dd/MM HH:mm' }} – {{ s.fim | date: 'HH:mm' }}</span>
+            <span class="presentes">{{ s.presentes }} de {{ p.confirmadas }} presentes</span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="secundario">Evento sem programação: a presença vale para o evento todo ({{ p.presentesEvento }} de
+      {{ p.confirmadas }} presentes).</p>
+  }
+  <p class="secundario">
+    Frequência = carga horária das sessões presentes ÷ carga horária de todas as sessões. Mínimo para o certificado:
+    {{ p.frequenciaMinima }}%.
+  </p>
+}
+
+<div class="filtros">
+  <mat-button-toggle-group [value]="filtro()" (change)="escolherFiltro($event.value)" aria-label="Filtrar por presença">
+    <mat-button-toggle value="TODOS">Todos</mat-button-toggle>
+    <mat-button-toggle value="PRESENTES">Presentes</mat-button-toggle>
+    <mat-button-toggle value="AUSENTES">Ausentes</mat-button-toggle>
+  </mat-button-toggle-group>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+    <mat-label>Buscar por nome, CPF, e-mail ou código</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [(ngModel)]="termo" (ngModelChange)="buscar()" autocomplete="off" />
+  </mat-form-field>
+</div>
+
+@if (podeLote()) {
+  <div class="barra-lote">
+    <mat-checkbox [checked]="todosDaPagina()" (change)="alternarPagina($event.checked)">Selecionar a página</mat-checkbox>
+    <span class="secundario">{{ selecionados().size }} selecionado(s)</span>
+    <span class="espaco"></span>
+    <button mat-flat-button type="button" (click)="aplicarLote(true)" [disabled]="!selecionados().size || salvando()">
+      <mat-icon>how_to_reg</mat-icon> Marcar presença
+    </button>
+    <button mat-stroked-button type="button" (click)="aplicarLote(false)" [disabled]="!selecionados().size || salvando()">
+      <mat-icon>person_remove</mat-icon> Remover presença
+    </button>
+  </div>
+}
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<ul class="pessoas">
+  @for (pt of lista(); track pt.inscricaoId) {
+    <li class="pessoa" [class.presente]="pt.presencaId">
+      @if (podeLote()) {
+        <mat-checkbox [checked]="selecionados().has(pt.inscricaoId)" (change)="alternar(pt.inscricaoId, $event.checked)"
+          [disabled]="pt.status !== 'CONFIRMADA'" [attr.aria-label]="'Selecionar ' + pt.nome" />
+      }
+      <div class="corpo">
+        <strong>{{ pt.nome }}</strong>
+        <span class="secundario">{{ pt.cpfMascarado ?? 'Sem CPF' }} · {{ pt.categoriaNome }} · {{ pt.codigo }}</span>
+        <div class="chips">
+          @if (pt.presencaId) {
+            <span class="chip ok" [matTooltip]="pt.registradoPor ? 'Registrado por ' + pt.registradoPor : ''">
+              Presente · {{ pt.presencaEm | date: 'dd/MM HH:mm' }} · {{ nomeMetodo[pt.metodo!] }}
+            </span>
+          } @else {
+            <span class="chip apagado">Ausente</span>
+          }
+          <span class="chip" [class.ok]="pt.frequencia >= (painel()?.frequenciaMinima ?? 75)"
+            [class.alerta]="pt.frequencia < (painel()?.frequenciaMinima ?? 75)">
+            Frequência {{ pt.frequencia }}%
+          </span>
+        </div>
+      </div>
+      @if (pt.presencaId && podeLote()) {
+        <button mat-icon-button type="button" (click)="desfazer(pt)" matTooltip="Remover presença"
+          aria-label="Remover presença"><mat-icon>undo</mat-icon></button>
+      }
+    </li>
+  } @empty {
+    @if (!carregando()) {
+      <li class="vazio">Nenhuma inscrição confirmada{{ filtro() === 'TODOS' ? '' : ' nesta situação' }}.</li>
+    }
+  }
+</ul>
+
+@if (total() > 30) {
+  <mat-paginator [length]="total()" [pageIndex]="pagina()" [pageSize]="30" [hidePageSize]="true"
+    (page)="mudarPagina($event)" />
+}

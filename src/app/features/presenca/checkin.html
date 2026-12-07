@@ -1,0 +1,113 @@
+<div class="topo">
+  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+  <div class="titulos">
+    <h1>Check-in</h1>
+    <span class="secundario">{{ painel()?.titulo }}</span>
+  </div>
+  @if (painel(); as p) {
+    <div class="contador" aria-live="polite">
+      <strong>{{ presentes() }}</strong><span>de {{ p.confirmadas }}</span>
+    </div>
+  }
+</div>
+
+@if (!painel()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (painel(); as p) {
+  @if (!p.aceitaCheckin) {
+    <p class="aviso"><mat-icon>block</mat-icon>
+      {{ p.status === 'CANCELADO' ? 'Evento cancelado: não há check-in.' : 'O check-in abre quando o evento for publicado.' }}
+    </p>
+  } @else {
+    @if (p.sessoes.length) {
+      <mat-form-field appearance="outline" class="sessao" subscriptSizing="dynamic">
+        <mat-label>Sessão</mat-label>
+        <mat-select [value]="sessaoId()" (selectionChange)="escolherSessao($event.value)">
+          @for (s of p.sessoes; track s.id) {
+            <mat-option [value]="s.id">
+              {{ s.titulo }} · {{ s.inicio | date: 'dd/MM HH:mm' }} ({{ s.presentes }})
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    } @else {
+      <p class="secundario">Evento sem programação: a presença vale para o evento todo.</p>
+    }
+
+    <mat-button-toggle-group class="modos" [value]="modo()" (change)="modo.set($event.value)" aria-label="Forma de check-in">
+      <mat-button-toggle value="camera"><mat-icon>qr_code_scanner</mat-icon> Câmera</mat-button-toggle>
+      <mat-button-toggle value="busca"><mat-icon>search</mat-icon> Buscar</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    @if (resultado(); as r) {
+      <div class="resultado" [class]="'resultado r-' + r.situacao" role="status" aria-live="assertive">
+        <mat-icon class="icone">
+          {{ r.situacao === 'REGISTRADA' ? 'check_circle' : r.situacao === 'JA_REGISTRADA' ? 'info' : 'error' }}
+        </mat-icon>
+        <div class="texto">
+          @if (r.participante; as pt) {
+            <strong>{{ pt.nome }}</strong>
+            <span>{{ pt.categoriaNome }} · {{ pt.codigo }}</span>
+          }
+          <span class="mensagem">{{ r.mensagem }}</span>
+        </div>
+        @if (r.participante?.presencaId && r.situacao !== 'NAO_CONFIRMADA') {
+          <button mat-button type="button" (click)="desfazer(r.participante!)">Desfazer</button>
+        }
+      </div>
+    }
+
+    @if (modo() === 'camera') {
+      <app-leitor-qr [ativo]="modo() === 'camera'" [pausado]="enviando()" (lido)="lido($event)" />
+      <form class="codigo" (ngSubmit)="enviarCodigo()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Ou digite o código</mat-label>
+          <input matInput name="codigo" [(ngModel)]="codigoDigitado" placeholder="EVT-XXXXXX" autocomplete="off"
+            autocapitalize="characters" class="maiusculas" />
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="enviando() || !codigoDigitado.trim()">Registrar</button>
+      </form>
+    } @else {
+      <mat-form-field appearance="outline" class="busca" subscriptSizing="dynamic">
+        <mat-label>Nome, CPF, e-mail ou código</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="termo" (ngModelChange)="buscar($event)" autocomplete="off" />
+      </mat-form-field>
+      @if (buscando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <ul class="pessoas">
+        @for (pt of resultados(); track pt.inscricaoId) {
+          <li class="pessoa" [class.presente]="pt.presencaId">
+            <div class="corpo">
+              <strong>{{ pt.nome }}</strong>
+              <span class="secundario">{{ pt.cpfMascarado ?? 'Sem CPF' }} · {{ pt.categoriaNome }} · {{ pt.codigo }}</span>
+              @if (pt.status !== 'CONFIRMADA') {
+                <span class="chip alerta">{{ nomeStatus[pt.status] }}</span>
+              } @else if (pt.presencaId) {
+                <span class="chip ok">Presente às {{ pt.presencaEm | date: 'HH:mm' }}</span>
+              }
+            </div>
+            @if (pt.status === 'CONFIRMADA') {
+              @if (pt.presencaId) {
+                <button mat-button type="button" (click)="desfazer(pt)">Desfazer</button>
+              } @else {
+                <button mat-flat-button type="button" (click)="registrarParticipante(pt)" [disabled]="enviando()">
+                  Check-in
+                </button>
+              }
+            }
+          </li>
+        } @empty {
+          @if (termo.trim().length >= 2 && !buscando()) {
+            <li class="vazio">Ninguém encontrado.</li>
+          } @else if (termo.trim().length < 2) {
+            <li class="vazio">Digite ao menos 2 letras ou números.</li>
+          }
+        }
+      </ul>
+    }
+  }
+}
