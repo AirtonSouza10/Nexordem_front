@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
@@ -23,7 +24,7 @@ import { PessoasService } from './pessoas.service';
 
 @Component({
   selector: 'app-pessoa-ficha',
-  imports: [RouterLink, DatePipe, MatCardModule, MatButtonModule, MatIconModule, MatTableModule],
+  imports: [RouterLink, DatePipe, MatCardModule, MatButtonModule, MatIconModule, MatTableModule, MatTooltipModule],
   templateUrl: './pessoa-ficha.html',
   styleUrls: ['../../shared/lista.scss', './pessoa-ficha.scss'],
 })

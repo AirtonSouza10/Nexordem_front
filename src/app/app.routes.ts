@@ -8,6 +8,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
+    path: 'inscricao',
+    title: 'Inscrição em comissões',
+    loadComponent: () =>
+      import('./features/inscricao-publica/inscricao-publica').then((m) => m.InscricaoPublica),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
@@ -31,6 +37,11 @@ export const routes: Routes = [
         path: 'comissoes/:id',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
         loadComponent: () => import('./features/comissoes/comissao-detalhe').then((m) => m.ComissaoDetalhe),
+      },
+      {
+        path: 'inscricoes',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/inscricoes/inscricoes-lista').then((m) => m.InscricoesLista),
       },
       {
         path: 'pessoas',

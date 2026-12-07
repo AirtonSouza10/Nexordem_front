@@ -27,6 +27,8 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { ComissaoFormDialog } from './comissao-form-dialog';
 import { ComissoesService } from './comissoes.service';
 import { IntegranteDialog } from './integrante-dialog';
+import { InscricoesService } from '../inscricoes/inscricoes.service';
+import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from '../inscricoes/decisao-dialog';
 
 @Component({
   selector: 'app-comissao-detalhe',
@@ -49,6 +51,7 @@ export class ComissaoDetalhe {
   readonly id = input.required<string>();
 
   private readonly service = inject(ComissoesService);
+  private readonly inscricoes = inject(InscricoesService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
 
@@ -60,7 +63,7 @@ export class ComissaoDetalhe {
   protected readonly telefone = formatarTelefone;
   protected readonly colunas = ['nome', 'documento', 'contato', 'statusContato', 'acoes'];
   protected readonly colunasEstudantes = ['nome', 'cargo', 'documento', 'contato', 'statusContato', 'acoes'];
-  protected readonly colunasPendentes = ['nome', 'cargo', 'documento', 'contato', 'data', 'origem'];
+  protected readonly colunasPendentes = ['nome', 'cargo', 'documento', 'contato', 'data', 'origem', 'decisao'];
 
   protected readonly comissao = signal<Comissao | null>(null);
   protected readonly vinculos = signal<Vinculo[]>([]);
@@ -122,6 +125,29 @@ export class ComissaoDetalhe {
       )
       .subscribe(() => {
         this.notificacao.sucesso('Integrante removido.');
+        this.carregar();
+      });
+  }
+
+  aprovar(v: Vinculo): void {
+    this.inscricoes.aprovar(v.id).subscribe(() => {
+      this.notificacao.sucesso(`${v.pessoaNome} aprovado(a).`);
+      this.carregar();
+    });
+  }
+
+  rejeitar(v: Vinculo): void {
+    this.dialog
+      .open<DecisaoDialog, DadosDecisao, ResultadoDecisao>(DecisaoDialog, {
+        data: { acao: 'rejeitar', titulo: 'Rejeitar inscrição', descricao: `Rejeitar a inscrição de ${v.pessoaNome}?` },
+      })
+      .afterClosed()
+      .pipe(
+        filter((r): r is ResultadoDecisao => !!r),
+        switchMap((r) => this.inscricoes.rejeitar(v.id, r.motivo ?? null)),
+      )
+      .subscribe(() => {
+        this.notificacao.sucesso('Inscrição rejeitada.');
         this.carregar();
       });
   }

@@ -8,6 +8,11 @@
       @if (!p.ativo) {
         <span class="status inativo">Inativa</span>
       }
+      @if (!p.cpf && !p.oabNumero) {
+        <span class="status sd-SEM_CONTATO" matTooltip="Cadastro importado das fichas sem CPF nem OAB. Complete ao editar.">
+          Sem documento
+        </span>
+      }
     </div>
     <div class="botoes">
       <button mat-stroked-button (click)="alternarStatus()">

@@ -88,7 +88,10 @@
     </mat-tab>
 
     <mat-tab [label]="'Pendentes (' + pendentes().length + ')'">
-      <p class="secundario aviso">A aprovação e a rejeição de inscrições chegam na próxima fase.</p>
+      <p class="secundario aviso">
+        Aprove ou rejeite aqui, ou use a tela
+        <a class="link" routerLink="/inscricoes" [queryParams]="{ comissaoId: c.id }">Inscrições</a> para decidir em lote.
+      </p>
       <ng-container *ngTemplateOutlet="tabela; context: { $implicit: pendentes(), colunas: colunasPendentes, vazio: 'Nenhuma inscrição pendente.' }" />
     </mat-tab>
   </mat-tab-group>
@@ -133,6 +136,13 @@
         <ng-container matColumnDef="origem">
           <th mat-header-cell *matHeaderCellDef>Origem</th>
           <td mat-cell *matCellDef="let v">{{ v.origem === 'FORMULARIO' ? 'Formulário' : v.origem === 'MANUAL' ? 'Manual' : 'Importação' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="decisao">
+          <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+          <td mat-cell *matCellDef="let v" class="acoes">
+            <button mat-icon-button matTooltip="Aprovar" (click)="aprovar(v)" aria-label="Aprovar"><mat-icon>check_circle</mat-icon></button>
+            <button mat-icon-button matTooltip="Rejeitar" (click)="rejeitar(v)" aria-label="Rejeitar"><mat-icon>cancel</mat-icon></button>
+          </td>
         </ng-container>
         <ng-container matColumnDef="acoes">
           <th mat-header-cell *matHeaderCellDef class="acoes"></th>

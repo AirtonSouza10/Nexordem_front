@@ -136,6 +136,8 @@ export interface Vinculo {
   id: number;
   comissaoId: number;
   comissaoNome: string;
+  unidadeId: number;
+  unidadeNome: string;
   pessoaId: number;
   pessoaNome: string;
   pessoaTipo: TipoPessoa;
