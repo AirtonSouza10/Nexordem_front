@@ -1,0 +1,69 @@
+@if (salvando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+<h2 mat-dialog-title>{{ edicao ? 'Editar integrante' : 'Adicionar integrante' }}</h2>
+<mat-dialog-content>
+  <div class="form">
+    @if (pessoa(); as p) {
+      <div class="pessoa">
+        <mat-icon>person</mat-icon>
+        <div>
+          <strong>{{ p.nome }}</strong>
+          <div class="secundario">{{ nomeTipo[p.tipo] }}{{ p.doc ? ' · ' + p.doc : '' }}</div>
+        </div>
+        @if (!edicao) {
+          <button mat-button type="button" (click)="trocarPessoa()">Trocar</button>
+        }
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Buscar pessoa por nome, CPF ou OAB</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="busca" [matAutocomplete]="auto" />
+        <mat-autocomplete #auto="matAutocomplete" [displayWith]="exibir">
+          @for (s of sugestoes(); track s.id) {
+            <mat-option [value]="s">
+              <div>{{ s.nomeCompleto }}</div>
+              <small class="secundario">{{ nomeTipo[s.tipo] }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Digite pelo menos 2 caracteres</mat-hint>
+      </mat-form-field>
+      <button mat-stroked-button type="button" class="nova" (click)="cadastrarPessoa()">
+        <mat-icon>person_add</mat-icon> Cadastrar nova pessoa
+      </button>
+    }
+
+    <form [formGroup]="form" id="form-integrante" (ngSubmit)="salvar()" class="form">
+      <mat-form-field appearance="outline">
+        <mat-label>Cargo</mat-label>
+        <mat-select formControlName="cargo">
+          @for (c of cargos(); track c) {
+            <mat-option [value]="c">{{ nomeCargo[c] }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Cargos de diretoria ocupados não aparecem</mat-hint>
+        @if (form.controls.cargo.hasError('required')) {
+          <mat-error>Escolha o cargo</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Status de contato (ficha)</mat-label>
+        <mat-select formControlName="statusContato">
+          @for (s of statusContato; track s) {
+            <mat-option [value]="s">{{ nomeContato[s] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Observações</mat-label>
+        <textarea matInput formControlName="observacoes" rows="2" maxlength="2000"></textarea>
+      </mat-form-field>
+    </form>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">Cancelar</button>
+  <button mat-flat-button type="submit" form="form-integrante" [disabled]="salvando() || !pessoa()">Salvar</button>
+</mat-dialog-actions>

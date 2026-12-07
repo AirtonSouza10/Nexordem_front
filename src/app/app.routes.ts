@@ -23,6 +23,26 @@ export const routes: Routes = [
         loadComponent: () => import('./features/unidades/unidades-lista').then((m) => m.UnidadesLista),
       },
       {
+        path: 'comissoes',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/comissoes/comissoes-lista').then((m) => m.ComissoesLista),
+      },
+      {
+        path: 'comissoes/:id',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/comissoes/comissao-detalhe').then((m) => m.ComissaoDetalhe),
+      },
+      {
+        path: 'pessoas',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/pessoas/pessoas-lista').then((m) => m.PessoasLista),
+      },
+      {
+        path: 'pessoas/:id',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () => import('./features/pessoas/pessoa-ficha').then((m) => m.PessoaFicha),
+      },
+      {
         path: 'gestores',
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () => import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),

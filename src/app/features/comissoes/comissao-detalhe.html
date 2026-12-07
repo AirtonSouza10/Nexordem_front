@@ -1,0 +1,152 @@
+<a mat-button routerLink="/comissoes"><mat-icon>arrow_back</mat-icon> Comissões</a>
+
+@if (comissao(); as c) {
+  <div class="cabecalho">
+    <div>
+      <h1>{{ c.nome }}</h1>
+      <span class="secundario">{{ c.unidadeNome }}</span>
+      <span [class]="'status sd-' + c.statusDiretoria" class="status">
+        Diretoria: {{ nomeStatusDiretoria[c.statusDiretoria] }}{{ c.statusDiretoriaManual ? ' (manual)' : '' }}
+      </span>
+      @if (!c.ativo) {
+        <span class="status inativo">Inativa</span>
+      }
+    </div>
+    <div class="botoes">
+      <button mat-stroked-button [matMenuTriggerFor]="menu"><mat-icon>more_vert</mat-icon> Opções</button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="editarComissao()"><mat-icon>edit</mat-icon> Editar nome e descrição</button>
+        @if (c.statusDiretoria !== 'SEM_CONTATO') {
+          <button mat-menu-item (click)="definirStatus(false, 'SEM_CONTATO')">
+            <mat-icon>phone_disabled</mat-icon> Marcar diretoria "Sem contato"
+          </button>
+        }
+        @if (c.statusDiretoriaManual) {
+          <button mat-menu-item (click)="definirStatus(true)">
+            <mat-icon>autorenew</mat-icon> Voltar ao status automático
+          </button>
+        }
+        <button mat-menu-item (click)="alternarAtivo()">
+          <mat-icon>{{ c.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon> {{ c.ativo ? 'Inativar' : 'Reativar' }} comissão
+        </button>
+      </mat-menu>
+      @if (c.ativo) {
+        <button mat-flat-button (click)="adicionar()"><mat-icon>person_add</mat-icon> Adicionar integrante</button>
+      }
+    </div>
+  </div>
+
+  @if (c.descricao) {
+    <p class="descricao">{{ c.descricao }}</p>
+  }
+
+  <div class="resumo">
+    <div><strong>{{ c.contagem.totalAdvogados }}</strong> advogados</div>
+    <div><strong>{{ c.contagem.cargosDiretoriaPreenchidos }}/4</strong> cargos de diretoria</div>
+    <div><strong>{{ c.contagem.membrosSemCargo }}</strong> membros</div>
+    <div><strong>{{ c.contagem.estudantesEOuvintes }}</strong> estudantes e ouvintes</div>
+    <div><strong>{{ c.contagem.totalGeral }}</strong> no total</div>
+  </div>
+
+  <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
+    <mat-tab label="Diretoria">
+      <div class="diretoria">
+        @for (cargo of cargosDiretoria; track cargo) {
+          @let v = diretoria().get(cargo);
+          <mat-card appearance="outlined" class="cargo" [class.vago]="!v">
+            <div class="cargo-nome">{{ nomeCargo[cargo] }}</div>
+            @if (v) {
+              <div class="ocupante">
+                <a class="link" [routerLink]="['/pessoas', v.pessoaId]">{{ v.pessoaNome }}</a>
+                <div class="secundario">{{ documento(v) }}</div>
+                @if (v.telefone || v.email) {
+                  <div class="secundario">{{ v.telefone ? telefone(v.telefone) : '' }} {{ v.email ?? '' }}</div>
+                }
+                <div class="secundario">Contato: {{ nomeContato[v.statusContato] }}</div>
+              </div>
+              <div class="cargo-acoes">
+                <button mat-icon-button matTooltip="Editar" (click)="editarIntegrante(v)" aria-label="Editar"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button matTooltip="Remover" (click)="remover(v)" aria-label="Remover"><mat-icon>person_remove</mat-icon></button>
+              </div>
+            } @else {
+              <div class="ocupante secundario">Cargo vago</div>
+              @if (c.ativo) {
+                <button mat-stroked-button (click)="adicionar(cargo)"><mat-icon>add</mat-icon> Preencher</button>
+              }
+            }
+          </mat-card>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'Membros (' + membros().length + ')'">
+      <ng-container *ngTemplateOutlet="tabela; context: { $implicit: membros(), colunas: colunas, vazio: 'Nenhum membro sem cargo.' }" />
+    </mat-tab>
+
+    <mat-tab [label]="'Estudantes e ouvintes (' + estudantes().length + ')'">
+      <ng-container *ngTemplateOutlet="tabela; context: { $implicit: estudantes(), colunas: colunasEstudantes, vazio: 'Nenhum estudante ou ouvinte.' }" />
+    </mat-tab>
+
+    <mat-tab [label]="'Pendentes (' + pendentes().length + ')'">
+      <p class="secundario aviso">A aprovação e a rejeição de inscrições chegam na próxima fase.</p>
+      <ng-container *ngTemplateOutlet="tabela; context: { $implicit: pendentes(), colunas: colunasPendentes, vazio: 'Nenhuma inscrição pendente.' }" />
+    </mat-tab>
+  </mat-tab-group>
+
+  <ng-template #tabela let-lista let-colunas="colunas" let-vazio="vazio">
+    <div class="tabela-container">
+      <table mat-table [dataSource]="lista">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let v">
+            <a class="link" [routerLink]="['/pessoas', v.pessoaId]">{{ v.pessoaNome }}</a>
+            @if (v.licenciadoOab) {
+              <span class="chip">Licenciado</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="cargo">
+          <th mat-header-cell *matHeaderCellDef>Vínculo</th>
+          <td mat-cell *matCellDef="let v">{{ nomeCargo[v.cargo] }}</td>
+        </ng-container>
+        <ng-container matColumnDef="documento">
+          <th mat-header-cell *matHeaderCellDef>Documento</th>
+          <td mat-cell *matCellDef="let v">{{ documento(v) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="contato">
+          <th mat-header-cell *matHeaderCellDef>Contato</th>
+          <td mat-cell *matCellDef="let v">
+            {{ v.telefone ? telefone(v.telefone) : '' }}
+            @if (v.email) {
+              <div class="secundario">{{ v.email }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="statusContato">
+          <th mat-header-cell *matHeaderCellDef>Status contato</th>
+          <td mat-cell *matCellDef="let v">{{ nomeContato[v.statusContato] }}</td>
+        </ng-container>
+        <ng-container matColumnDef="data">
+          <th mat-header-cell *matHeaderCellDef>Inscrição</th>
+          <td mat-cell *matCellDef="let v">{{ v.dataInscricao | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="origem">
+          <th mat-header-cell *matHeaderCellDef>Origem</th>
+          <td mat-cell *matCellDef="let v">{{ v.origem === 'FORMULARIO' ? 'Formulário' : v.origem === 'MANUAL' ? 'Manual' : 'Importação' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+          <td mat-cell *matCellDef="let v" class="acoes">
+            <button mat-icon-button matTooltip="Editar" (click)="editarIntegrante(v)" aria-label="Editar"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button matTooltip="Remover" (click)="remover(v)" aria-label="Remover"><mat-icon>person_remove</mat-icon></button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell vazio" [attr.colspan]="colunas.length">{{ vazio }}</td>
+        </tr>
+      </table>
+    </div>
+  </ng-template>
+}

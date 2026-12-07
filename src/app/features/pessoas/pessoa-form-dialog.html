@@ -1,0 +1,85 @@
+@if (salvando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+<h2 mat-dialog-title>{{ pessoa ? 'Editar cadastro' : 'Nova pessoa' }}</h2>
+<mat-dialog-content>
+  @if (existente(); as e) {
+    <div class="existente" role="status">
+      <mat-icon>info</mat-icon>
+      <span>Já existe um cadastro com este documento: <strong>{{ e.nomeCompleto }}</strong>.</span>
+      <button mat-flat-button type="button" (click)="usarExistente()">Usar este cadastro</button>
+    </div>
+  }
+  <form [formGroup]="form" id="form-pessoa" (ngSubmit)="salvar()" class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome completo</mat-label>
+      <input matInput formControlName="nomeCompleto" maxlength="200" />
+      @if (form.controls.nomeCompleto.hasError('required')) {
+        <mat-error>Informe o nome</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="tipo">
+          <mat-option value="ADVOGADO">Advogado(a)</mat-option>
+          <mat-option value="ESTUDANTE">Estudante</mat-option>
+          <mat-option value="MEMBRO_OUVINTE">Membro ouvinte</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>CPF</mat-label>
+        <input matInput formControlName="cpf" appMascara="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+        @if (form.controls.tipo.value === 'ADVOGADO') {
+          <mat-hint>Opcional se a OAB for informada</mat-hint>
+        }
+        @if (form.controls.cpf.hasError('cpf')) {
+          <mat-error>CPF inválido</mat-error>
+        } @else if (form.controls.cpf.hasError('obrigatorio')) {
+          <mat-error>{{ form.controls.tipo.value === 'ADVOGADO' ? 'Informe o CPF ou a OAB' : 'Informe o CPF' }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Número da OAB</mat-label>
+        <input matInput formControlName="oabNumero" maxlength="20" />
+        @if (form.controls.oabNumero.hasError('pattern')) {
+          <mat-error>Use apenas letras e números</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="uf">
+        <mat-label>UF OAB</mat-label>
+        <input matInput formControlName="oabUf" maxlength="2" style="text-transform: uppercase" />
+      </mat-form-field>
+    </div>
+    <mat-checkbox formControlName="licenciadoOab">Licenciado(a) da OAB</mat-checkbox>
+
+    @if (form.controls.tipo.value === 'ESTUDANTE') {
+      <mat-form-field appearance="outline">
+        <mat-label>Instituição de ensino</mat-label>
+        <input matInput formControlName="instituicaoEnsino" maxlength="200" />
+      </mat-form-field>
+    }
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" maxlength="150" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error>E-mail inválido</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Telefone</mat-label>
+        <input matInput formControlName="telefone" appMascara="telefone" inputmode="tel" placeholder="(61) 90000-0000" />
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">Cancelar</button>
+  <button mat-flat-button type="submit" form="form-pessoa" [disabled]="salvando()">Salvar</button>
+</mat-dialog-actions>

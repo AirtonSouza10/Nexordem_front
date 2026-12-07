@@ -1,0 +1,68 @@
+.cabecalho {
+  margin-top: 8px;
+  align-items: flex-start;
+
+  h1 {
+    margin-bottom: 6px;
+  }
+
+  .status {
+    margin-left: 8px;
+  }
+}
+
+.botoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.descricao {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.diretoria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.cargo {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+
+  &.vago {
+    border-style: dashed;
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.cargo-nome {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ocupante {
+  flex: 1;
+}
+
+.cargo-acoes {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.aviso {
+  margin: 16px 0 8px;
+}
+
+mat-tab-group .tabela-container {
+  margin-top: 16px;
+}

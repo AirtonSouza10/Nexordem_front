@@ -78,3 +78,60 @@ table {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
 }
+
+.link {
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.secundario {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.status.sd-OK {
+  background: #d7f5dd;
+  color: #0b5d1e;
+}
+.status.sd-FALTA_INTEGRANTES {
+  background: #fff1cc;
+  color: #6b4a00;
+}
+.status.sd-SEM_CONTATO {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.acoes-topo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.seletor-unidade {
+  width: 240px;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+  color: var(--mat-sys-on-surface-variant);
+
+  strong {
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-title-medium);
+  }
+}

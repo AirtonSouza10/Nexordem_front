@@ -1,0 +1,40 @@
+.cabecalho {
+  margin-top: 8px;
+  align-items: flex-start;
+
+  h1 {
+    margin-bottom: 4px;
+  }
+}
+
+.botoes {
+  display: flex;
+  gap: 8px;
+}
+
+.dados {
+  margin-bottom: 24px;
+  padding: 16px;
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+  }
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font: var(--mat-sys-body-large);
+  }
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0 0 12px;
+}

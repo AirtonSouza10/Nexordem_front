@@ -1,0 +1,71 @@
+<a mat-button routerLink="/pessoas"><mat-icon>arrow_back</mat-icon> Pessoas</a>
+
+@if (pessoa(); as p) {
+  <div class="cabecalho">
+    <div>
+      <h1>{{ p.nomeCompleto }}</h1>
+      <span class="secundario">{{ nomeTipo[p.tipo] }}{{ p.licenciadoOab ? ' · Licenciado(a) da OAB' : '' }}</span>
+      @if (!p.ativo) {
+        <span class="status inativo">Inativa</span>
+      }
+    </div>
+    <div class="botoes">
+      <button mat-stroked-button (click)="alternarStatus()">
+        <mat-icon>{{ p.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon>
+        {{ p.ativo ? 'Inativar' : 'Reativar' }}
+      </button>
+      <button mat-flat-button (click)="editar()"><mat-icon>edit</mat-icon> Editar</button>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="dados">
+    <dl>
+      <div><dt>CPF</dt><dd>{{ p.cpf ?? '—' }}</dd></div>
+      <div><dt>OAB</dt><dd>{{ p.oabNumero ? p.oabNumero + '/' + p.oabUf : '—' }}</dd></div>
+      <div><dt>E-mail</dt><dd>{{ p.email ?? '—' }}</dd></div>
+      <div><dt>Telefone</dt><dd>{{ p.telefone ? telefone(p.telefone) : '—' }}</dd></div>
+      @if (p.tipo === 'ESTUDANTE') {
+        <div><dt>Instituição de ensino</dt><dd>{{ p.instituicaoEnsino ?? '—' }}</dd></div>
+      }
+    </dl>
+  </mat-card>
+
+  <h2>Comissões e cargos</h2>
+  <div class="tabela-container">
+    <table mat-table [dataSource]="vinculos()">
+      <ng-container matColumnDef="comissao">
+        <th mat-header-cell *matHeaderCellDef>Comissão</th>
+        <td mat-cell *matCellDef="let v">
+          <a class="link" [routerLink]="['/comissoes', v.comissaoId]">{{ v.comissaoNome }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="unidade">
+        <th mat-header-cell *matHeaderCellDef>Unidade</th>
+        <td mat-cell *matCellDef="let v">{{ v.unidadeNome }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cargo">
+        <th mat-header-cell *matHeaderCellDef>Cargo</th>
+        <td mat-cell *matCellDef="let v">{{ nomeCargo[v.cargo] }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Situação</th>
+        <td mat-cell *matCellDef="let v">
+          <span class="status" [class.inativo]="v.status !== 'APROVADO'">{{ nomeStatus[v.status] }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="contato">
+        <th mat-header-cell *matHeaderCellDef>Contato (ficha)</th>
+        <td mat-cell *matCellDef="let v">{{ nomeContato[v.statusContato] }}</td>
+      </ng-container>
+      <ng-container matColumnDef="data">
+        <th mat-header-cell *matHeaderCellDef>Inscrição</th>
+        <td mat-cell *matCellDef="let v">{{ v.dataInscricao | date: 'dd/MM/yyyy' }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell vazio" [attr.colspan]="colunas.length">Esta pessoa ainda não participa de nenhuma comissão.</td>
+      </tr>
+    </table>
+  </div>
+}
