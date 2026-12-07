@@ -1,5 +1,5 @@
 export type AcaoAuditoria =
-  'CRIACAO' | 'EDICAO' | 'INATIVACAO' | 'APROVACAO' | 'REJEICAO' | 'EXPORTACAO' | 'EXCLUSAO';
+  'CRIACAO' | 'EDICAO' | 'INATIVACAO' | 'APROVACAO' | 'REJEICAO' | 'EXPORTACAO' | 'EXCLUSAO' | 'ENVIO';
 
 export type DadosAuditados = Record<string, unknown> | null;
 
@@ -34,6 +34,7 @@ export const NOME_ACAO: Record<AcaoAuditoria, string> = {
   REJEICAO: 'Rejeição',
   EXPORTACAO: 'Exportação',
   EXCLUSAO: 'Exclusão',
+  ENVIO: 'Envio de e-mail',
 };
 
 export const NOME_ENTIDADE: Record<string, string> = {
@@ -58,4 +59,7 @@ export const NOME_ENTIDADE: Record<string, string> = {
   InscricaoEvento: 'Inscrição em evento',
   Pagamento: 'Pagamento',
   PerguntaFormulario: 'Pergunta do formulário',
+  EnvioEmail: 'Campanha de e-mail',
+  EnvioCertificado: 'Envio de certificados',
+  EmailMensagem: 'E-mail do evento',
 };

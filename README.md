@@ -38,6 +38,18 @@ A URL da API fica em `src/environments/environment.ts` (`apiUrl`). A origem do f
 | `/tipos-pessoa` | Tipos de pessoa (Advogado, Estudante, Ouvinte e novos) | SUPER_ADMIN |
 | `/gestores` | Usuários gestores e suas unidades | SUPER_ADMIN |
 | `/auditoria` | Histórico de alterações, com o que mudou em cada registro | SUPER_ADMIN |
+| `/eventos`, `/eventos/:id` | Eventos (cartões com vagas ocupadas e valor arrecadado); editor com abas de dados, programação, equipe, ingressos e descontos, formulário, e-mails, certificados e publicação | SUPER_ADMIN, GESTOR e equipe do evento |
+| `/eventos/:id/relatorios` | Painel do evento: indicadores, atalhos, arrecadação prevista × confirmada, inscrições por situação e categoria, descontos, presença por sessão, certificados e exportação .xlsx | gestão e organização do evento |
+| `/eventos/:id/inscricoes` | Inscrições, pagamentos e comprovantes, inscrição manual, importação e exportação | gestão e organização do evento |
+| `/eventos/:id/checkin`, `/eventos/:id/presenca` | Check-in por QR code e presença por sessão | equipe do evento |
+| `/eventos/:id/campanhas` | Campanhas de e-mail (com agendamento e certificado em anexo) | gestão e organização do evento |
+| `/modelos-email`, `/modelos-certificado` | Modelos de e-mail e de certificado (HTML ou editor visual) | SUPER_ADMIN e GESTOR |
+| `/agenda`, `/agenda/:slug` | Agenda pública e inscrição em eventos | público |
+| `/minha-inscricao` | Consulta, cancelamento, comprovante e certificados do participante | público |
+| `/validar`, `/validar/:codigo` | Validação pública de certificado | público |
+| `/descadastro/:token` | Deixar de receber e-mails de campanha | público |
+
+As tabelas viram cartões em telas estreitas (sem rolagem horizontal).
 
 As listagens de Painel, Comissões, Pessoas e Inscrições têm o botão **Exportar Excel**, que baixa a planilha com
 os filtros da tela (CPF mascarado).

@@ -30,6 +30,7 @@
       @if (e.status !== 'RASCUNHO') {
         <a mat-stroked-button [routerLink]="['/eventos', e.id, 'presenca']"><mat-icon>fact_check</mat-icon> Presença</a>
       }
+      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'relatorios']"><mat-icon>insights</mat-icon> Painel</a>
       <a mat-flat-button [routerLink]="['/eventos', e.id, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
     }
     @if (e.papel === 'GESTAO') {

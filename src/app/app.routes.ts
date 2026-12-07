@@ -84,6 +84,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/presenca/presenca-evento').then((m) => m.PresencaEvento),
       },
       {
+        path: 'eventos/:id/relatorios',
+        title: 'Painel do evento',
+        loadComponent: () => import('./features/painel-evento/painel-evento').then((m) => m.PainelEvento),
+      },
+      {
         path: 'eventos/:id/campanhas',
         title: 'Campanhas de e-mail',
         loadComponent: () => import('./features/campanhas/campanhas-evento').then((m) => m.CampanhasEvento),

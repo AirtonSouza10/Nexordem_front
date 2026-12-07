@@ -1,0 +1,162 @@
+<div class="cabecalho">
+  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+  <div class="titulos">
+    <h1>Painel do evento</h1>
+    <span class="secundario">{{ evento()?.titulo }}</span>
+  </div>
+  <div class="botoes">
+    <button mat-stroked-button (click)="carregar()" [disabled]="carregando()"><mat-icon>refresh</mat-icon> Atualizar</button>
+    <button mat-flat-button (click)="exportar()" [disabled]="!dados()"><mat-icon>download</mat-icon> Exportar .xlsx</button>
+  </div>
+</div>
+
+<nav class="atalhos" aria-label="Atalhos do evento">
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
+  @if (evento()?.status !== 'RASCUNHO') {
+    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'checkin']"><mat-icon>qr_code_scanner</mat-icon> Check-in</a>
+    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'presenca']"><mat-icon>fact_check</mat-icon> Presença</a>
+  }
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'campanhas']"><mat-icon>campaign</mat-icon> Campanhas</a>
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId]"><mat-icon>edit</mat-icon> Dados e certificados</a>
+</nav>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (dados(); as d) {
+  <ul class="indicadores">
+    @for (i of indicadores(); track i.rotulo) {
+      <li class="indicador">
+        <span class="rotulo"><mat-icon>{{ i.icone }}</mat-icon>{{ i.rotulo }}</span>
+        <strong class="valor">{{ i.valor | number }}</strong>
+        @if (i.detalhe) {
+          <span class="secundario">{{ i.detalhe }}</span>
+        }
+        @if (i.barra !== undefined && i.barra !== null) {
+          <mat-progress-bar mode="determinate" [value]="i.barra" />
+        }
+      </li>
+    }
+  </ul>
+
+  @if (!d.financeiro.gratuito) {
+    <section class="bloco financeiro">
+      <h2>Arrecadação</h2>
+      <div class="valores">
+        <div><span class="secundario">Prevista</span><strong>{{ d.financeiro.previsto | currency: 'BRL' }}</strong></div>
+        <div><span class="secundario">Confirmada</span><strong class="ok">{{ d.financeiro.confirmado | currency: 'BRL' }}</strong></div>
+        <div><span class="secundario">A receber</span><strong>{{ d.financeiro.aReceber | currency: 'BRL' }}</strong></div>
+        <div><span class="secundario">Descontos concedidos</span><strong>{{ d.financeiro.descontos | currency: 'BRL' }}</strong></div>
+        <div><span class="secundario">Isentos</span><strong>{{ d.financeiro.isentos }}</strong></div>
+      </div>
+      <mat-progress-bar mode="determinate" [value]="recebido(d.financeiro)" />
+      <span class="secundario">{{ recebido(d.financeiro) }}% do previsto já confirmado</span>
+    </section>
+  }
+
+  <div class="relatorios">
+    <section class="bloco">
+      <h2>Inscrições por situação</h2>
+      <ul class="linhas">
+        @for (s of situacoes(); track s.status) {
+          <li><span class="chip" [class]="'chip st-' + s.status">{{ s.nome }}</span><strong>{{ s.quantidade }}</strong></li>
+        } @empty {
+          <li class="vazio">Nenhuma inscrição ainda.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Por categoria</h2>
+      <ul class="cartoes">
+        @for (c of d.porCategoria; track c.categoria) {
+          <li>
+            <strong>{{ c.categoria }}</strong>
+            <span class="secundario">{{ c.inscritos }} inscritos · {{ c.confirmados }} confirmados</span>
+            @if (!d.financeiro.gratuito) {
+              <span class="secundario">
+                Previsto {{ c.previsto | currency: 'BRL' }} · confirmado {{ c.confirmado | currency: 'BRL' }}
+                @if (c.descontos) {
+                  · descontos {{ c.descontos | currency: 'BRL' }}
+                }
+              </span>
+            }
+          </li>
+        } @empty {
+          <li class="vazio">Nenhuma inscrição ainda.</li>
+        }
+      </ul>
+    </section>
+
+    @if (!d.financeiro.gratuito) {
+      <section class="bloco">
+        <h2>Descontos concedidos</h2>
+        <ul class="cartoes">
+          @for (r of d.descontos; track r.regra + r.tipo) {
+            <li>
+              <strong>{{ r.regra }}</strong>
+              <span class="secundario">
+                {{ nomeTipoDesconto[r.tipo] ?? r.tipo }} · {{ r.usos }} uso(s) · {{ r.total | currency: 'BRL' }}
+              </span>
+            </li>
+          } @empty {
+            <li class="vazio">Nenhum desconto aplicado.</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="bloco">
+      <h2>Presença por sessão</h2>
+      <ul class="cartoes">
+        @for (s of d.presencaPorSessao; track s.sessaoId) {
+          <li>
+            <strong>{{ s.titulo }}</strong>
+            <span class="secundario">
+              @if (s.inicio) {
+                {{ s.inicio | date: 'dd/MM HH:mm' }} ·
+              }
+              {{ s.presentes }} de {{ s.confirmados }} confirmados ({{ s.percentual }}%)
+            </span>
+            <mat-progress-bar mode="determinate" [value]="s.percentual" />
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="bloco">
+      <h2>Certificados</h2>
+      <ul class="cartoes">
+        @for (c of d.certificados; track c.tipo) {
+          <li>
+            <strong>{{ c.tipo }}</strong>
+            <span class="secundario">
+              {{ c.validos }} válido(s) · {{ c.enviadosPorEmail }} enviado(s) por e-mail
+              @if (c.revogados) {
+                · {{ c.revogados }} revogado(s)
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="vazio">Nenhum certificado emitido.</li>
+        }
+      </ul>
+    </section>
+
+    @if (dias().length) {
+      <section class="bloco">
+        <h2>Inscrições por dia</h2>
+        <ul class="dias" role="list">
+          @for (dia of dias(); track dia.dia) {
+            <li [title]="(dia.dia | date: 'dd/MM/yyyy') + ': ' + dia.quantidade">
+              <span class="barra" [style.height.%]="percentual(dia.quantidade, maiorDia())"></span>
+              <span class="rotulo-dia">{{ dia.dia | date: 'dd/MM' }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+  <p class="secundario">Atualizado em {{ d.geradoEm | date: 'dd/MM/yyyy HH:mm' }}.</p>
+}

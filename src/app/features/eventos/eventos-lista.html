@@ -82,7 +82,12 @@
             <span>{{ carga(e.cargaHorariaTotal) }}</span>
           }
           @if (e.capacidade) {
-            <span>{{ e.capacidade }} vagas</span>
+            <span title="Vagas ocupadas">{{ e.ocupadas ?? 0 }}/{{ e.capacidade }} vagas</span>
+          } @else if (e.ocupadas) {
+            <span>{{ e.ocupadas }} inscritos</span>
+          }
+          @if (!e.gratuito && e.arrecadado !== null) {
+            <span title="Pagamentos confirmados">{{ e.arrecadado | currency: 'BRL' }} arrecadados</span>
           }
           @if (e.papel && e.papel !== 'GESTAO') {
             <span class="chip">{{ nomePapel[e.papel] }}</span>

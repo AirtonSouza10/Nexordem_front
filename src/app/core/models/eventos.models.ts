@@ -83,6 +83,10 @@ export interface EventoResumo {
   bannerUrl: string | null;
   cargaHorariaTotal: number;
   papel: PapelEvento | null;
+  /** Inscricoes que ocupam vaga (confirmadas e pendentes). */
+  ocupadas: number | null;
+  /** Pagamentos confirmados; null para quem so faz check-in. */
+  arrecadado: number | null;
 }
 
 export interface EventoRequest {
