@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Pagina } from '../../core/models/auth.models';
-import { Vinculo } from '../../core/models/comissoes.models';
+import { TipoPessoaInfo, Vinculo } from '../../core/models/comissoes.models';
 import {
   Aprovacao,
   ComissaoPublica,
@@ -22,6 +22,10 @@ export class InscricoesService {
   // ---- publico (sem login)
   unidadesPublicas(): Observable<UnidadePublica[]> {
     return this.http.get<UnidadePublica[]>(`${this.api}/publico/unidades`);
+  }
+
+  tiposPublicos(): Observable<TipoPessoaInfo[]> {
+    return this.http.get<TipoPessoaInfo[]>(`${this.api}/publico/tipos-pessoa`);
   }
 
   comissoesPublicas(unidadeId: number): Observable<ComissaoPublica[]> {

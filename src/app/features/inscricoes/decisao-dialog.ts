@@ -1,11 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Cargo, CARGOS_POR_TIPO, NOME_CARGO, NOME_STATUS_CONTATO, StatusContato, TipoPessoa } from '../../core/models/comissoes.models';
+import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+import { Cargo, NOME_CARGO, NOME_STATUS_CONTATO, StatusContato, TipoPessoa } from '../../core/models/comissoes.models';
 
 export interface DadosDecisao {
   acao: 'aprovar' | 'rejeitar';
@@ -35,7 +36,7 @@ export interface ResultadoDecisao {
           <mat-form-field appearance="outline">
             <mat-label>Cargo</mat-label>
             <mat-select formControlName="cargo">
-              @for (c of cargos; track c) {
+              @for (c of cargos(); track c) {
                 <mat-option [value]="c">{{ nomeCargo[c] }}</mat-option>
               }
             </mat-select>
@@ -77,7 +78,8 @@ export class DecisaoDialog {
   private readonly ref = inject(MatDialogRef<DecisaoDialog, ResultadoDecisao>);
   protected readonly nomeCargo = NOME_CARGO;
   protected readonly nomeContato = NOME_STATUS_CONTATO;
-  protected readonly cargos = this.dados.tipoPessoa ? CARGOS_POR_TIPO[this.dados.tipoPessoa] : [];
+  private readonly tipos = inject(TiposPessoaService);
+  protected readonly cargos = computed(() => this.tipos.cargos(this.dados.tipoPessoa));
   protected readonly contatos: StatusContato[] = ['OK', 'SEM_MARCACAO', 'NAO_CONSTA_FICHAS', 'SEM_CONTATO'];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({

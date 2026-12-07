@@ -13,10 +13,11 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, filter } from 'rxjs';
-import { NOME_TIPO_PESSOA, PessoaResumo, TipoPessoa } from '../../core/models/comissoes.models';
+import { PessoaResumo, TipoPessoa } from '../../core/models/comissoes.models';
 import { formatarTelefone } from '../../shared/formatos';
 import { PessoaFormDialog } from './pessoa-form-dialog';
 import { PessoasService } from './pessoas.service';
+import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 
 @Component({
   selector: 'app-pessoas-lista',
@@ -42,7 +43,7 @@ export class PessoasLista {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
 
-  protected readonly nomeTipo = NOME_TIPO_PESSOA;
+  protected readonly tipos = inject(TiposPessoaService);
   protected readonly telefone = formatarTelefone;
   protected readonly colunas = ['nomeCompleto', 'tipo', 'cpf', 'oab', 'contato', 'acoes'];
 

@@ -17,7 +17,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { debounceTime, filter, Observable, switchMap } from 'rxjs';
-import { Comissao, NOME_CARGO, NOME_TIPO_PESSOA, TipoPessoa, Vinculo } from '../../core/models/comissoes.models';
+import { Comissao, NOME_CARGO, TipoPessoa, Vinculo } from '../../core/models/comissoes.models';
 import { NOME_ORIGEM, ResultadoLote } from '../../core/models/inscricoes.models';
 import { formatarTelefone } from '../../shared/formatos';
 import { NotificacaoService } from '../../shared/notificacao.service';
@@ -25,6 +25,7 @@ import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissoesService } from '../comissoes/comissoes.service';
 import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from './decisao-dialog';
 import { InscricoesService } from './inscricoes.service';
+import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 
 @Component({
   selector: 'app-inscricoes-lista',
@@ -68,7 +69,7 @@ export class InscricoesLista {
   protected readonly unidadeAtual = inject(UnidadeAtualService);
 
   protected readonly nomeCargo = NOME_CARGO;
-  protected readonly nomeTipo = NOME_TIPO_PESSOA;
+  protected readonly tipos = inject(TiposPessoaService);
   protected readonly nomeOrigem = NOME_ORIGEM;
   protected readonly telefone = formatarTelefone;
   protected readonly colunas = ['selecao', 'nome', 'comissao', 'cargo', 'documento', 'contato', 'data', 'acoes'];

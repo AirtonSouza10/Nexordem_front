@@ -12,11 +12,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
 import {
   Cargo,
-  CARGOS_POR_TIPO,
   Comissao,
   NOME_CARGO,
   NOME_STATUS_CONTATO,
-  NOME_TIPO_PESSOA,
   PessoaResumo,
   StatusContato,
   TipoPessoa,
@@ -25,6 +23,7 @@ import {
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { PessoaFormDialog } from '../pessoas/pessoa-form-dialog';
 import { PessoasService } from '../pessoas/pessoas.service';
+import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 import { ComissoesService } from './comissoes.service';
 
 export interface DadosIntegrante {
@@ -68,7 +67,7 @@ export class IntegranteDialog {
   private readonly notificacao = inject(NotificacaoService);
 
   protected readonly nomeCargo = NOME_CARGO;
-  protected readonly nomeTipo = NOME_TIPO_PESSOA;
+  protected readonly tipos = inject(TiposPessoaService);
   protected readonly nomeContato = NOME_STATUS_CONTATO;
   protected readonly statusContato = Object.keys(NOME_STATUS_CONTATO) as StatusContato[];
   protected readonly edicao = !!this.dados.vinculo;
@@ -111,7 +110,7 @@ export class IntegranteDialog {
     const p = this.pessoa();
     if (!p) return [] as Cargo[];
     const ocupados = new Set(this.dados.cargosOcupados.filter((c) => c !== this.dados.vinculo?.cargo));
-    return CARGOS_POR_TIPO[p.tipo].filter((c) => !ocupados.has(c));
+    return this.tipos.cargos(p.tipo).filter((c) => !ocupados.has(c));
   });
 
   constructor() {
@@ -147,7 +146,7 @@ export class IntegranteDialog {
 
   cadastrarPessoa(): void {
     const sugerido = this.dados.cargoSugerido;
-    const tipo: TipoPessoa = sugerido === 'ESTUDANTE' ? 'ESTUDANTE' : sugerido === 'OUVINTE' ? 'MEMBRO_OUVINTE' : 'ADVOGADO';
+    const tipo: TipoPessoa | undefined = this.tipos.porCargo(sugerido);
     this.dialog
       .open(PessoaFormDialog, { data: { tipoSugerido: tipo } })
       .afterClosed()

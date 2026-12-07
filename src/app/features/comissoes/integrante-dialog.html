@@ -9,7 +9,7 @@
         <mat-icon>person</mat-icon>
         <div>
           <strong>{{ p.nome }}</strong>
-          <div class="secundario">{{ nomeTipo[p.tipo] }}{{ p.doc ? ' · ' + p.doc : '' }}</div>
+          <div class="secundario">{{ tipos.nome(p.tipo) }}{{ p.doc ? ' · ' + p.doc : '' }}</div>
         </div>
         @if (!edicao) {
           <button mat-button type="button" (click)="trocarPessoa()">Trocar</button>
@@ -24,7 +24,7 @@
           @for (s of sugestoes(); track s.id) {
             <mat-option [value]="s">
               <div>{{ s.nomeCompleto }}</div>
-              <small class="secundario">{{ nomeTipo[s.tipo] }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small>
+              <small class="secundario">{{ s.tipoNome }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small>
             </mat-option>
           }
         </mat-autocomplete>

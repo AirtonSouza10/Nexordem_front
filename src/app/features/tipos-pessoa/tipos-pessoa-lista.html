@@ -1,0 +1,66 @@
+<div class="cabecalho">
+  <h1>Tipos de pessoa</h1>
+  <button mat-flat-button (click)="abrirFormulario()">
+    <mat-icon>add</mat-icon> Novo tipo
+  </button>
+</div>
+
+<div class="tabela-container">
+  <table mat-table [dataSource]="service.todos()">
+    <ng-container matColumnDef="nome">
+      <th mat-header-cell *matHeaderCellDef>Nome</th>
+      <td mat-cell *matCellDef="let t">
+        {{ t.nome }}
+        @if (t.sistema) {
+          <span class="chip" matTooltip="Tipo padrão do sistema: não pode ser inativado">Padrão</span>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="cargoPadrao">
+      <th mat-header-cell *matHeaderCellDef>Participa como</th>
+      <td mat-cell *matCellDef="let t">{{ nomeCargo[t.cargoPadrao] }}{{ t.exigeOab ? ' (exige OAB)' : '' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="permiteDiretoria">
+      <th mat-header-cell *matHeaderCellDef>Diretoria</th>
+      <td mat-cell *matCellDef="let t">{{ t.permiteDiretoria ? 'Sim' : 'Não' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="publico">
+      <th mat-header-cell *matHeaderCellDef>Formulário público</th>
+      <td mat-cell *matCellDef="let t">{{ t.publico ? 'Sim' : 'Não' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="pessoas">
+      <th mat-header-cell *matHeaderCellDef>Pessoas</th>
+      <td mat-cell *matCellDef="let t">{{ t.pessoas }}</td>
+    </ng-container>
+    <ng-container matColumnDef="ativo">
+      <th mat-header-cell *matHeaderCellDef>Situação</th>
+      <td mat-cell *matCellDef="let t">
+        <span class="status" [class.inativo]="!t.ativo">{{ t.ativo ? 'Ativo' : 'Inativo' }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acoes">
+      <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+      <td mat-cell *matCellDef="let t" class="acoes">
+        <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(t)" aria-label="Editar">
+          <mat-icon>edit</mat-icon>
+        </button>
+        @if (!t.sistema) {
+          <button
+            mat-icon-button
+            [matTooltip]="t.ativo ? 'Inativar' : 'Reativar'"
+            (click)="alternarStatus(t)"
+            [attr.aria-label]="t.ativo ? 'Inativar' : 'Reativar'"
+          >
+            <mat-icon>{{ t.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+    <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhum tipo cadastrado.</td>
+    </tr>
+  </table>
+</div>

@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { Pagina } from '../../core/models/auth.models';
+import { DashboardUnidade } from '../dashboard/dashboard';
 
 interface Unidade {
   id: number;
@@ -18,8 +19,11 @@ interface Unidade {
 
 @Component({
   selector: 'app-inicio',
-  imports: [MatCardModule, MatListModule],
+  imports: [MatCardModule, MatListModule, DashboardUnidade],
   template: `
+    @if (painel) {
+      <app-dashboard />
+    } @else {
     <h1>Olá, {{ auth.usuario()?.nome }}</h1>
     <mat-card appearance="outlined">
       <mat-card-header>
@@ -40,6 +44,7 @@ interface Unidade {
         </mat-list>
       </mat-card-content>
     </mat-card>
+    }
   `,
   styles: `
     h1 {
@@ -50,6 +55,8 @@ interface Unidade {
 })
 export class Inicio {
   protected readonly auth = inject(AuthService);
+  /** Administradores e gestores veem o painel da unidade. */
+  protected readonly painel = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR');
   protected readonly unidades = toSignal(
     inject(HttpClient)
       .get<Pagina<Unidade>>(`${environment.apiUrl}/unidades`, { params: { size: 100 } })

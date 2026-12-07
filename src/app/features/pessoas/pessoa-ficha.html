@@ -4,7 +4,7 @@
   <div class="cabecalho">
     <div>
       <h1>{{ p.nomeCompleto }}</h1>
-      <span class="secundario">{{ nomeTipo[p.tipo] }}{{ p.licenciadoOab ? ' · Licenciado(a) da OAB' : '' }}</span>
+      <span class="secundario">{{ p.tipoNome }}{{ p.licenciadoOab ? ' · Licenciado(a) da OAB' : '' }}</span>
       @if (!p.ativo) {
         <span class="status inativo">Inativa</span>
       }
@@ -29,7 +29,7 @@
       <div><dt>OAB</dt><dd>{{ p.oabNumero ? p.oabNumero + '/' + p.oabUf : '—' }}</dd></div>
       <div><dt>E-mail</dt><dd>{{ p.email ?? '—' }}</dd></div>
       <div><dt>Telefone</dt><dd>{{ p.telefone ? telefone(p.telefone) : '—' }}</dd></div>
-      @if (p.tipo === 'ESTUDANTE') {
+      @if (tipos.estudante(p.tipo) || p.instituicaoEnsino) {
         <div><dt>Instituição de ensino</dt><dd>{{ p.instituicaoEnsino ?? '—' }}</dd></div>
       }
     </dl>

@@ -45,9 +45,9 @@
 
           <h3>Seus dados</h3>
           <mat-radio-group formControlName="tipo" class="tipos" aria-label="Tipo de inscrição">
-            <mat-radio-button value="ADVOGADO">Advogado(a)</mat-radio-button>
-            <mat-radio-button value="ESTUDANTE">Estudante</mat-radio-button>
-            <mat-radio-button value="MEMBRO_OUVINTE">Ouvinte</mat-radio-button>
+            @for (t of tipos(); track t.codigo) {
+              <mat-radio-button [value]="t.codigo">{{ t.nome }}</mat-radio-button>
+            }
           </mat-radio-group>
 
           <mat-form-field appearance="outline">
@@ -75,7 +75,7 @@
             <mat-error>Informe um e-mail válido</mat-error>
           </mat-form-field>
 
-          @if (form.controls.tipo.value === 'ADVOGADO' || form.controls.licenciadoOab.value) {
+          @if (exigeOab(form.controls.tipo.value) || form.controls.licenciadoOab.value) {
             <div class="linha">
               <mat-form-field appearance="outline">
                 <mat-label>Número da OAB</mat-label>
@@ -88,10 +88,10 @@
               </mat-form-field>
             </div>
           }
-          @if (form.controls.tipo.value === 'MEMBRO_OUVINTE') {
+          @if (cargoPadrao(form.controls.tipo.value) === 'OUVINTE') {
             <mat-checkbox formControlName="licenciadoOab">Sou advogado(a) licenciado(a) da OAB</mat-checkbox>
           }
-          @if (form.controls.tipo.value === 'ESTUDANTE') {
+          @if (cargoPadrao(form.controls.tipo.value) === 'ESTUDANTE') {
             <mat-form-field appearance="outline">
               <mat-label>Instituição de ensino</mat-label>
               <input matInput formControlName="instituicaoEnsino" />

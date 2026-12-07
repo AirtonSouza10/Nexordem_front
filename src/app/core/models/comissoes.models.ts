@@ -1,4 +1,5 @@
-export type TipoPessoa = 'ADVOGADO' | 'ESTUDANTE' | 'MEMBRO_OUVINTE';
+/** Codigo de um tipo cadastrado (ex.: ADVOGADO, ESTUDANTE, MEMBRO_OUVINTE ou outros criados no sistema). */
+export type TipoPessoa = string;
 export type Cargo =
   | 'PRESIDENTE'
   | 'VICE_PRESIDENTE'
@@ -14,12 +15,19 @@ export type GrupoVinculo = 'DIRETORIA' | 'MEMBROS' | 'ESTUDANTES_OUVINTES';
 
 export const CARGOS_DIRETORIA: Cargo[] = ['PRESIDENTE', 'VICE_PRESIDENTE', 'SECRETARIO_GERAL', 'SECRETARIO_ADJUNTO'];
 
-/** Cargos permitidos por tipo de pessoa (mesma regra do backend). */
-export const CARGOS_POR_TIPO: Record<TipoPessoa, Cargo[]> = {
-  ADVOGADO: [...CARGOS_DIRETORIA, 'MEMBRO'],
-  ESTUDANTE: ['ESTUDANTE'],
-  MEMBRO_OUVINTE: ['OUVINTE'],
-};
+export interface TipoPessoaInfo {
+  id: number;
+  codigo: string;
+  nome: string;
+  cargoPadrao: Cargo;
+  permiteDiretoria: boolean;
+  publico: boolean;
+  sistema: boolean;
+  ativo: boolean;
+  exigeOab: boolean;
+  cargosPermitidos: Cargo[];
+  pessoas: number;
+}
 
 export const NOME_CARGO: Record<string, string> = {
   PRESIDENTE: 'Presidente',
@@ -29,12 +37,6 @@ export const NOME_CARGO: Record<string, string> = {
   MEMBRO: 'Membro',
   ESTUDANTE: 'Estudante',
   OUVINTE: 'Ouvinte',
-};
-
-export const NOME_TIPO_PESSOA: Record<string, string> = {
-  ADVOGADO: 'Advogado(a)',
-  ESTUDANTE: 'Estudante',
-  MEMBRO_OUVINTE: 'Membro ouvinte',
 };
 
 export const NOME_STATUS_CONTATO: Record<string, string> = {
@@ -86,6 +88,7 @@ export interface PessoaResumo {
   oabNumero: string | null;
   oabUf: string;
   tipo: TipoPessoa;
+  tipoNome: string;
   licenciadoOab: boolean;
   email: string | null;
   telefone: string | null;
@@ -101,6 +104,7 @@ export interface Pessoa {
   email: string | null;
   telefone: string | null;
   tipo: TipoPessoa;
+  tipoNome: string;
   licenciadoOab: boolean;
   instituicaoEnsino: string | null;
   ativo: boolean;
@@ -141,6 +145,7 @@ export interface Vinculo {
   pessoaId: number;
   pessoaNome: string;
   pessoaTipo: TipoPessoa;
+  pessoaTipoNome: string;
   cpfMascarado: string | null;
   oabNumero: string | null;
   oabUf: string;

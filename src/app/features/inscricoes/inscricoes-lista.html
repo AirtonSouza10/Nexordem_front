@@ -34,9 +34,9 @@
     <mat-label>Tipo</mat-label>
     <mat-select formControlName="tipo">
       <mat-option [value]="null">Todos</mat-option>
-      <mat-option value="ADVOGADO">Advogado(a)</mat-option>
-      <mat-option value="ESTUDANTE">Estudante</mat-option>
-      <mat-option value="MEMBRO_OUVINTE">Membro ouvinte</mat-option>
+      @for (t of tipos.todos(); track t.codigo) {
+        <mat-option [value]="t.codigo">{{ t.nome }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="data">
@@ -76,7 +76,7 @@
       <th mat-header-cell *matHeaderCellDef>Nome</th>
       <td mat-cell *matCellDef="let v">
         <a class="link" [routerLink]="['/pessoas', v.pessoaId]">{{ v.pessoaNome }}</a>
-        <div class="secundario">{{ nomeTipo[v.pessoaTipo] }}</div>
+        <div class="secundario">{{ v.pessoaTipoNome }}</div>
       </td>
     </ng-container>
     <ng-container matColumnDef="comissao">

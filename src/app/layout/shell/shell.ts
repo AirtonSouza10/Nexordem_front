@@ -45,11 +45,12 @@ export class Shell {
 
   // Os demais itens entram conforme as fases forem entregues.
   private readonly itens: ItemMenu[] = [
-    { rota: '/inicio', rotulo: 'Início', icone: 'home' },
+    { rota: '/inicio', rotulo: 'Início', icone: 'dashboard' },
     { rota: '/comissoes', rotulo: 'Comissões', icone: 'groups', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/inscricoes', rotulo: 'Inscrições', icone: 'how_to_reg', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/pessoas', rotulo: 'Pessoas', icone: 'badge', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
+    { rota: '/tipos-pessoa', rotulo: 'Tipos de pessoa', icone: 'category', perfis: ['SUPER_ADMIN'] },
     { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ['SUPER_ADMIN'] },
   ];
 

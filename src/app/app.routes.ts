@@ -54,6 +54,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/pessoas/pessoa-ficha').then((m) => m.PessoaFicha),
       },
       {
+        path: 'tipos-pessoa',
+        canActivate: [perfilGuard('SUPER_ADMIN')],
+        loadComponent: () =>
+          import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
+      },
+      {
         path: 'gestores',
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () => import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),

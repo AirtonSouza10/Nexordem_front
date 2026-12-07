@@ -17,7 +17,6 @@ import {
   NOME_CARGO,
   NOME_STATUS_CONTATO,
   NOME_STATUS_DIRETORIA,
-  NOME_TIPO_PESSOA,
   StatusDiretoria,
   Vinculo,
 } from '../../core/models/comissoes.models';
@@ -56,7 +55,6 @@ export class ComissaoDetalhe {
   private readonly notificacao = inject(NotificacaoService);
 
   protected readonly nomeCargo = NOME_CARGO;
-  protected readonly nomeTipo = NOME_TIPO_PESSOA;
   protected readonly nomeContato = NOME_STATUS_CONTATO;
   protected readonly nomeStatusDiretoria = NOME_STATUS_DIRETORIA;
   protected readonly cargosDiretoria = CARGOS_DIRETORIA;

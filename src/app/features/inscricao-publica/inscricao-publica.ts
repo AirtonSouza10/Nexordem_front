@@ -11,7 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { TipoPessoa } from '../../core/models/comissoes.models';
+import { TipoPessoa, TipoPessoaInfo } from '../../core/models/comissoes.models';
 import { ComissaoPublica } from '../../core/models/inscricoes.models';
 import { somenteDigitos } from '../../shared/formatos';
 import { MascaraDirective } from '../../shared/mascara.directive';
@@ -43,6 +43,7 @@ export class InscricaoPublica {
 
   protected readonly unidades = toSignal(this.service.unidadesPublicas(), { initialValue: [] });
   protected readonly comissoes = signal<ComissaoPublica[]>([]);
+  protected readonly tipos = signal<TipoPessoaInfo[]>([]);
   protected readonly enviando = signal(false);
   protected readonly recebida = signal<string | null>(null);
   protected readonly maxComissoes = 3;
@@ -70,13 +71,31 @@ export class InscricaoPublica {
       if (id) this.service.comissoesPublicas(id).subscribe((c) => this.comissoes.set(c));
     });
     this.form.controls.tipo.valueChanges.subscribe((tipo) => this.ajustarOab(tipo));
-    this.ajustarOab(this.form.controls.tipo.value);
+    this.service.tiposPublicos().subscribe((t) => {
+      this.tipos.set(t);
+      if (!t.some((x) => x.codigo === this.form.controls.tipo.value) && t.length) {
+        this.form.controls.tipo.setValue(t[0].codigo);
+      }
+      this.ajustarOab(this.form.controls.tipo.value);
+    });
+  }
+
+  protected info(codigo: TipoPessoa): TipoPessoaInfo | undefined {
+    return this.tipos().find((t) => t.codigo === codigo);
+  }
+
+  protected exigeOab(codigo: TipoPessoa): boolean {
+    return !!this.info(codigo)?.exigeOab;
+  }
+
+  protected cargoPadrao(codigo: TipoPessoa): string | undefined {
+    return this.info(codigo)?.cargoPadrao;
   }
 
   private ajustarOab(tipo: TipoPessoa): void {
     const oab = this.form.controls.oabNumero;
     oab.setValidators(
-      tipo === 'ADVOGADO'
+      this.exigeOab(tipo)
         ? [Validators.required, Validators.pattern(/^[0-9.\-]{1,20}$/)]
         : Validators.pattern(/^[0-9.\-]{1,20}$/),
     );
@@ -102,9 +121,9 @@ export class InscricaoPublica {
         unidadeId: v.unidadeId!,
         cpf: somenteDigitos(v.cpf),
         telefone: somenteDigitos(v.telefone),
-        oabNumero: v.tipo === 'ADVOGADO' || v.licenciadoOab ? v.oabNumero || null : null,
+        oabNumero: this.exigeOab(v.tipo) || v.licenciadoOab ? v.oabNumero || null : null,
         oabUf: v.oabUf || 'DF',
-        instituicaoEnsino: v.tipo === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
+        instituicaoEnsino: this.cargoPadrao(v.tipo) === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
       })
       .subscribe({
         next: (r) => {
@@ -116,7 +135,7 @@ export class InscricaoPublica {
   }
 
   novaInscricao(): void {
-    this.form.reset({ tipo: 'ADVOGADO', oabUf: 'DF', comissaoIds: [] });
+    this.form.reset({ tipo: this.tipos()[0]?.codigo ?? 'ADVOGADO', oabUf: 'DF', comissaoIds: [] });
     this.recebida.set(null);
   }
 }

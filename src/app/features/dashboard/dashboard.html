@@ -1,0 +1,118 @@
+<div class="cabecalho">
+  <h1>Painel da unidade</h1>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade">
+    <mat-label>Unidade</mat-label>
+    <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
+      @for (u of unidadeAtual.unidades(); track u.id) {
+        <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (dados(); as d) {
+  <section class="cards" aria-label="Totais da unidade">
+    <div class="card">
+      <span class="valor">{{ d.totais.comissoes }}</span>
+      <span class="rotulo">Comissões ativas</span>
+    </div>
+    <div class="card ok">
+      <span class="valor">{{ d.totais.diretoriaOk }}</span>
+      <span class="rotulo">Diretoria completa</span>
+    </div>
+    <div class="card alerta">
+      <span class="valor">{{ d.totais.faltaIntegrantes }}</span>
+      <span class="rotulo">Falta integrantes</span>
+    </div>
+    <div class="card perigo">
+      <span class="valor">{{ d.totais.semContato }}</span>
+      <span class="rotulo">Sem contato</span>
+    </div>
+    <div class="card">
+      <span class="valor">{{ d.totais.cargosPreenchidos }} <small>/ {{ d.totais.cargosPreenchidos + d.totais.cargosVagos }}</small></span>
+      <span class="rotulo">Cargos de diretoria preenchidos</span>
+    </div>
+    <div class="card">
+      <span class="valor">{{ d.totais.totalIntegrantes }}</span>
+      <span class="rotulo">Participações aprovadas</span>
+    </div>
+    <div class="card">
+      <span class="valor">{{ d.totais.pessoasUnicas }}</span>
+      <span class="rotulo">Pessoas diferentes</span>
+    </div>
+    <a class="card link" routerLink="/inscricoes">
+      <span class="valor">{{ d.totais.pendentes }}</span>
+      <span class="rotulo">Inscrições pendentes</span>
+    </a>
+  </section>
+
+  @if (d.pessoasPorTipo.length) {
+    <section class="tipos" aria-label="Pessoas por tipo">
+      @for (t of d.pessoasPorTipo; track t.tipo) {
+        <span class="chip">{{ t.tipoNome }}: <strong>{{ t.quantidade }}</strong></span>
+      }
+    </section>
+  }
+
+  <div class="tabela-container">
+    <table mat-table [dataSource]="linhas()" matSort matSortActive="nome" matSortDirection="asc" (matSortChange)="ordenar($event)">
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Comissão</th>
+        <td mat-cell *matCellDef="let l"><a [routerLink]="['/comissoes', l.id]">{{ l.nome }}</a></td>
+        <td mat-footer-cell *matFooterCellDef>Total</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status diretoria</th>
+        <td mat-cell *matCellDef="let l">
+          <span class="status" [class]="'status sd-' + l.statusDiretoria">{{ nomeStatus[l.statusDiretoria] }}</span>
+        </td>
+        <td mat-footer-cell *matFooterCellDef></td>
+      </ng-container>
+      <ng-container matColumnDef="advogados">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Total advogados</th>
+        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.totalAdvogados }}</td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.advogados }}</td>
+      </ng-container>
+      <ng-container matColumnDef="preenchidos">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Cargos preenchidos</th>
+        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.cargosDiretoriaPreenchidos }}</td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.cargosPreenchidos }}</td>
+      </ng-container>
+      <ng-container matColumnDef="vagos">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Cargos vagos</th>
+        <td mat-cell *matCellDef="let l" class="num" [class.destaque]="l.contagem.cargosDiretoriaVagos > 0">
+          {{ l.contagem.cargosDiretoriaVagos }}
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.cargosVagos }}</td>
+      </ng-container>
+      <ng-container matColumnDef="semCargo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Membros sem cargo</th>
+        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.membrosSemCargo }}</td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.membrosSemCargo }}</td>
+      </ng-container>
+      <ng-container matColumnDef="estudantes">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Estudantes e ouvintes</th>
+        <td mat-cell *matCellDef="let l" class="num">{{ l.contagem.estudantesEOuvintes }}</td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.estudantesEOuvintes }}</td>
+      </ng-container>
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Total geral</th>
+        <td mat-cell *matCellDef="let l" class="num"><strong>{{ l.contagem.totalGeral }}</strong></td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ d.totais.totalIntegrantes }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="colunas; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+      <tr mat-footer-row *matFooterRowDef="colunas" class="rodape"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhuma comissão ativa nesta unidade.</td>
+      </tr>
+    </table>
+  </div>
+} @else if (!carregando() && !unidadeAtual.id()) {
+  <p class="vazio">Nenhuma unidade disponível.</p>
+}

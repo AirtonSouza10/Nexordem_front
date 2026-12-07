@@ -16,6 +16,9 @@ import { MascaraDirective } from '../../shared/mascara.directive';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { validadorCpf } from '../../shared/validadores';
 import { PessoasService } from './pessoas.service';
+import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+
+const TIPO_PADRAO = 'ADVOGADO';
 
 export interface DadosPessoaForm {
   pessoa?: Pessoa | null;
@@ -60,13 +63,14 @@ export class PessoaFormDialog {
   private readonly ref = inject(MatDialogRef<PessoaFormDialog, ResultadoPessoaForm>);
   private readonly service = inject(PessoasService);
   private readonly notificacao = inject(NotificacaoService);
+  protected readonly tipos = inject(TiposPessoaService);
 
   protected readonly salvando = signal(false);
   protected readonly existente = signal<PessoaResumo | null>(null);
 
   protected readonly form = inject(FormBuilder).group({
     nomeCompleto: [this.pessoa?.nomeCompleto ?? '', Validators.required],
-    tipo: [this.pessoa?.tipo ?? this.dados.tipoSugerido ?? ('ADVOGADO' as TipoPessoa), Validators.required],
+    tipo: [this.pessoa?.tipo ?? this.dados.tipoSugerido ?? (TIPO_PADRAO as TipoPessoa), Validators.required],
     cpf: [this.pessoa?.cpf ?? '', validadorCpf],
     oabNumero: [this.pessoa?.oabNumero ?? '', Validators.pattern(/^[0-9A-Za-z]*$/)],
     oabUf: [this.pessoa?.oabUf ?? 'DF', Validators.pattern(/^[A-Za-z]{2}$/)],
@@ -103,7 +107,7 @@ export class PessoaFormDialog {
     const v = this.form.getRawValue();
     const cpf = somenteDigitos(v.cpf);
     const oab = v.oabNumero?.trim() ?? '';
-    if (!cpf && !(v.tipo === 'ADVOGADO' && oab)) {
+    if (!cpf && !(this.tipos.exigeOab(v.tipo) && oab)) {
       this.form.controls.cpf.setErrors({ obrigatorio: true });
     }
     if (this.form.invalid) {
@@ -119,7 +123,7 @@ export class PessoaFormDialog {
       licenciadoOab: !!v.licenciadoOab,
       email: v.email?.trim() || null,
       telefone: somenteDigitos(v.telefone) || null,
-      instituicaoEnsino: v.tipo === 'ESTUDANTE' ? v.instituicaoEnsino?.trim() || null : null,
+      instituicaoEnsino: this.tipos.estudante(v.tipo) ? v.instituicaoEnsino?.trim() || null : null,
     };
     this.salvando.set(true);
     const req = this.pessoa ? this.service.atualizar(this.pessoa.id, dados) : this.service.criar(dados);

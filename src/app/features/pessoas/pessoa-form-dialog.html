@@ -23,21 +23,23 @@
       <mat-form-field appearance="outline">
         <mat-label>Tipo</mat-label>
         <mat-select formControlName="tipo">
-          <mat-option value="ADVOGADO">Advogado(a)</mat-option>
-          <mat-option value="ESTUDANTE">Estudante</mat-option>
-          <mat-option value="MEMBRO_OUVINTE">Membro ouvinte</mat-option>
+          @for (t of tipos.todos(); track t.codigo) {
+            @if (t.ativo || t.codigo === form.controls.tipo.value) {
+              <mat-option [value]="t.codigo">{{ t.nome }}</mat-option>
+            }
+          }
         </mat-select>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>CPF</mat-label>
         <input matInput formControlName="cpf" appMascara="cpf" inputmode="numeric" placeholder="000.000.000-00" />
-        @if (form.controls.tipo.value === 'ADVOGADO') {
+        @if (tipos.exigeOab(form.controls.tipo.value)) {
           <mat-hint>Opcional se a OAB for informada</mat-hint>
         }
         @if (form.controls.cpf.hasError('cpf')) {
           <mat-error>CPF inválido</mat-error>
         } @else if (form.controls.cpf.hasError('obrigatorio')) {
-          <mat-error>{{ form.controls.tipo.value === 'ADVOGADO' ? 'Informe o CPF ou a OAB' : 'Informe o CPF' }}</mat-error>
+          <mat-error>{{ tipos.exigeOab(form.controls.tipo.value) ? 'Informe o CPF ou a OAB' : 'Informe o CPF' }}</mat-error>
         }
       </mat-form-field>
     </div>
@@ -57,7 +59,7 @@
     </div>
     <mat-checkbox formControlName="licenciadoOab">Licenciado(a) da OAB</mat-checkbox>
 
-    @if (form.controls.tipo.value === 'ESTUDANTE') {
+    @if (tipos.estudante(form.controls.tipo.value)) {
       <mat-form-field appearance="outline">
         <mat-label>Instituição de ensino</mat-label>
         <input matInput formControlName="instituicaoEnsino" maxlength="200" />
