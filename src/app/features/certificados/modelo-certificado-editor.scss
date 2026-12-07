@@ -1,0 +1,37 @@
+.abas-codigo {
+  margin-top: 4px;
+}
+
+.codigo {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 360px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
+  font: 13px/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  resize: vertical;
+  tab-size: 2;
+
+  &:focus {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -1px;
+  }
+
+  &:disabled {
+    opacity: 0.8;
+  }
+}
+
+.erro-previa {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+code {
+  overflow-wrap: anywhere;
+}

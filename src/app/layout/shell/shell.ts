@@ -52,6 +52,7 @@ export class Shell {
     { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/descontos-padrao', rotulo: 'Descontos padrão', icone: 'sell', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/modelos-email', rotulo: 'Modelos de e-mail', icone: 'mail', perfis: ['SUPER_ADMIN', 'GESTOR'] },
+    { rota: '/modelos-certificado', rotulo: 'Modelos de certificado', icone: 'workspace_premium', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/tipos-pessoa', rotulo: 'Tipos de pessoa', icone: 'category', perfis: ['SUPER_ADMIN'] },
     {
       rota: '/categorias-participante',

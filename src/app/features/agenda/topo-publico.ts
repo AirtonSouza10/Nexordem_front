@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
       <nav>
         <a mat-button routerLink="/agenda">Agenda</a>
         <a mat-button routerLink="/minha-inscricao">Minha inscrição</a>
+        <a mat-button routerLink="/validar">Validar certificado</a>
       </nav>
     </header>
   `,

@@ -27,8 +27,8 @@ export class ExportacaoService {
   }
 
   /** Baixa um arquivo de qualquer endpoint da API (url completa). */
-  baixarDe(url: string, filtros: Record<string, unknown>, nomePadrao: string): void {
-    this.baixar(url, filtros, nomePadrao, true);
+  baixarDe(url: string, filtros: Record<string, unknown>, nomePadrao: string, mensagem = 'Planilha gerada.'): void {
+    this.baixar(url, filtros, nomePadrao, true, mensagem);
   }
 
   /** Abre um arquivo protegido (comprovante) em outra aba. */
@@ -45,7 +45,13 @@ export class ExportacaoService {
     });
   }
 
-  private baixar(caminho: string, filtros: Record<string, unknown>, nomePadrao: string, completa = false): void {
+  private baixar(
+    caminho: string,
+    filtros: Record<string, unknown>,
+    nomePadrao: string,
+    completa = false,
+    mensagem = 'Planilha gerada.',
+  ): void {
     if (this.exportando()) return;
     this.exportando.set(true);
     this.http
@@ -58,7 +64,7 @@ export class ExportacaoService {
         next: (resp) => {
           this.salvar(resp, nomePadrao);
           this.exportando.set(false);
-          this.notificacao.sucesso('Planilha gerada.');
+          this.notificacao.sucesso(mensagem);
         },
         error: () => this.exportando.set(false),
       });

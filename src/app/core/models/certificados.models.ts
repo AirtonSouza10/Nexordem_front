@@ -1,0 +1,147 @@
+export type OrientacaoCertificado = 'PAISAGEM' | 'RETRATO';
+export type TipoCertificado = 'PARTICIPANTE' | 'PALESTRANTE' | 'ORGANIZADOR' | 'OUTRO';
+export type StatusCertificado = 'VALIDO' | 'REVOGADO' | 'SUBSTITUIDO';
+export type StatusEmissao = 'PROCESSANDO' | 'CONCLUIDA' | 'FALHA';
+export type CargaEquipe = 'SESSAO_OU_EVENTO' | 'EVENTO';
+
+export const NOME_TIPO_CERTIFICADO: Record<TipoCertificado, string> = {
+  PARTICIPANTE: 'Participante',
+  PALESTRANTE: 'Palestrante',
+  ORGANIZADOR: 'Organização',
+  OUTRO: 'Equipe',
+};
+
+export const NOME_STATUS_CERTIFICADO: Record<StatusCertificado, string> = {
+  VALIDO: 'Válido',
+  REVOGADO: 'Revogado',
+  SUBSTITUIDO: 'Substituído',
+};
+
+export interface ModeloCertificado {
+  id: number;
+  unidadeId: number | null;
+  unidadeNome: string | null;
+  nome: string;
+  tipo: 'HTML' | 'IMAGEM_FUNDO';
+  orientacao: OrientacaoCertificado;
+  htmlConteudo: string;
+  cssConteudo: string | null;
+  versoHtml: string | null;
+  ativo: boolean;
+  padrao: boolean;
+  atualizadoEm: string;
+}
+
+export interface ModeloCertificadoRequest {
+  unidadeId: number | null;
+  nome: string;
+  orientacao: OrientacaoCertificado;
+  htmlConteudo: string;
+  cssConteudo: string | null;
+  versoHtml: string | null;
+  ativo: boolean;
+}
+
+export interface Assinatura {
+  nome: string;
+  cargo: string | null;
+  arquivoId: string | null;
+}
+
+export interface ConfiguracaoCertificado {
+  modeloParticipanteId: number | null;
+  modeloPalestranteId: number | null;
+  modeloOrganizadorId: number | null;
+  textoParticipante: string | null;
+  textoPalestrante: string | null;
+  textoOrganizador: string | null;
+  assinaturas: Assinatura[];
+  incluirVerso: boolean;
+  cargaEquipe: CargaEquipe;
+  emitirAoFinalizar: boolean;
+}
+
+export interface CertificadoResumo {
+  id: number;
+  codigo: string;
+  status: StatusCertificado;
+  versao: number;
+  cargaHoraria: number;
+  emitidoEm: string;
+  enviadoPorEmailEm: string | null;
+  motivoRevogacao: string | null;
+}
+
+export interface ElegivelCertificado {
+  tipo: TipoCertificado;
+  inscricaoId: number | null;
+  equipeId: number | null;
+  pessoaId: number;
+  nome: string;
+  cpfMascarado: string | null;
+  email: string | null;
+  funcao: string | null;
+  atividade: string | null;
+  frequencia: number | null;
+  cargaHoraria: number;
+  elegivel: boolean;
+  motivo: string | null;
+  certificado: CertificadoResumo | null;
+}
+
+export interface EmissaoCertificados {
+  id: number;
+  status: StatusEmissao;
+  total: number;
+  processados: number;
+  emitidos: number;
+  falhas: number;
+  erros: { nome: string; mensagem: string }[];
+  enviarEmail: boolean;
+  criadoEm: string;
+  concluidaEm: string | null;
+}
+
+export interface PainelCertificados {
+  participantes: ElegivelCertificado[];
+  equipe: ElegivelCertificado[];
+  frequenciaMinima: number;
+  podeEmitir: boolean;
+  motivoNaoEmite: string | null;
+  validos: number;
+  revogados: number;
+  emissao: EmissaoCertificados | null;
+}
+
+export interface ValidacaoCertificado {
+  codigo: string;
+  status: StatusCertificado;
+  nome: string;
+  tipo: string;
+  funcao: string | null;
+  eventoTitulo: string;
+  eventoPeriodo: string;
+  unidade: string;
+  cargaHoraria: string;
+  emitidoEm: string;
+  motivoRevogacao: string | null;
+  revogadoEm: string | null;
+  hashArquivo: string;
+}
+
+export interface CertificadoParticipante {
+  codigo: string;
+  tipo: string;
+  funcao: string | null;
+  eventoTitulo: string;
+  cargaHoraria: string;
+  emitidoEm: string;
+}
+
+/** Minutos em "3 horas" / "1h30". */
+export function horas(minutos: number): string {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (!m) return h === 1 ? '1 hora' : `${h} horas`;
+  return `${h}h${String(m).padStart(2, '0')}`;
+}

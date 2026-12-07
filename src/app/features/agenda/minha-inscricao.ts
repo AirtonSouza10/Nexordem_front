@@ -20,6 +20,8 @@ import { somenteDigitos } from '../../shared/formatos';
 import { MascaraDirective } from '../../shared/mascara.directive';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { validadorCpf } from '../../shared/validadores';
+import { CertificadoParticipante } from '../../core/models/certificados.models';
+import { CertificadosService } from '../certificados/certificados.service';
 import { PublicoEventosService } from './publico-eventos.service';
 import { TopoPublico } from './topo-publico';
 
@@ -134,6 +136,26 @@ import { TopoPublico } from './topo-publico';
           </div>
         }
 
+        @if (certificados().length) {
+          <div class="painel">
+            <h3>Certificados</h3>
+            <ul class="certificados">
+              @for (c of certificados(); track c.codigo) {
+                <li>
+                  <div>
+                    <strong>{{ c.tipo }}{{ c.funcao && c.tipo !== 'Participante' ? ' · ' + c.funcao : '' }}</strong>
+                    <span class="secundario">{{ c.cargaHoraria }} · emitido em {{ c.emitidoEm | date: 'dd/MM/yyyy' }}
+                      · código {{ c.codigo }}</span>
+                  </div>
+                  <button mat-flat-button (click)="baixar(c)" [disabled]="ocupado()">
+                    <mat-icon>download</mat-icon> Baixar PDF
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
         <div class="rodape">
           @if (i.podeCancelar) {
             <button mat-button class="perigo" (click)="cancelar()">Cancelar inscrição</button>
@@ -155,6 +177,10 @@ import { TopoPublico } from './topo-publico';
     .rodape { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .espaco { flex: 1; }
     .perigo { color: var(--mat-sys-error); }
+    .certificados { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .certificados li { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; }
+    .certificados li div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
     .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font: var(--mat-sys-label-medium);
       background: var(--mat-sys-surface-container-highest); }
     .st-CONFIRMADA { background: #d7f5dd; color: #0b5d1e; }
@@ -167,6 +193,7 @@ export class MinhaInscricaoPagina {
   readonly codigo = input<string>();
 
   private readonly service = inject(PublicoEventosService);
+  private readonly certificadosService = inject(CertificadosService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
 
@@ -175,6 +202,7 @@ export class MinhaInscricaoPagina {
   protected readonly nomePagamento = NOME_STATUS_PAGAMENTO;
   protected readonly inscricao = signal<MinhaInscricao | null>(null);
   protected readonly ocupado = signal(false);
+  protected readonly certificados = signal<CertificadoParticipante[]>([]);
 
   protected readonly form = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: Validators.required }),
@@ -204,6 +232,7 @@ export class MinhaInscricaoPagina {
         this.inscricao.set(i);
         this.ocupado.set(false);
         if (mensagem) this.notificacao.sucesso(mensagem);
+        this.carregarCertificados(i);
       },
       error: () => this.ocupado.set(false),
     });
@@ -261,7 +290,34 @@ export class MinhaInscricaoPagina {
       });
   }
 
+  private carregarCertificados(i: MinhaInscricao): void {
+    this.certificados.set([]);
+    if (i.status !== 'CONFIRMADA') return;
+    const k = this.chave();
+    this.certificadosService.doParticipante(k.codigo, k.cpf).subscribe((l) => this.certificados.set(l));
+  }
+
+  baixar(c: CertificadoParticipante): void {
+    const k = this.chave();
+    this.ocupado.set(true);
+    this.certificadosService.pdfDoParticipante(k.codigo, k.cpf, c.codigo).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `certificado-${c.codigo}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.ocupado.set(false);
+      },
+      error: () => this.ocupado.set(false),
+    });
+  }
+
   sair(): void {
+    this.certificados.set([]);
     this.inscricao.set(null);
     this.form.reset();
   }

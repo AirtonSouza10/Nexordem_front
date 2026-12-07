@@ -24,6 +24,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/agenda/minha-inscricao').then((m) => m.MinhaInscricaoPagina),
   },
   {
+    path: 'validar',
+    title: 'Validar certificado',
+    loadComponent: () => import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
+  },
+  {
+    path: 'validar/:codigo',
+    title: 'Validar certificado',
+    loadComponent: () => import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
@@ -84,6 +94,20 @@ export const routes: Routes = [
         title: 'Modelo de e-mail',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
         loadComponent: () => import('./features/emails/modelo-email-editor').then((m) => m.ModeloEmailEditor),
+      },
+      {
+        path: 'modelos-certificado',
+        title: 'Modelos de certificado',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/certificados/modelos-certificado').then((m) => m.ModelosCertificado),
+      },
+      {
+        path: 'modelos-certificado/:id',
+        title: 'Modelo de certificado',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/certificados/modelo-certificado-editor').then((m) => m.ModeloCertificadoEditor),
       },
       {
         path: 'comissoes',

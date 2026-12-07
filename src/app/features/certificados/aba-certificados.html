@@ -1,0 +1,341 @@
+<section class="bloco">
+  <div class="topo-aba">
+    <div>
+      <h2>Configuração</h2>
+      <p class="secundario">
+        Modelo, texto e assinaturas. O layout vem dos
+        @if (podeConfigurar()) {
+          <a routerLink="/modelos-certificado">modelos de certificado</a>.
+        } @else {
+          modelos de certificado.
+        }
+      </p>
+    </div>
+    <div class="botoes">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tipo-previa">
+        <mat-label>Prévia de</mat-label>
+        <mat-select [(ngModel)]="tipoPrevia">
+          <mat-option value="PARTICIPANTE">Participante</mat-option>
+          <mat-option value="PALESTRANTE">Palestrante</mat-option>
+          <mat-option value="ORGANIZADOR">Organização</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="previa()" [disabled]="!config() || gerandoPrevia()">
+        <mat-icon>visibility</mat-icon> Pré-visualizar
+      </button>
+      @if (podeConfigurar()) {
+        <button mat-flat-button type="button" (click)="salvar()" [disabled]="!config() || salvando()">
+          <mat-icon>save</mat-icon> Salvar
+        </button>
+      }
+    </div>
+  </div>
+  @if (gerandoPrevia()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (config(); as c) {
+    @if (podeConfigurar()) {
+      <div class="grade-campos">
+        <mat-form-field appearance="outline">
+          <mat-label>Modelo dos participantes</mat-label>
+          <mat-select [ngModel]="c.modeloParticipanteId" (ngModelChange)="alterar('modeloParticipanteId', $event)">
+            <mat-option [value]="null">Padrão da unidade</mat-option>
+            @for (m of modelosAtivos(); track m.id) {
+              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Modelo dos palestrantes</mat-label>
+          <mat-select [ngModel]="c.modeloPalestranteId" (ngModelChange)="alterar('modeloPalestranteId', $event)">
+            <mat-option [value]="null">O mesmo dos participantes</mat-option>
+            @for (m of modelosAtivos(); track m.id) {
+              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Modelo da organização e equipe</mat-label>
+          <mat-select [ngModel]="c.modeloOrganizadorId" (ngModelChange)="alterar('modeloOrganizadorId', $event)">
+            <mat-option [value]="null">O mesmo dos participantes</mat-option>
+            @for (m of modelosAtivos(); track m.id) {
+              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    }
+
+    <p class="secundario">
+      O texto vem depois de "Certificamos que NOME". Use variáveis como <code>{{ '{{evento.titulo}}' }}</code>,
+      <code>{{ '{{certificado.cargaHoraria}}' }}</code>, <code>{{ '{{certificado.funcao}}' }}</code> e
+      <code>{{ '{{certificado.atividade}}' }}</code>.
+    </p>
+    <div class="grade-campos textos">
+      <mat-form-field appearance="outline">
+        <mat-label>Texto dos participantes</mat-label>
+        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
+                  [ngModel]="c.textoParticipante" (ngModelChange)="alterar('textoParticipante', $event)"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Texto dos palestrantes</mat-label>
+        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
+                  [ngModel]="c.textoPalestrante" (ngModelChange)="alterar('textoPalestrante', $event)"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Texto da organização e equipe</mat-label>
+        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
+                  [ngModel]="c.textoOrganizador" (ngModelChange)="alterar('textoOrganizador', $event)"></textarea>
+      </mat-form-field>
+    </div>
+
+    <h3 class="grupo">Assinaturas</h3>
+    <ul class="assinaturas">
+      @for (a of c.assinaturas; track $index; let i = $index) {
+        <li class="assinatura">
+          <div class="imagem">
+            @if (a.arquivoId && imagens()[a.arquivoId]) {
+              <img [src]="imagens()[a.arquivoId]" alt="Assinatura de {{ a.nome }}" />
+            } @else {
+              <mat-icon>draw</mat-icon>
+            }
+          </div>
+          <div class="campos-assinatura">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Nome</mat-label>
+              <input matInput maxlength="120" [disabled]="!podeConfigurar()" [ngModel]="a.nome"
+                     (ngModelChange)="alterarAssinatura(i, 'nome', $event)" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Cargo</mat-label>
+              <input matInput maxlength="120" [disabled]="!podeConfigurar()" [ngModel]="a.cargo"
+                     (ngModelChange)="alterarAssinatura(i, 'cargo', $event)" />
+            </mat-form-field>
+          </div>
+          @if (podeConfigurar()) {
+            <div class="acoes">
+              <button mat-icon-button type="button" (click)="entrada.click()" matTooltip="Enviar imagem da assinatura"
+                      aria-label="Enviar imagem da assinatura"><mat-icon>upload</mat-icon></button>
+              <input #entrada type="file" hidden accept="image/png,image/jpeg,image/webp" (change)="enviarImagem(i, $event)" />
+              @if (a.arquivoId) {
+                <button mat-icon-button type="button" (click)="tirarImagem(i)" matTooltip="Tirar a imagem"
+                        aria-label="Tirar a imagem"><mat-icon>hide_image</mat-icon></button>
+              }
+              <button mat-icon-button type="button" (click)="removerAssinatura(i)" matTooltip="Remover"
+                      aria-label="Remover assinatura"><mat-icon>delete</mat-icon></button>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="secundario">Nenhuma assinatura (o certificado sai sem o bloco de assinaturas).</li>
+      }
+    </ul>
+    @if (podeConfigurar() && c.assinaturas.length < 4) {
+      <button mat-button type="button" (click)="adicionarAssinatura()"><mat-icon>add</mat-icon> Adicionar assinatura</button>
+      <p class="secundario">Imagem PNG com fundo transparente fica melhor (até 1 MB).</p>
+    }
+
+    <h3 class="grupo">Regras</h3>
+    <div class="regras">
+      <mat-form-field appearance="outline">
+        <mat-label>Carga horária da equipe</mat-label>
+        <mat-select [ngModel]="c.cargaEquipe" (ngModelChange)="alterar('cargaEquipe', $event)" [disabled]="!podeConfigurar()">
+          @for (o of cargas; track o.valor) {
+            <mat-option [value]="o.valor">{{ o.rotulo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-slide-toggle [checked]="c.incluirVerso" (change)="alterar('incluirVerso', $event.checked)"
+                        [disabled]="!podeConfigurar()">
+        Imprimir o verso (programação), quando o modelo tiver
+      </mat-slide-toggle>
+      <mat-slide-toggle [checked]="c.emitirAoFinalizar" (change)="alterar('emitirAoFinalizar', $event.checked)"
+                        [disabled]="!podeConfigurar()">
+        Emitir e enviar por e-mail automaticamente ao finalizar o evento
+      </mat-slide-toggle>
+      <p class="secundario">
+        Participantes: inscrição confirmada e frequência de pelo menos {{ painel()?.frequenciaMinima ?? evento().frequenciaMinimaCertificado }}%
+        (definida nos dados gerais). A equipe de check-in não recebe certificado.
+      </p>
+    </div>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</section>
+
+<section class="bloco">
+  <div class="topo-aba">
+    <div>
+      <h2>Emissão</h2>
+      @if (painel(); as p) {
+        <p class="secundario">{{ p.validos }} válido(s) · {{ p.revogados }} revogado(s)</p>
+      }
+    </div>
+    <div class="botoes">
+      <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+      @if ((painel()?.validos ?? 0) > 0) {
+        <button mat-stroked-button type="button" (click)="baixarZip()"><mat-icon>folder_zip</mat-icon> Baixar todos</button>
+      }
+      @if (naoEnviados() > 0) {
+        <button mat-stroked-button type="button" (click)="enviarNaoEnviados()" [disabled]="ocupado()">
+          <mat-icon>forward_to_inbox</mat-icon> Enviar não enviados ({{ naoEnviados() }})
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (carregando() || ocupado()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (painel(); as p) {
+    @if (!p.podeEmitir) {
+      <p class="aviso"><mat-icon>schedule</mat-icon> {{ p.motivoNaoEmite }}</p>
+    }
+
+    @if (p.emissao; as em) {
+      <div class="emissao" [class.falha]="em.status === 'FALHA'">
+        @if (em.status === 'PROCESSANDO') {
+          <strong>Emitindo certificados: {{ em.processados }} de {{ em.total }}</strong>
+          <mat-progress-bar mode="determinate" [value]="em.total ? (em.processados * 100) / em.total : 0" />
+          <span class="secundario">Pode sair desta tela; a emissão continua no servidor.</span>
+        } @else {
+          <strong>
+            Última emissão ({{ em.criadoEm | date: 'dd/MM/yyyy HH:mm' }}):
+            {{ em.status === 'FALHA' ? 'interrompida' : 'concluída' }}, {{ em.emitidos }} emitido(s)
+            @if (em.falhas) {
+              , {{ em.falhas }} falha(s)
+            }
+          </strong>
+        }
+        @if (em.erros.length) {
+          <ul class="erros">
+            @for (e of em.erros; track $index) {
+              <li><strong>{{ e.nome }}</strong>: {{ e.mensagem }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @if (p.podeEmitir && contagem().A_EMITIR > 0) {
+      <div class="acoes-emissao">
+        <mat-checkbox [(ngModel)]="enviarEmail">Enviar por e-mail ao emitir</mat-checkbox>
+        <span class="espaco"></span>
+        @if (selecionados().size) {
+          <button mat-stroked-button type="button" (click)="emitirSelecionados()" [disabled]="ocupado() || emAndamento()">
+            <mat-icon>workspace_premium</mat-icon> Emitir selecionados ({{ selecionados().size }})
+          </button>
+        }
+        <button mat-flat-button type="button" (click)="emitirTodos()" [disabled]="ocupado() || emAndamento()">
+          <mat-icon>workspace_premium</mat-icon> Emitir para todos com direito ({{ contagem().A_EMITIR }})
+        </button>
+      </div>
+    }
+
+    <div class="filtros">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+        <mat-label>Buscar por nome ou e-mail</mat-label>
+        <input matInput [ngModel]="termo()" (ngModelChange)="termo.set($event)" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <div class="chips-filtro" role="group" aria-label="Filtrar">
+        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'TODOS'" (click)="filtro.set('TODOS')">
+          Todos ({{ contagem().TODOS }})</button>
+        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'A_EMITIR'" (click)="filtro.set('A_EMITIR')">
+          A emitir ({{ contagem().A_EMITIR }})</button>
+        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'EMITIDOS'" (click)="filtro.set('EMITIDOS')">
+          Emitidos ({{ contagem().EMITIDOS }})</button>
+        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'SEM_DIREITO'" (click)="filtro.set('SEM_DIREITO')">
+          Sem direito ({{ contagem().SEM_DIREITO }})</button>
+      </div>
+      @if (p.podeEmitir && contagem().A_EMITIR > 0) {
+        <button mat-button type="button" (click)="selecionarVisiveis()">Selecionar os que estão a emitir</button>
+      }
+    </div>
+
+    <ng-template #cartao let-x>
+      <li class="pessoa" [class.sem-direito]="!x.elegivel">
+        @if (p.podeEmitir && aEmitir(x)) {
+          <mat-checkbox [checked]="selecionado(x)" (change)="alternar(x, $event.checked)"
+                        [attr.aria-label]="'Selecionar ' + x.nome" />
+        }
+        <div class="dados">
+          <strong>{{ x.nome }}</strong>
+          <span class="secundario">
+            {{ x.cpfMascarado ?? 'sem CPF' }}{{ x.email ? ' · ' + x.email : ' · sem e-mail' }}
+          </span>
+          <div class="chips">
+            @if (x.tipo !== 'PARTICIPANTE') {
+              <span class="chip">{{ x.funcao }}{{ x.atividade ? ': ' + x.atividade : '' }}</span>
+            }
+            @if (x.frequencia !== null) {
+              <span class="chip" [class.ruim]="!x.elegivel">Frequência {{ x.frequencia }}%</span>
+            }
+            <span class="chip">{{ horas(x.certificado?.cargaHoraria ?? x.cargaHoraria) }}</span>
+            @if (x.certificado; as c) {
+              <span class="chip" [class]="'chip st-' + c.status">
+                {{ rotuloStatus(c) }}{{ c.versao > 1 ? ' · v' + c.versao : '' }}
+              </span>
+              @if (c.status === 'VALIDO') {
+                <span class="chip apagado">{{ c.enviadoPorEmailEm ? 'Enviado ' + (c.enviadoPorEmailEm | date: 'dd/MM') : 'Não enviado' }}</span>
+              }
+            }
+          </div>
+          @if (x.motivo) {
+            <span class="secundario">{{ x.motivo }}</span>
+          }
+          @if (x.certificado?.status === 'REVOGADO') {
+            <span class="secundario">Revogado: {{ x.certificado.motivoRevogacao }}</span>
+          }
+        </div>
+        <div class="acoes">
+          @if (x.certificado?.status === 'VALIDO') {
+            <button mat-icon-button type="button" (click)="ver(x)" matTooltip="Ver PDF" aria-label="Ver PDF">
+              <mat-icon>picture_as_pdf</mat-icon>
+            </button>
+          }
+          @if (p.podeEmitir || x.certificado) {
+            <button mat-icon-button type="button" [matMenuTriggerFor]="menu" aria-label="Mais ações" [disabled]="ocupado()">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          }
+          <mat-menu #menu="matMenu">
+            @if (p.podeEmitir && aEmitir(x)) {
+              <button mat-menu-item (click)="emitirUm(x)"><mat-icon>workspace_premium</mat-icon> Emitir agora</button>
+            }
+            @if (x.certificado?.status === 'VALIDO') {
+              <button mat-menu-item (click)="enviarUm(x)" [disabled]="!x.email"><mat-icon>send</mat-icon> Enviar por e-mail</button>
+              <button mat-menu-item (click)="reemitir(x)"><mat-icon>autorenew</mat-icon> Reemitir (nova versão)</button>
+              <button mat-menu-item (click)="revogar(x)"><mat-icon>block</mat-icon> Revogar</button>
+            }
+            @if (x.certificado?.status === 'REVOGADO' && !p.podeEmitir) {
+              <button mat-menu-item disabled>Sem ações</button>
+            }
+          </mat-menu>
+        </div>
+      </li>
+    </ng-template>
+
+    <h3 class="grupo">Participantes ({{ participantes().length }})</h3>
+    <ul class="pessoas">
+      @for (x of participantes(); track chave(x)) {
+        <ng-container *ngTemplateOutlet="cartao; context: { $implicit: x }" />
+      } @empty {
+        <li class="vazio">Nenhum participante confirmado {{ filtro() === 'TODOS' ? '' : 'neste filtro' }}.</li>
+      }
+    </ul>
+
+    <h3 class="grupo">Equipe ({{ equipe().length }})</h3>
+    <ul class="pessoas">
+      @for (x of equipe(); track chave(x)) {
+        <ng-container *ngTemplateOutlet="cartao; context: { $implicit: x }" />
+      } @empty {
+        <li class="vazio">Ninguém da equipe {{ filtro() === 'TODOS' ? 'cadastrado' : 'neste filtro' }}.</li>
+      }
+    </ul>
+  }
+</section>

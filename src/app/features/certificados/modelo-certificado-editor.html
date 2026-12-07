@@ -1,0 +1,140 @@
+<div class="cabecalho">
+  <a mat-icon-button routerLink="/modelos-certificado" aria-label="Voltar para os modelos"><mat-icon>arrow_back</mat-icon></a>
+  <h1>{{ modelo()?.nome ?? 'Novo modelo de certificado' }}</h1>
+  @if (podeEditar()) {
+    <div class="botoes">
+      @if (modelo() && !modelo()!.padrao) {
+        <button mat-button type="button" (click)="excluir()"><mat-icon>delete</mat-icon> Excluir</button>
+      }
+      <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">
+        <mat-icon>save</mat-icon> Salvar
+      </button>
+    </div>
+  }
+</div>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (!podeEditar()) {
+  <p class="aviso"><mat-icon>lock</mat-icon> Modelo do sistema: só o administrador geral altera. Para ajustar na sua
+    unidade, crie um modelo novo (copie o HTML e o CSS deste).</p>
+}
+@if (modelo()?.padrao && podeEditar()) {
+  <p class="aviso"><mat-icon>info</mat-icon> Modelo padrão do sistema: pode ser alterado, mas não excluído.</p>
+}
+
+<div class="grade">
+  <form [formGroup]="form" class="campos" (ngSubmit)="salvar()">
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="150" />
+        @if (form.controls.nome.hasError('required')) {
+          <mat-error>Informe o nome</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Orientação</mat-label>
+        <mat-select formControlName="orientacao">
+          <mat-option value="PAISAGEM">Paisagem (A4 deitado)</mat-option>
+          <mat-option value="RETRATO">Retrato (A4 em pé)</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Usado em</mat-label>
+        <mat-select formControlName="unidadeId">
+          @if (superAdmin) {
+            <mat-option [value]="null">Todas as unidades</mat-option>
+          }
+          @for (u of unidades(); track u.id) {
+            <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-slide-toggle formControlName="ativo" class="ativo">Ativo</mat-slide-toggle>
+    </div>
+
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" class="abas-codigo">
+      <mat-tab label="Frente (HTML)">
+        <textarea
+          class="codigo"
+          formControlName="htmlConteudo"
+          spellcheck="false"
+          aria-label="HTML da frente"
+          (focus)="foco('htmlConteudo', $event)"
+        ></textarea>
+        @if (form.controls.htmlConteudo.touched && form.controls.htmlConteudo.hasError('required')) {
+          <p class="erro">Informe o HTML da frente.</p>
+        }
+      </mat-tab>
+      <mat-tab label="Estilo (CSS)">
+        <textarea
+          class="codigo"
+          formControlName="cssConteudo"
+          spellcheck="false"
+          aria-label="CSS"
+          (focus)="foco('cssConteudo', $event)"
+        ></textarea>
+      </mat-tab>
+      <mat-tab label="Verso (opcional)">
+        <textarea
+          class="codigo"
+          formControlName="versoHtml"
+          spellcheck="false"
+          aria-label="HTML do verso"
+          [placeholder]="exemploVerso"
+          (focus)="foco('versoHtml', $event)"
+        ></textarea>
+      </mat-tab>
+    </mat-tab-group>
+    <p class="secundario">
+      Use medidas em mm e posição absoluta (a página tem margem zero). Fontes: serif, sans-serif ou monospace.
+      Os blocos prontos (texto, QR code, assinaturas, programação) usam três chaves: <code>{{ '{{{assinaturas}}}' }}</code>.
+    </p>
+  </form>
+
+  <aside class="variaveis">
+    <h2>Variáveis</h2>
+    <p class="secundario">Clique para inserir onde está o cursor.</p>
+    <ul>
+      @for (v of variaveis(); track v.nome) {
+        <li>
+          <button
+            type="button"
+            class="variavel"
+            (click)="inserir(v.nome)"
+            [disabled]="!podeEditar()"
+            [matTooltip]="v.exemplo ? 'Exemplo: ' + v.exemplo : ''"
+          >
+            <code>{{ '{{' + v.nome + '}}' }}</code>
+            <span>{{ v.descricao }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+</div>
+
+<section class="previa">
+  <div class="topo-previa">
+    <h2>Pré-visualização</h2>
+    <div class="botoes">
+      <mat-checkbox [(ngModel)]="comVerso" (change)="gerarPrevia()">Mostrar o verso</mat-checkbox>
+      <button mat-stroked-button type="button" (click)="gerarPrevia()" [disabled]="gerandoPrevia()">
+        <mat-icon>refresh</mat-icon> Atualizar
+      </button>
+    </div>
+  </div>
+  <p class="secundario">Com dados de exemplo. A prévia é refeita sozinha quando você para de digitar.</p>
+  @if (gerandoPrevia()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (erroPrevia(); as e) {
+    <p class="aviso erro-previa"><mat-icon>error</mat-icon> {{ e }}</p>
+  }
+  <app-visualizador-pdf [pdf]="pdf()" />
+</section>

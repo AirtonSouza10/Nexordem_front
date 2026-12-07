@@ -325,6 +325,13 @@
         }
       </ng-template>
     </mat-tab>
+    <mat-tab label="Certificados" [disabled]="!evento()">
+      <ng-template matTabContent>
+        @if (evento(); as e) {
+          <app-aba-certificados [evento]="e" [podeConfigurar]="e.papel === 'GESTAO'" />
+        }
+      </ng-template>
+    </mat-tab>
   }
 
   <mat-tab label="Publicação" [disabled]="!evento()">
