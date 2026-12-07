@@ -24,6 +24,7 @@
       <mat-option [value]="null">Todos</mat-option>
       <mat-option value="GESTOR">Gestor</mat-option>
       <mat-option value="SUPER_ADMIN">Super administrador</mat-option>
+      <mat-option value="EQUIPE_EVENTO">Equipe de evento</mat-option>
     </mat-select>
   </mat-form-field>
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -58,6 +59,8 @@
       <td mat-cell *matCellDef="let u">
         @if (u.perfil === 'SUPER_ADMIN') {
           <span class="chip">Todas</span>
+        } @else if (u.perfil === 'EQUIPE_EVENTO') {
+          <span class="secundario">Só os eventos em que está na equipe</span>
         } @else {
           <span class="chips">
             @for (un of u.unidades; track un.id) {

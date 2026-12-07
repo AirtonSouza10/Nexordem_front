@@ -1,0 +1,108 @@
+<div class="cabecalho">
+  <h1>Eventos</h1>
+  @if (podeCriar) {
+    <div class="acoes-topo">
+      <a mat-flat-button routerLink="/eventos/novo"><mat-icon>add</mat-icon> Novo evento</a>
+    </div>
+  }
+</div>
+
+<form class="filtros" [formGroup]="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+    <mat-label>Buscar evento</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput formControlName="termo" />
+  </mat-form-field>
+  @if (unidades().length > 1) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Unidade</mat-label>
+      <mat-select formControlName="unidadeId">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (u of unidades(); track u.id) {
+          <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Situação</mat-label>
+    <mat-select formControlName="status">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (s of status; track s) {
+        <mat-option [value]="s">{{ nomeStatus[s] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Tipo</mat-label>
+    <mat-select formControlName="tipo">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (t of tipos; track t) {
+        <mat-option [value]="t">{{ nomeTipo[t] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</form>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="grade-eventos">
+  @for (e of dados(); track e.id) {
+    <a class="cartao-evento" [routerLink]="['/eventos', e.id]">
+      <div class="capa" [class.sem-banner]="!e.bannerUrl">
+        @if (e.bannerUrl) {
+          <img [src]="url(e.bannerUrl)" alt="" loading="lazy" />
+        } @else {
+          <mat-icon>event</mat-icon>
+        }
+        <span class="status-evento" [class]="'status-evento st-' + e.status">{{ nomeStatus[e.status] }}</span>
+      </div>
+      <div class="corpo">
+        <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
+        <strong class="titulo">{{ e.titulo }}</strong>
+        <span class="linha">
+          <mat-icon>schedule</mat-icon>
+          @if (mesmoDia(e)) {
+            {{ e.dataInicio | date: 'dd/MM/yyyy, HH:mm' }} às {{ e.dataFim | date: 'HH:mm' }}
+          } @else {
+            {{ e.dataInicio | date: 'dd/MM' }} a {{ e.dataFim | date: 'dd/MM/yyyy' }}
+          }
+        </span>
+        @if (e.local) {
+          <span class="linha"><mat-icon>place</mat-icon>{{ e.local }}</span>
+        }
+        <span class="linha">
+          <mat-icon>apartment</mat-icon>{{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}
+        </span>
+        <span class="rodape-cartao">
+          <span>{{ e.gratuito ? 'Gratuito' : (e.valorBase | currency: 'BRL') }}</span>
+          @if (e.cargaHorariaTotal) {
+            <span>{{ carga(e.cargaHorariaTotal) }}</span>
+          }
+          @if (e.capacidade) {
+            <span>{{ e.capacidade }} vagas</span>
+          }
+          @if (e.papel && e.papel !== 'GESTAO') {
+            <span class="chip">{{ nomePapel[e.papel] }}</span>
+          }
+        </span>
+      </div>
+    </a>
+  } @empty {
+    @if (!carregando()) {
+      <p class="vazio">Nenhum evento encontrado.</p>
+    }
+  }
+</div>
+
+@if (total() > tamanho) {
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamanho"
+    [pageIndex]="pagina()"
+    [hidePageSize]="true"
+    (page)="mudarPagina($event)"
+  />
+}

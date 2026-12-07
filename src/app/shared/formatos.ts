@@ -31,3 +31,17 @@ export function cpfValido(v: string | null | undefined): boolean {
   };
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
 }
+
+/** Carga horaria em minutos -> "8h", "1h30", "45min". */
+export function formatarCargaHoraria(minutos: number | null | undefined): string {
+  const m = minutos ?? 0;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h === 0) return `${r}min`;
+  return r === 0 ? `${h}h` : `${h}h${String(r).padStart(2, '0')}`;
+}
+
+/** Valor ISO do backend ("2026-12-07T19:00:00") para um input datetime-local ("2026-12-07T19:00"). */
+export function paraInputDataHora(iso: string | null | undefined): string {
+  return iso ? iso.slice(0, 16) : '';
+}

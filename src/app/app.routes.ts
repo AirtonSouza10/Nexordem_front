@@ -33,6 +33,16 @@ export const routes: Routes = [
           import('./features/unidades/unidades-lista').then((m) => m.UnidadesLista),
       },
       {
+        path: 'eventos',
+        title: 'Eventos',
+        loadComponent: () => import('./features/eventos/eventos-lista').then((m) => m.EventosLista),
+      },
+      {
+        path: 'eventos/:id',
+        title: 'Evento',
+        loadComponent: () => import('./features/eventos/evento-editor').then((m) => m.EventoEditor),
+      },
+      {
         path: 'comissoes',
         title: 'Comissões',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],

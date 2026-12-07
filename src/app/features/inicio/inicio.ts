@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
+import { Router } from '@angular/router';
 import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
@@ -55,6 +56,12 @@ interface Unidade {
 })
 export class Inicio {
   protected readonly auth = inject(AuthService);
+
+  constructor() {
+    // quem so trabalha com eventos vai direto para a lista de eventos
+    if (this.auth.temPerfil('EQUIPE_EVENTO')) inject(Router).navigate(['/eventos'], { replaceUrl: true });
+  }
+
   /** Administradores e gestores veem o painel da unidade. */
   protected readonly painel = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR');
   protected readonly unidades = toSignal(

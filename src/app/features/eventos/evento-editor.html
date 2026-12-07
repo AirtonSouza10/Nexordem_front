@@ -1,0 +1,304 @@
+@if (carregando() || salvando()) {
+  <mat-progress-bar mode="indeterminate" class="barra-topo" />
+}
+
+<div class="cabecalho-evento">
+  <a mat-icon-button routerLink="/eventos" aria-label="Voltar para eventos"><mat-icon>arrow_back</mat-icon></a>
+  <div class="titulos">
+    <h1>{{ novo() ? 'Novo evento' : (evento()?.titulo ?? '') }}</h1>
+    @if (evento(); as e) {
+      <div class="meta">
+        <span class="status-evento" [class]="'status-evento st-' + e.status">{{ nomeStatus[e.status] }}</span>
+        <span class="secundario">
+          {{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}
+          · {{ e.dataInicio | date: 'dd/MM/yyyy HH:mm' }}
+          @if (e.cargaHorariaTotal) {
+            · {{ carga(e.cargaHorariaTotal) }}
+          }
+        </span>
+        @if (e.papel && e.papel !== 'GESTAO') {
+          <span class="chip">Você: {{ nomePapel[e.papel] }}</span>
+        }
+      </div>
+    }
+  </div>
+  @if (evento(); as e) {
+    @if (e.papel === 'GESTAO') {
+      <button mat-stroked-button [matMenuTriggerFor]="menuAcoes">
+        <mat-icon>more_vert</mat-icon> Ações
+      </button>
+      <mat-menu #menuAcoes="matMenu">
+        @for (a of acoes(); track a.acao) {
+          <button mat-menu-item (click)="mudarStatus(a)">
+            <mat-icon>{{ a.icone }}</mat-icon><span>{{ a.rotulo }}</span>
+          </button>
+        }
+        <button mat-menu-item (click)="duplicar()"><mat-icon>content_copy</mat-icon><span>Duplicar</span></button>
+        @if (e.status !== 'CANCELADO' && e.status !== 'FINALIZADO') {
+          <button mat-menu-item (click)="cancelarEvento()">
+            <mat-icon>cancel</mat-icon><span>Cancelar evento</span>
+          </button>
+        }
+        @if (e.status === 'RASCUNHO') {
+          <button mat-menu-item (click)="excluir()"><mat-icon>delete</mat-icon><span>Excluir rascunho</span></button>
+        }
+      </mat-menu>
+    }
+  }
+</div>
+
+@if (evento()?.status === 'CANCELADO') {
+  <div class="aviso perigo">
+    <mat-icon>cancel</mat-icon>
+    <span>Evento cancelado. Motivo: {{ evento()?.motivoCancelamento }}</span>
+  </div>
+}
+
+<mat-tab-group [selectedIndex]="aba()" (selectedIndexChange)="aba.set($event)" mat-stretch-tabs="false" dynamicHeight>
+  <mat-tab label="Dados gerais">
+    <form class="form-evento" [formGroup]="form" (ngSubmit)="salvar()">
+      <section>
+        <h2>Identificação</h2>
+        <div class="linha">
+          <mat-form-field appearance="outline">
+            <mat-label>Unidade</mat-label>
+            <mat-select formControlName="unidadeId">
+              @for (u of unidades(); track u.id) {
+                <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+              }
+              @if (evento(); as e) {
+                @if (!unidadeListada(e.unidadeId)) {
+                  <mat-option [value]="e.unidadeId">{{ e.unidadeNome }}</mat-option>
+                }
+              }
+            </mat-select>
+            @if (form.controls.unidadeId.hasError('required')) {
+              <mat-error>Escolha a unidade</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Comissão organizadora (opcional)</mat-label>
+            <mat-select formControlName="comissaoId">
+              <mat-option [value]="null">Nenhuma (evento da unidade)</mat-option>
+              @for (c of comissoes(); track c.id) {
+                <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+              }
+              @if (evento(); as e) {
+                @if (e.comissaoId && !comissaoListada(e.comissaoId)) {
+                  <mat-option [value]="e.comissaoId">{{ e.comissaoNome }}</mat-option>
+                }
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="inteiro">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" maxlength="200" />
+          @if (form.controls.titulo.hasError('required')) {
+            <mat-error>Informe o título</mat-error>
+          }
+        </mat-form-field>
+        <div class="linha">
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo</mat-label>
+            <mat-select formControlName="tipo">
+              @for (t of tipos; track t) {
+                <mat-option [value]="t">{{ nomeTipo[t] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Modalidade</mat-label>
+            <mat-select formControlName="modalidade">
+              @for (m of modalidades; track m) {
+                <mat-option [value]="m">{{ nomeModalidade[m] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <label class="rotulo-campo">Descrição</label>
+        <quill-editor
+          formControlName="descricao"
+          [modules]="{ toolbar: barraQuill }"
+          [readOnly]="!podeEditar()"
+          placeholder="Apresente o evento: objetivo, público, conteúdo..."
+          class="editor-rico"
+        />
+      </section>
+
+      <section>
+        <h2>Data e local</h2>
+        <div class="linha">
+          <mat-form-field appearance="outline">
+            <mat-label>Início</mat-label>
+            <input matInput type="datetime-local" formControlName="dataInicio" />
+            @if (form.controls.dataInicio.hasError('required')) {
+              <mat-error>Informe o início</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Término</mat-label>
+            <input matInput type="datetime-local" formControlName="dataFim" />
+            @if (form.controls.dataFim.hasError('required')) {
+              <mat-error>Informe o término</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        @if (form.controls.modalidade.value !== 'ONLINE') {
+          <div class="linha">
+            <mat-form-field appearance="outline">
+              <mat-label>Local</mat-label>
+              <input matInput formControlName="local" maxlength="200" placeholder="Ex.: Auditório da subseção" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="endereco" maxlength="300" />
+            </mat-form-field>
+          </div>
+        }
+        @if (form.controls.modalidade.value !== 'PRESENCIAL') {
+          <mat-form-field appearance="outline" class="inteiro">
+            <mat-label>Link da transmissão</mat-label>
+            <input matInput formControlName="linkTransmissao" maxlength="500" placeholder="https://" />
+            @if (form.controls.linkTransmissao.hasError('pattern')) {
+              <mat-error>Comece com http:// ou https://</mat-error>
+            }
+          </mat-form-field>
+        }
+        <div class="linha">
+          <mat-slide-toggle formControlName="cargaHorariaManual">Informar a carga horária manualmente</mat-slide-toggle>
+          @if (form.controls.cargaHorariaManual.value) {
+            <mat-form-field appearance="outline" class="curto">
+              <mat-label>Carga horária (horas)</mat-label>
+              <input matInput type="number" min="0" step="0.5" formControlName="cargaHorariaHoras" />
+              @if (form.controls.cargaHorariaHoras.hasError('required')) {
+                <mat-error>Informe as horas</mat-error>
+              }
+            </mat-form-field>
+          } @else {
+            <span class="secundario">
+              Soma das sessões da programação{{ evento() ? ': ' + carga(evento()!.cargaHorariaTotal) : '' }}.
+            </span>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2>Inscrições e vagas</h2>
+        <div class="linha">
+          <mat-form-field appearance="outline">
+            <mat-label>Abertura das inscrições</mat-label>
+            <input matInput type="datetime-local" formControlName="inscricoesAbertura" />
+            <mat-hint>Vazio: abre ao publicar</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Encerramento das inscrições</mat-label>
+            <input matInput type="datetime-local" formControlName="inscricoesEncerramento" />
+            <mat-hint>Vazio: até o início do evento</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="linha">
+          <mat-form-field appearance="outline" class="curto">
+            <mat-label>Vagas</mat-label>
+            <input matInput type="number" min="1" formControlName="capacidade" />
+            <mat-hint>Vazio: ilimitado</mat-hint>
+          </mat-form-field>
+          @if (form.controls.capacidade.value) {
+            <mat-checkbox formControlName="permiteListaEspera">Abrir lista de espera quando lotar</mat-checkbox>
+          }
+        </div>
+        <div class="linha">
+          <mat-form-field appearance="outline" class="curto">
+            <mat-label>Cancelamento pelo participante até</mat-label>
+            <input matInput type="number" min="0" max="720" formControlName="horasLimiteCancelamento" />
+            <span matTextSuffix>h antes</span>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="curto">
+            <mat-label>Frequência mínima para certificado</mat-label>
+            <input matInput type="number" min="0" max="100" formControlName="frequenciaMinimaCertificado" />
+            <span matTextSuffix>%</span>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section>
+        <h2>Valor</h2>
+        <mat-slide-toggle formControlName="gratuito">Evento gratuito</mat-slide-toggle>
+        @if (!form.controls.gratuito.value) {
+          <div class="linha">
+            <mat-form-field appearance="outline" class="curto">
+              <mat-label>Valor da inscrição</mat-label>
+              <span matTextPrefix>R$&nbsp;</span>
+              <input matInput type="number" min="0.01" step="0.01" formControlName="valorBase" />
+              @if (form.controls.valorBase.hasError('required')) {
+                <mat-error>Informe o valor</mat-error>
+              }
+              <mat-hint>Lotes e descontos vêm na próxima etapa</mat-hint>
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="inteiro">
+            <mat-label>Instruções de pagamento (chave PIX, conta...)</mat-label>
+            <textarea matInput formControlName="instrucoesPagamento" rows="3" maxlength="5000"></textarea>
+          </mat-form-field>
+        }
+      </section>
+
+      @if (evento(); as e) {
+        <section>
+          <h2>Banner</h2>
+          <div class="banner">
+            @if (e.bannerUrl) {
+              <img [src]="url(e.bannerUrl)" alt="Banner do evento" />
+            } @else {
+              <span class="secundario">Sem banner. Use uma imagem larga (ex.: 1600 × 700), até 5 MB.</span>
+            }
+            @if (podeEditar()) {
+              <div class="acoes-banner">
+                <button mat-stroked-button type="button" (click)="inputBanner.click()">
+                  <mat-icon>upload</mat-icon> {{ e.bannerUrl ? 'Trocar' : 'Enviar' }} banner
+                </button>
+                @if (e.bannerUrl) {
+                  <button mat-button type="button" (click)="removerBanner()">Remover</button>
+                }
+                <input #inputBanner type="file" accept="image/png,image/jpeg,image/webp" hidden
+                       (change)="enviarBanner($event)" />
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (podeEditar()) {
+        <div class="rodape-form">
+          <button mat-flat-button type="submit" [disabled]="salvando()">
+            {{ novo() ? 'Criar evento' : 'Salvar alterações' }}
+          </button>
+        </div>
+      }
+    </form>
+  </mat-tab>
+
+  <mat-tab label="Programação" [disabled]="!evento()">
+    <ng-template matTabContent>
+      @if (evento(); as e) {
+        <app-aba-programacao [evento]="e" [podeEditar]="podeEditar()" (alterado)="atualizarEvento()" />
+      }
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Equipe" [disabled]="!evento()">
+    <ng-template matTabContent>
+      @if (evento(); as e) {
+        <app-aba-equipe [evento]="e" [podeEditar]="podeEditar()" (alterado)="atualizarEvento()" />
+      }
+    </ng-template>
+  </mat-tab>
+
+  <mat-tab label="Publicação" [disabled]="!evento()">
+    <ng-template matTabContent>
+      @if (evento(); as e) {
+        <app-aba-publicacao [evento]="e" [podeEditar]="podeEditar()" [form]="form" (salvar)="salvar()" />
+      }
+    </ng-template>
+  </mat-tab>
+</mat-tab-group>

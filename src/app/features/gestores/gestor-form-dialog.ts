@@ -58,13 +58,14 @@ import { GestoresService } from './gestores.service';
           <mat-select formControlName="perfil">
             <mat-option value="GESTOR">Gestor</mat-option>
             <mat-option value="SUPER_ADMIN">Super administrador</mat-option>
+            <mat-option value="EQUIPE_EVENTO">Equipe de evento (só os eventos em que está na equipe)</mat-option>
           </mat-select>
           @if (proprio) {
             <mat-hint>Você não pode alterar o seu próprio perfil.</mat-hint>
           }
         </mat-form-field>
 
-        @if (form.controls.perfil.value !== 'SUPER_ADMIN') {
+        @if (form.controls.perfil.value === 'GESTOR' || form.controls.perfil.value === 'PRESIDENTE_COMISSAO') {
           <mat-form-field appearance="outline">
             <mat-label>Unidades que gerencia</mat-label>
             <mat-select formControlName="unidadeIds" multiple>
@@ -150,7 +151,7 @@ export class GestorFormDialog {
 
   private ajustarUnidades(perfil: Perfil | null): void {
     const c = this.form.controls.unidadeIds;
-    if (perfil === 'SUPER_ADMIN') {
+    if (perfil === 'SUPER_ADMIN' || perfil === 'EQUIPE_EVENTO') {
       c.clearValidators();
     } else {
       c.setValidators(Validators.required);
@@ -169,7 +170,7 @@ export class GestorFormDialog {
       email: v.email!.trim().toLowerCase(),
       perfil: v.perfil!,
       senha: v.senha ? v.senha : null,
-      unidadeIds: v.perfil === 'SUPER_ADMIN' ? [] : (v.unidadeIds ?? []),
+      unidadeIds: v.perfil === 'SUPER_ADMIN' || v.perfil === 'EQUIPE_EVENTO' ? [] : (v.unidadeIds ?? []),
     };
     this.salvando.set(true);
     const req = this.usuario ? this.service.atualizar(this.usuario.id, dados) : this.service.criar(dados);

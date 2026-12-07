@@ -45,6 +45,7 @@ export class Shell {
 
   private readonly itens: ItemMenu[] = [
     { rota: '/inicio', rotulo: 'Início', icone: 'dashboard' },
+    { rota: '/eventos', rotulo: 'Eventos', icone: 'event' },
     { rota: '/comissoes', rotulo: 'Comissões', icone: 'groups', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/inscricoes', rotulo: 'Inscrições', icone: 'how_to_reg', perfis: ['SUPER_ADMIN', 'GESTOR'] },
     { rota: '/pessoas', rotulo: 'Pessoas', icone: 'badge', perfis: ['SUPER_ADMIN', 'GESTOR'] },
@@ -62,5 +63,6 @@ export class Shell {
     SUPER_ADMIN: 'Super administrador',
     GESTOR: 'Gestor',
     PRESIDENTE_COMISSAO: 'Presidente de comissão',
+    EQUIPE_EVENTO: 'Equipe de evento',
   };
 }
