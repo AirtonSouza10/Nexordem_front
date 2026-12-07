@@ -25,6 +25,7 @@ import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissoesService } from '../comissoes/comissoes.service';
 import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from './decisao-dialog';
 import { InscricoesService } from './inscricoes.service';
+import { ExportacaoService } from '../../shared/exportacao.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 
 @Component({
@@ -67,6 +68,7 @@ export class InscricoesLista {
   private readonly snack = inject(MatSnackBar);
   private readonly notificacao = inject(NotificacaoService);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
+  protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly nomeCargo = NOME_CARGO;
   protected readonly tipos = inject(TiposPessoaService);
@@ -130,6 +132,11 @@ export class InscricoesLista {
         },
         error: () => this.carregando.set(false),
       });
+  }
+
+  exportar(): void {
+    const unidadeId = this.unidadeAtual.id();
+    if (unidadeId) this.exportacao.inscricoes({ ...this.filtros.getRawValue(), unidadeId, status: 'PENDENTE' });
   }
 
   mudarPagina(e: PageEvent): void {

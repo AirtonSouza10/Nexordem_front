@@ -12,6 +12,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, filter } from 'rxjs';
 import { Comissao, NOME_STATUS_DIRETORIA, StatusDiretoria } from '../../core/models/comissoes.models';
+import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissaoFormDialog } from './comissao-form-dialog';
 import { ComissoesService } from './comissoes.service';
@@ -38,6 +39,7 @@ export class ComissoesLista {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
+  protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly nomeStatus = NOME_STATUS_DIRETORIA;
   protected readonly colunas = ['nome', 'status', 'advogados', 'diretoria', 'membros', 'estudantes', 'pendentes', 'total'];

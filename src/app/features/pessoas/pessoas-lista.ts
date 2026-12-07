@@ -17,6 +17,7 @@ import { PessoaResumo, TipoPessoa } from '../../core/models/comissoes.models';
 import { formatarTelefone } from '../../shared/formatos';
 import { PessoaFormDialog } from './pessoa-form-dialog';
 import { PessoasService } from './pessoas.service';
+import { ExportacaoService } from '../../shared/exportacao.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 
 @Component({
@@ -42,6 +43,7 @@ export class PessoasLista {
   private readonly service = inject(PessoasService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly tipos = inject(TiposPessoaService);
   protected readonly telefone = formatarTelefone;
