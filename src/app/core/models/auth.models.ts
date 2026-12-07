@@ -1,0 +1,35 @@
+export type Perfil = 'SUPER_ADMIN' | 'GESTOR' | 'PRESIDENTE_COMISSAO';
+export type TipoUnidade = 'SEDE' | 'SUBSECAO';
+
+export interface UnidadeResumo {
+  id: number;
+  nome: string;
+  tipo: TipoUnidade;
+}
+
+export interface UsuarioLogado {
+  id: number;
+  nome: string;
+  email: string;
+  perfil: Perfil;
+  unidades: UnidadeResumo[];
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  tipo: string;
+  expiraEm: string;
+  usuario: UsuarioLogado;
+}
+
+export interface ErroApi {
+  codigo: string;
+  mensagem: string;
+  campos: { campo: string; mensagem: string }[];
+}
+
+export interface Pagina<T> {
+  content: T[];
+  page: { size: number; number: number; totalElements: number; totalPages: number };
+}

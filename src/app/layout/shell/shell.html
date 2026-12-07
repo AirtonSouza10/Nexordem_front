@@ -1,0 +1,49 @@
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    #nav
+    [mode]="celular() ? 'over' : 'side'"
+    [opened]="!celular()"
+    class="sidenav"
+  >
+    <div class="marca">Nexordem</div>
+    <mat-nav-list>
+      @for (item of menu(); track item.rota) {
+        <a
+          mat-list-item
+          [routerLink]="item.rota"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+          (click)="celular() && nav.close()"
+        >
+          <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
+          <span matListItemTitle>{{ item.rotulo }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="toolbar">
+      @if (celular()) {
+        <button mat-icon-button (click)="nav.toggle()" aria-label="Abrir menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <span class="titulo">Gestão Institucional</span>
+      <span class="espaco"></span>
+      @if (auth.usuario(); as u) {
+        <span class="usuario">
+          {{ u.nome }} <small>· {{ nomePerfil[u.perfil] }}</small>
+        </span>
+      }
+      <button mat-icon-button (click)="auth.logout()" aria-label="Sair">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="conteudo">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

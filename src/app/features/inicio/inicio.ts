@@ -1,0 +1,59 @@
+import { HttpClient } from '@angular/common/http';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { MatListModule } from '@angular/material/list';
+import { map } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/auth/auth.service';
+import { Pagina } from '../../core/models/auth.models';
+
+interface Unidade {
+  id: number;
+  nome: string;
+  tipo: 'SEDE' | 'SUBSECAO';
+  cidade: string;
+  unidadePaiNome: string | null;
+}
+
+@Component({
+  selector: 'app-inicio',
+  imports: [MatCardModule, MatListModule],
+  template: `
+    <h1>Olá, {{ auth.usuario()?.nome }}</h1>
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Unidades que você acessa</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          @for (u of unidades(); track u.id) {
+            <mat-list-item>
+              <span matListItemTitle>{{ u.nome }}</span>
+              <span matListItemLine>
+                {{ u.tipo === 'SEDE' ? 'Sede' : 'Subseção' }} · {{ u.cidade }}
+              </span>
+            </mat-list-item>
+          } @empty {
+            <p>Nenhuma unidade vinculada.</p>
+          }
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+  `,
+  styles: `
+    h1 {
+      font: var(--mat-sys-headline-small);
+      margin: 0 0 16px;
+    }
+  `,
+})
+export class Inicio {
+  protected readonly auth = inject(AuthService);
+  protected readonly unidades = toSignal(
+    inject(HttpClient)
+      .get<Pagina<Unidade>>(`${environment.apiUrl}/unidades`, { params: { size: 100 } })
+      .pipe(map((p) => p.content)),
+    { initialValue: [] as Unidade[] },
+  );
+}

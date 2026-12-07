@@ -1,0 +1,53 @@
+.container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 240px;
+}
+
+.marca {
+  font: var(--mat-sys-title-large);
+  padding: 20px 16px 12px;
+  color: var(--mat-sys-primary);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--mat-sys-surface-container);
+}
+
+.titulo {
+  font: var(--mat-sys-title-medium);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.usuario {
+  font: var(--mat-sys-body-medium);
+  margin-right: 8px;
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.conteudo {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 599px) {
+  .usuario {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,69 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { LoginResponse, Perfil, UsuarioLogado } from '../models/auth.models';
+
+const CHAVE_ACCESS = 'nexordem.access';
+const CHAVE_REFRESH = 'nexordem.refresh';
+const CHAVE_USUARIO = 'nexordem.usuario';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  private readonly _usuario = signal<UsuarioLogado | null>(this.lerUsuario());
+  readonly usuario = this._usuario.asReadonly();
+  readonly autenticado = computed(() => this._usuario() !== null && this.accessToken !== null);
+
+  get accessToken(): string | null {
+    return localStorage.getItem(CHAVE_ACCESS);
+  }
+
+  get refreshToken(): string | null {
+    return localStorage.getItem(CHAVE_REFRESH);
+  }
+
+  login(email: string, senha: string): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, senha })
+      .pipe(tap((r) => this.salvar(r)));
+  }
+
+  refresh(): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, { refreshToken: this.refreshToken })
+      .pipe(tap((r) => this.salvar(r)));
+  }
+
+  logout(): void {
+    localStorage.removeItem(CHAVE_ACCESS);
+    localStorage.removeItem(CHAVE_REFRESH);
+    localStorage.removeItem(CHAVE_USUARIO);
+    this._usuario.set(null);
+    this.router.navigate(['/login']);
+  }
+
+  temPerfil(...perfis: Perfil[]): boolean {
+    const u = this._usuario();
+    return !!u && perfis.includes(u.perfil);
+  }
+
+  private salvar(r: LoginResponse): void {
+    localStorage.setItem(CHAVE_ACCESS, r.accessToken);
+    localStorage.setItem(CHAVE_REFRESH, r.refreshToken);
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(r.usuario));
+    this._usuario.set(r.usuario);
+  }
+
+  private lerUsuario(): UsuarioLogado | null {
+    const bruto = localStorage.getItem(CHAVE_USUARIO);
+    try {
+      return bruto ? (JSON.parse(bruto) as UsuarioLogado) : null;
+    } catch {
+      return null;
+    }
+  }
+}
