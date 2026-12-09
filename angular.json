@@ -45,7 +45,8 @@
             ],
             "allowedCommonJsDependencies": [
               "quill-delta",
-              "grapesjs-mjml"
+              "grapesjs-mjml",
+              "html2canvas"
             ],
             "stylePreprocessorOptions": {
               "includePaths": [

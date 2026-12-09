@@ -65,6 +65,12 @@ export const MENU: SecaoMenu[] = [
         icone: 'edit_square',
         perfis: MAILING,
       },
+      {
+        rota: '/mailing/templates',
+        rotulo: 'Templates',
+        icone: 'dashboard_customize',
+        perfis: MAILING,
+      },
       { rota: '/mailing/assinaturas', rotulo: 'Assinaturas', icone: 'signature', perfis: MAILING },
       { rota: '/mailing/midias', rotulo: 'Mídias', icone: 'photo_library', perfis: MAILING },
     ],

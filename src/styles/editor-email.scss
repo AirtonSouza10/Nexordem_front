@@ -47,6 +47,13 @@
   min-height: 0;
   background: #e9edf4;
 }
+.nx-ee.conteudo {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  .gjs-trt-trait:has(.nx-trait-editavel),
+  .gjs-trt-trait:has(.nx-trait-largura) {
+    display: none;
+  }
+}
 .nx-ee-lado {
   background: #ffffff;
   overflow-y: auto;
@@ -252,6 +259,25 @@
   }
 }
 
+.nx-trait-editavel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  font-size: 13px;
+  color: #3f4757;
+  cursor: pointer;
+  input[type='checkbox'] {
+    flex: none;
+    display: inline-block;
+    appearance: auto;
+    width: 16px !important;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #0e7c70;
+  }
+}
 .nx-trait-assinatura {
   display: flex;
   flex-direction: column;

@@ -367,3 +367,72 @@ export function assinaturaPadrao(lista: Assinatura[]): Assinatura | null {
     null
   );
 }
+
+// ------------------------------ fase 4: templates ------------------------------
+
+export type CategoriaTemplate =
+  'NEWSLETTER' | 'CONVITE_EVENTO' | 'COMUNICADO' | 'DATA_COMEMORATIVA' | 'INSTITUCIONAL' | 'OUTRO';
+
+export const CATEGORIAS_TEMPLATE: { id: CategoriaTemplate; rotulo: string }[] = [
+  { id: 'NEWSLETTER', rotulo: 'Newsletter' },
+  { id: 'CONVITE_EVENTO', rotulo: 'Convite e evento' },
+  { id: 'COMUNICADO', rotulo: 'Comunicado' },
+  { id: 'DATA_COMEMORATIVA', rotulo: 'Data comemorativa' },
+  { id: 'INSTITUCIONAL', rotulo: 'Institucional' },
+  { id: 'OUTRO', rotulo: 'Outro' },
+];
+
+export function rotuloCategoriaTemplate(c: CategoriaTemplate): string {
+  return CATEGORIAS_TEMPLATE.find((x) => x.id === c)?.rotulo ?? c;
+}
+
+/** LIVRE: edita a estrutura toda. CONTEUDO_APENAS: so textos, imagens e links das areas editaveis. */
+export type ModoEdicao = 'LIVRE' | 'CONTEUDO_APENAS';
+
+export interface TemplateResumo {
+  id: number;
+  /** null = global (de fabrica ou do SUPER_ADMIN). */
+  unidadeId: number | null;
+  nome: string;
+  descricao: string | null;
+  categoria: CategoriaTemplate;
+  modoEdicao: ModoEdicao;
+  sistema: boolean;
+  ativo: boolean;
+  versao: number;
+  thumbnailUrl: string | null;
+  podeEditar: boolean;
+  atualizadoEm: string;
+}
+
+export interface TemplateMailing extends TemplateResumo {
+  assunto: string | null;
+  preHeader: string | null;
+  /** Estado do editor; os de fabrica vem em MJML. */
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  htmlCompilado: string;
+  criadoEm: string;
+}
+
+export interface TemplateRequest {
+  unidadeId: number | null;
+  nome: string;
+  descricao?: string | null;
+  categoria: CategoriaTemplate;
+  assunto?: string | null;
+  preHeader?: string | null;
+  modoEdicao: ModoEdicao;
+  conteudoJson?: unknown | null;
+  mjml?: string | null;
+  html: string;
+}
+
+export interface TemplateVersao {
+  versao: number;
+  criadoEm: string;
+  criadoPorNome: string | null;
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  htmlCompilado: string | null;
+}

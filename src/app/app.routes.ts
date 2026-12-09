@@ -56,6 +56,19 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
+    // o mesmo editor, criando ou alterando um template (gestores)
+    path: 'mailing/templates/novo',
+    title: 'Novo template',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    path: 'mailing/templates/:templateId',
+    title: 'Editar template',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
@@ -235,6 +248,12 @@ export const routes: Routes = [
             title: 'Categorias de contato',
             loadComponent: () =>
               import('./features/mailing/categorias-lista').then((m) => m.CategoriasLista),
+          },
+          {
+            path: 'templates',
+            title: 'Templates',
+            loadComponent: () =>
+              import('./features/mailing/templates-galeria').then((m) => m.TemplatesGaleria),
           },
           {
             path: 'assinaturas',

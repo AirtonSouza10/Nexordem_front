@@ -19,6 +19,7 @@ import {
   aspas,
   blocos,
   CLASSE_ASSINATURA,
+  CLASSE_EDITAVEL,
   CLASSE_RODAPE,
   ESTILO_PADRAO,
   EstiloGlobal,
@@ -67,6 +68,14 @@ const DICAS: Record<string, string> = {
   'nx-assinatura':
     'Assinatura: escolha qual usar. O conteúdo é copiado para este e-mail; para mudar os dados, edite a assinatura e escolha-a de novo aqui.',
 };
+/** Orientacao no modo conteudo (layout travado). */
+const DICAS_CONTEUDO: Record<string, string> = {
+  'mj-text':
+    'Dê dois cliques no texto para escrever. Selecione um trecho para formatar ou criar link.',
+  'mj-image': 'Troque a imagem e ajuste o texto alternativo e o link.',
+  'mj-button': 'Dê dois cliques para mudar o texto do botão e ajuste o link abaixo.',
+  link: 'Link: digite o endereço abaixo ou escolha um link do sistema.',
+};
 const icone = (nome: string) => `<span class="material-symbols-rounded">${nome}</span>`;
 
 /**
@@ -80,8 +89,8 @@ const icone = (nome: string) => `<span class="material-symbols-rounded">${nome}<
   selector: 'app-email-editor',
   encapsulation: ViewEncapsulation.None,
   template: `
-    <div class="nx-ee">
-      <aside class="nx-ee-lado nx-ee-esq" aria-label="Blocos e camadas">
+    <div class="nx-ee" [class.conteudo]="modoConteudo()">
+      <aside class="nx-ee-lado nx-ee-esq" aria-label="Blocos e camadas" [hidden]="modoConteudo()">
         <div class="nx-ee-abas" role="tablist">
           <button
             type="button"
@@ -110,9 +119,16 @@ const icone = (nome: string) => `<span class="material-symbols-rounded">${nome}<
       </div>
       <aside class="nx-ee-lado nx-ee-dir" aria-label="Propriedades">
         @if (!selecionado()) {
-          <p class="nx-ee-dica">
-            Clique num elemento do e-mail para editar. Dê dois cliques numa imagem para trocá-la.
-          </p>
+          @if (modoConteudo()) {
+            <p class="nx-ee-dica">
+              <strong>Modo conteúdo:</strong> o layout está travado. Clique nas áreas com contorno
+              tracejado para trocar textos, imagens e links.
+            </p>
+          } @else {
+            <p class="nx-ee-dica">
+              Clique num elemento do e-mail para editar. Dê dois cliques numa imagem para trocá-la.
+            </p>
+          }
         }
         <div [hidden]="!selecionado()">
           <h3 class="nx-ee-titulo">{{ selecionado() }}</h3>
@@ -120,8 +136,8 @@ const icone = (nome: string) => `<span class="material-symbols-rounded">${nome}<
             <p class="nx-ee-dica">{{ dica() }}</p>
           }
           <div #traitsEl></div>
-          <h4 class="nx-ee-subtitulo">Aparência</h4>
-          <div #estilosEl></div>
+          <h4 class="nx-ee-subtitulo" [hidden]="modoConteudo()">Aparência</h4>
+          <div #estilosEl [hidden]="modoConteudo()"></div>
         </div>
       </aside>
     </div>
@@ -150,6 +166,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   readonly podeDesfazer = signal(false);
   readonly podeRefazer = signal(false);
   readonly dispositivoAtual = signal<DispositivoEditor>('desktop');
+  /** Modo conteudo: layout travado, so as areas marcadas como editaveis (nx-editavel). */
+  readonly modoConteudo = signal(false);
 
   private readonly canvasEl = viewChild.required<ElementRef<HTMLElement>>('canvasEl');
   private readonly blocosEl = viewChild.required<ElementRef<HTMLElement>>('blocosEl');
@@ -220,7 +238,10 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       richTextEditor: { actions: [] },
       canvas: { styles: [FONTES_WEB['Inter']] },
       canvasCss:
-        '[contenteditable="true"]{outline:2px dashed #12a594 !important;outline-offset:2px}',
+        '[contenteditable="true"]{outline:2px dashed #12a594 !important;outline-offset:2px}' +
+        `.${CLASSE_EDITAVEL}{outline:1px dashed rgba(18,165,148,.35);outline-offset:-1px}` +
+        `.nx-modo-conteudo .${CLASSE_EDITAVEL}{outline:2px dashed rgba(18,165,148,.75);outline-offset:-2px;cursor:pointer}` +
+        `.nx-modo-conteudo .${CLASSE_EDITAVEL}:hover{background-color:rgba(18,165,148,.06)}`,
     });
     this.editor = editor;
     this.registrarTraits(editor);
@@ -233,7 +254,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
     editor.on('component:selected', (c: Bloco) => {
       this.selecionado.set(c?.getName?.() ?? null);
-      this.dica.set(DICAS[ehAssinatura(c) ? 'nx-assinatura' : String(c?.get('type'))] ?? null);
+      const tipo = ehAssinatura(c) ? 'nx-assinatura' : String(c?.get('type'));
+      this.dica.set(this.modoConteudo() ? (DICAS_CONTEUDO[tipo] ?? null) : (DICAS[tipo] ?? null));
     });
     editor.on('component:deselected', () =>
       this.selecionado.set(editor.getSelected()?.getName() ?? null),
@@ -242,7 +264,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     this.redimensionarSoLargura(editor);
     editor.on('update', () => {
       this.atualizarHistorico();
-      if (!this.carregando) this.alterado.emit();
+      // o canvas ainda ajusta estilos sozinho depois de carregar; so conta o que entrou no historico
+      if (!this.carregando && editor.UndoManager.hasUndo()) this.alterado.emit();
     });
     editor.on('load', () => {
       const doc = editor.Canvas.getDocument();
@@ -255,6 +278,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         }
       });
       protegerRodape(editor.getWrapper());
+      editor.Canvas.getBody()?.classList.toggle('nx-modo-conteudo', this.modoConteudo());
       editor.UndoManager.clear();
       this.atualizarHistorico();
       this.pronto.emit();
@@ -269,10 +293,11 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   // ------------------------------ API publica ------------------------------
 
   /** Carrega um conteudo salvo (JSON do editor), um MJML ou, sem nada, o documento inicial da marca. */
-  load(conteudo: ConteudoEditor | string | null): void {
+  load(conteudo: ConteudoEditor | string | null, modoConteudo = false): void {
     const editor = this.exigir();
     this.carregando = true;
     try {
+      this.modoConteudo.set(false);
       if (conteudo && typeof conteudo === 'object') {
         editor.loadProjectData(conteudo);
       } else {
@@ -283,15 +308,51 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       editor.select(undefined as unknown as Bloco);
       this.estiloBlocos = this.estiloGlobal();
       this.registrarBlocos(editor);
+      if (modoConteudo) this.definirModoConteudo(true);
+      editor.UndoManager.clear();
     } finally {
-      this.carregando = false;
-      this.atualizarHistorico();
+      // o GrapesJS ainda dispara 'update' depois de carregar; so conta alteracao a partir do proximo ciclo
+      setTimeout(() => {
+        this.carregando = false;
+        this.atualizarHistorico();
+      });
     }
+  }
+
+  /**
+   * Liga ou desliga o modo conteudo. Ligado, so as areas marcadas como editaveis aceitam clique; nada pode ser
+   * arrastado, apagado ou duplicado, e os paineis de blocos e de aparencia somem.
+   */
+  definirModoConteudo(ativo: boolean): void {
+    const editor = this.exigir();
+    if (ativo === this.modoConteudo()) return;
+    const um = editor.UndoManager;
+    um.stop();
+    try {
+      editor.select(undefined as unknown as Bloco);
+      if (ativo) travarLayout(editor.getWrapper()!);
+      else destravarLayout(editor.getWrapper()!);
+    } finally {
+      um.start();
+    }
+    this.modoConteudo.set(ativo);
+    editor.Canvas.getBody()?.classList.toggle('nx-modo-conteudo', ativo);
   }
 
   /** Estado do editor, para salvar e reabrir. */
   getJson(): ConteudoEditor {
-    return this.exigir().getProjectData();
+    const editor = this.exigir();
+    if (!this.modoConteudo()) return editor.getProjectData();
+    // as travas do modo conteudo nao vao para o conteudo salvo
+    const um = editor.UndoManager;
+    um.stop();
+    try {
+      destravarLayout(editor.getWrapper()!);
+      return editor.getProjectData();
+    } finally {
+      travarLayout(editor.getWrapper()!);
+      um.start();
+    }
   }
 
   /** Codigo MJML do e-mail. */
@@ -454,6 +515,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
             { type: 'nx-alt', name: 'alt', label: 'Texto alternativo' },
             { type: 'nx-link', name: 'href', label: 'Link (opcional)' },
             { type: 'nx-largura', name: 'width', label: 'Largura (px)' },
+            TRAIT_EDITAVEL,
           ],
         },
       },
@@ -462,7 +524,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-text', {
       extendFn: ['init'],
       model: {
-        defaults: { traits: [] },
+        defaults: { traits: [TRAIT_EDITAVEL] },
         init(this: Bloco) {
           configurarAssinatura(this);
         },
@@ -482,7 +544,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-button', {
       model: {
         defaults: {
-          traits: [{ type: 'nx-link', name: 'href', label: 'Link do botão' }],
+          traits: [{ type: 'nx-link', name: 'href', label: 'Link do botão' }, TRAIT_EDITAVEL],
         },
       },
     });
@@ -609,6 +671,23 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       onUpdate({ elInput, component }) {
         const w = String(component.getAttributes()['width'] ?? '');
         elInput.querySelector('input')!.value = w ? String(parseInt(w, 10)) : '';
+      },
+    });
+    tm.addType('nx-editavel', {
+      noLabel: true,
+      createInput: () => {
+        const el = document.createElement('label');
+        el.className = 'nx-trait-editavel';
+        el.innerHTML = `<input type="checkbox"> <span>Editável no modo conteúdo</span>`;
+        el.title =
+          'Quem usar o template no modo conteúdo poderá trocar este texto, imagem ou link.';
+        return el;
+      },
+      onEvent: ({ elInput, component }) => {
+        alternarClasse(component, CLASSE_EDITAVEL, elInput.querySelector('input')!.checked);
+      },
+      onUpdate: ({ elInput, component }) => {
+        elInput.querySelector('input')!.checked = ehEditavel(component);
       },
     });
     tm.addType('nx-assinatura', {
@@ -811,7 +890,7 @@ function opcoesVariaveis(lista: VariavelEmail[]): string {
   return (
     '<option value="">Variável</option>' +
     base
-      .filter((v) => v.nome !== 'unidade.logo')
+      .filter((v) => v.nome !== 'unidade.logo' && v.nome !== 'unidade.logoUrl')
       .map((v) => {
         const valor =
           v.nome === 'contato.primeiroNome'
@@ -930,6 +1009,84 @@ function setoresEstilo() {
       ],
     },
   ];
+}
+
+const TRAIT_EDITAVEL = {
+  type: 'nx-editavel',
+  name: 'nx-editavel',
+  label: ' ',
+  changeProp: true,
+};
+
+function temClasse(c: Bloco, classe: string): boolean {
+  return String(c.getAttributes?.()['css-class'] ?? '')
+    .split(/\s+/)
+    .includes(classe);
+}
+
+function ehEditavel(c: Bloco): boolean {
+  return temClasse(c, CLASSE_EDITAVEL);
+}
+
+function alternarClasse(c: Bloco, classe: string, ligar: boolean): void {
+  const atual = String(c.getAttributes()['css-class'] ?? '')
+    .split(/\s+/)
+    .filter((x) => x && x !== classe);
+  if (ligar) atual.push(classe);
+  if (atual.length) c.addAttributes({ 'css-class': atual.join(' ') });
+  else c.removeAttributes('css-class');
+}
+
+/** Propriedades mexidas pelo modo conteudo (o valor original fica guardado para voltar). */
+const PROPS_TRAVA = [
+  'draggable',
+  'droppable',
+  'removable',
+  'copyable',
+  'selectable',
+  'hoverable',
+  'editable',
+  'resizable',
+  'layerable',
+  'toolbar',
+] as const;
+const ORIGINAL = 'nx-original';
+
+function travarLayout(raiz: Bloco): void {
+  const visitar = (c: Bloco, liberado: boolean) => {
+    const pode = liberado || (ehEditavel(c) && !ehAssinatura(c));
+    if (!c.get(ORIGINAL)) {
+      const orig: Record<string, unknown> = {};
+      for (const p of PROPS_TRAVA) orig[p] = c.get(p);
+      c.set(ORIGINAL, orig);
+      c.set({
+        draggable: false,
+        droppable: false,
+        removable: false,
+        copyable: false,
+        resizable: false,
+        selectable: pode,
+        hoverable: pode,
+        layerable: pode,
+        editable: pode && c.get('type') === 'mj-text',
+        toolbar: [],
+      });
+    }
+    c.components().forEach((f: Bloco) => visitar(f, pode));
+  };
+  visitar(raiz, false);
+}
+
+function destravarLayout(raiz: Bloco): void {
+  const visitar = (c: Bloco) => {
+    const orig = c.get(ORIGINAL) as Record<string, unknown> | undefined;
+    if (orig) {
+      c.set(orig);
+      c.unset(ORIGINAL);
+    }
+    c.components().forEach((f: Bloco) => visitar(f));
+  };
+  visitar(raiz);
 }
 
 function ehAssinatura(c: Bloco | undefined | null): boolean {

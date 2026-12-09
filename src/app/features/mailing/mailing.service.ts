@@ -5,6 +5,11 @@ import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
 import { Pagina } from '../../core/models/auth.models';
 import {
+  CategoriaTemplate,
+  TemplateMailing,
+  TemplateRequest,
+  TemplateResumo,
+  TemplateVersao,
   Assinatura,
   AssinaturaConteudo,
   AssinaturaRequest,
@@ -277,5 +282,72 @@ export class MailingService {
       unidadeId,
       conteudo,
     });
+  }
+
+  // ------------------------------ templates ------------------------------
+
+  templates(
+    unidadeId: number,
+    categoria?: CategoriaTemplate | null,
+    arquivados = false,
+  ): Observable<TemplateResumo[]> {
+    return this.http.get<TemplateResumo[]>(`${this.url}/templates`, {
+      params: montarParams({ unidadeId, categoria, arquivados }),
+    });
+  }
+
+  template(id: number): Observable<TemplateMailing> {
+    return this.http.get<TemplateMailing>(`${this.url}/templates/${id}`);
+  }
+
+  criarTemplate(dados: TemplateRequest): Observable<TemplateMailing> {
+    return this.http.post<TemplateMailing>(`${this.url}/templates`, dados);
+  }
+
+  atualizarTemplate(id: number, dados: TemplateRequest): Observable<TemplateMailing> {
+    return this.http.put<TemplateMailing>(`${this.url}/templates/${id}`, dados);
+  }
+
+  duplicarTemplate(
+    id: number,
+    unidadeId: number | null,
+    nome?: string,
+  ): Observable<TemplateMailing> {
+    return this.http.post<TemplateMailing>(`${this.url}/templates/${id}/duplicar`, {
+      unidadeId,
+      nome: nome ?? null,
+    });
+  }
+
+  arquivarTemplate(id: number, arquivar: boolean): Observable<TemplateResumo> {
+    return this.http.post<TemplateResumo>(
+      `${this.url}/templates/${id}/${arquivar ? 'arquivar' : 'desarquivar'}`,
+      {},
+    );
+  }
+
+  excluirTemplate(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/templates/${id}`);
+  }
+
+  enviarMiniatura(id: number, imagem: Blob): Observable<TemplateResumo> {
+    const form = new FormData();
+    form.append('arquivo', imagem, 'miniatura.jpg');
+    return this.http.post<TemplateResumo>(`${this.url}/templates/${id}/miniatura`, form);
+  }
+
+  versoesTemplate(id: number): Observable<TemplateVersao[]> {
+    return this.http.get<TemplateVersao[]>(`${this.url}/templates/${id}/versoes`);
+  }
+
+  versaoTemplate(id: number, versao: number): Observable<TemplateVersao> {
+    return this.http.get<TemplateVersao>(`${this.url}/templates/${id}/versoes/${versao}`);
+  }
+
+  restaurarVersaoTemplate(id: number, versao: number): Observable<TemplateMailing> {
+    return this.http.post<TemplateMailing>(
+      `${this.url}/templates/${id}/versoes/${versao}/restaurar`,
+      {},
+    );
   }
 }

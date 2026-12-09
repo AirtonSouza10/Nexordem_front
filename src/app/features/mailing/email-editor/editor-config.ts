@@ -51,6 +51,8 @@ export const ESTILO_PADRAO: EstiloGlobal = {
 export const CLASSE_RODAPE = 'nx-rodape';
 /** Classe do bloco de assinatura (o HTML vem pronto e nao e editado no canvas); nx-assinatura-{id} diz qual. */
 export const CLASSE_ASSINATURA = 'nx-assinatura';
+/** Marca as areas que podem ser editadas no modo conteudo dos templates. */
+export const CLASSE_EDITAVEL = 'nx-editavel';
 /** Classe do bloco de logotipo da unidade. */
 export const CLASSE_LOGO = 'nx-logo';
 

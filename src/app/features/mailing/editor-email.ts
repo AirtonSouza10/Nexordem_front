@@ -1,6 +1,16 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  input,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,11 +20,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { VariavelEmail } from '../../core/models/emails.models';
-import { Assinatura, EmailEditorRequest, MarcaUnidade } from '../../core/models/mailing.models';
+import {
+  Assinatura,
+  EmailEditorRequest,
+  MarcaUnidade,
+  TemplateMailing,
+  TemplateRequest,
+} from '../../core/models/mailing.models';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { confirmar } from '../../shared/ui';
@@ -29,6 +45,13 @@ import { EstiloGlobalDialog } from './estilo-global-dialog';
 import { MailingService } from './mailing.service';
 import { MidiaPickerDialog } from './midia-picker-dialog';
 import { PreviaEmailDialog } from './previa-email-dialog';
+import {
+  DadosPropriedadesTemplate,
+  PropriedadesTemplate,
+  TemplatePropriedadesDialog,
+} from './template-propriedades-dialog';
+import { TemplateVersoesDialog } from './template-versoes-dialog';
+import { gerarMiniatura, prepararMjml } from './templates-apoio';
 import { VariavelDialog } from './variavel-dialog';
 
 /** Rascunho guardado no navegador (salvamento automatico). */
@@ -37,6 +60,8 @@ interface Rascunho {
   assunto: string;
   preHeader: string;
   salvoEm: string;
+  /** Veio de um template no modo conteudo. */
+  modoConteudo?: boolean;
 }
 
 const CHAVE_RASCUNHO = 'nexordem.mailing.rascunho.';
@@ -77,22 +102,38 @@ const ESPERA_SALVAR_MS = 1500;
         <header class="barra">
           <a
             mat-icon-button
-            routerLink="/mailing/midias"
+            routerLink="/mailing/templates"
             matTooltip="Voltar"
             aria-label="Voltar ao Mailing"
           >
             <mat-icon>arrow_back</mat-icon>
           </a>
           <div class="titulo">
-            <span class="nome">Editor de e-mail</span>
-            <span class="status" aria-live="polite">
-              {{ unidadeAtual.unidade()?.nome }} ·
-              @if (salvoEm(); as s) {
-                Rascunho salvo às {{ s | date: 'HH:mm' }}
-              } @else {
-                Rascunho não salvo
-              }
-            </span>
+            @if (emTemplate) {
+              <span class="nome">Template · {{ templateAtual()?.nome ?? 'novo' }}</span>
+              <span class="status" aria-live="polite">
+                @if (templateAtual(); as t) {
+                  Versão {{ t.versao }} ·
+                }
+                @if (alteradoSemSalvar()) {
+                  Alterações não salvas
+                } @else if (salvoEm(); as s) {
+                  Salvo às {{ s | date: 'HH:mm' }}
+                } @else {
+                  {{ templateAtual() ? 'Sem alterações' : 'Ainda não salvo' }}
+                }
+              </span>
+            } @else {
+              <span class="nome">Editor de e-mail</span>
+              <span class="status" aria-live="polite">
+                {{ unidadeAtual.unidade()?.nome }} ·
+                @if (salvoEm(); as s) {
+                  Rascunho salvo às {{ s | date: 'HH:mm' }}
+                } @else {
+                  Rascunho não salvo
+                }
+              </span>
+            }
           </div>
 
           <div class="grupo">
@@ -145,6 +186,32 @@ const ESPERA_SALVAR_MS = 1500;
             <mat-icon>more_horiz</mat-icon>
           </button>
           <mat-menu #mais="matMenu">
+            @if (emTemplate) {
+              <button mat-menu-item type="button" (click)="propriedades()">
+                <mat-icon>tune</mat-icon> Propriedades do template
+              </button>
+              <button
+                mat-menu-item
+                type="button"
+                (click)="verVersoes()"
+                [disabled]="!templateAtual()"
+              >
+                <mat-icon>history</mat-icon> Versões anteriores
+              </button>
+            } @else {
+              <a mat-menu-item routerLink="/mailing/templates">
+                <mat-icon>dashboard_customize</mat-icon> Usar um template
+              </a>
+              @if (gestao) {
+                <button mat-menu-item type="button" (click)="salvarComoTemplate()">
+                  <mat-icon>bookmark_add</mat-icon> Salvar como template
+                </button>
+              }
+            }
+            <button mat-menu-item type="button" (click)="alternarModo()">
+              <mat-icon>{{ editor()?.modoConteudo() ? 'lock_open' : 'lock' }}</mat-icon>
+              {{ editor()?.modoConteudo() ? 'Mudar para edição livre' : 'Ver no modo conteúdo' }}
+            </button>
             <button mat-menu-item type="button" (click)="recomecar()">
               <mat-icon>restart_alt</mat-icon> Começar do zero
             </button>
@@ -158,9 +225,20 @@ const ESPERA_SALVAR_MS = 1500;
           <button mat-stroked-button type="button" (click)="testar()" [disabled]="!pronto()">
             <mat-icon>send</mat-icon> Testar
           </button>
-          <button mat-flat-button type="button" (click)="salvar(true)" [disabled]="!pronto()">
-            <mat-icon>save</mat-icon> Salvar
-          </button>
+          @if (emTemplate) {
+            <button
+              mat-flat-button
+              type="button"
+              (click)="salvarTemplate()"
+              [disabled]="!pronto() || salvandoTemplate()"
+            >
+              <mat-icon>save</mat-icon> Salvar template
+            </button>
+          } @else {
+            <button mat-flat-button type="button" (click)="salvar(true)" [disabled]="!pronto()">
+              <mat-icon>save</mat-icon> Salvar
+            </button>
+          }
         </header>
 
         <div class="envelope">
@@ -199,6 +277,18 @@ const ESPERA_SALVAR_MS = 1500;
           </label>
         </div>
 
+        @if (editor()?.modoConteudo()) {
+          <div class="faixa-conteudo" role="status">
+            <mat-icon>lock</mat-icon>
+            <span
+              ><strong>Modo conteúdo:</strong> o layout está travado. Troque os textos, imagens e
+              links das áreas com contorno tracejado.</span
+            >
+            <button mat-button type="button" (click)="alternarModo()">
+              Mudar para edição livre
+            </button>
+          </div>
+        }
         <app-email-editor
           class="editor"
           [permitirHtml]="superAdmin"
@@ -220,7 +310,7 @@ const ESPERA_SALVAR_MS = 1500;
     }
     .pagina {
       display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr);
       height: 100%;
     }
     .barra {
@@ -315,6 +405,25 @@ const ESPERA_SALVAR_MS = 1500;
     .editor {
       display: block;
       min-height: 0;
+      grid-row: 4;
+    }
+    .faixa-conteudo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: var(--nx-teal-50, #e8f8f6);
+      color: var(--nx-teal-800, #0b5c53);
+      border-bottom: 1px solid var(--nx-neutral-200);
+      font-size: 13px;
+      span {
+        flex: 1;
+      }
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
     }
     .aviso-tela {
       max-width: 420px;
@@ -337,7 +446,21 @@ export class EditorEmail implements OnDestroy {
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
-  protected readonly superAdmin = inject(AuthService).temPerfil('SUPER_ADMIN');
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  protected readonly superAdmin = this.auth.temPerfil('SUPER_ADMIN');
+  protected readonly gestao = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR');
+
+  /** /mailing/templates/:templateId (editar template). */
+  readonly templateId = input<string>();
+  /** ?template=id: abre o editor com uma copia do template ("Usar"). */
+  readonly template = input<string>();
+  /** Editando um template (novo ou existente) em vez do rascunho. */
+  protected readonly emTemplate = this.router.url.startsWith('/mailing/templates/');
+  protected readonly templateAtual = signal<TemplateMailing | null>(null);
+  protected readonly alteradoSemSalvar = signal(false);
+  protected readonly salvandoTemplate = signal(false);
 
   protected readonly editor = viewChild(EmailEditorComponent);
   protected readonly telaPequena = toSignal(
@@ -392,21 +515,66 @@ export class EditorEmail implements OnDestroy {
     }
   }
 
-  protected aoFicarPronto(): void {
+  @HostListener('window:beforeunload', ['$event'])
+  protected aoSair(e: BeforeUnloadEvent): void {
+    if (this.emTemplate && this.alteradoSemSalvar()) e.preventDefault();
+  }
+
+  protected async aoFicarPronto(): Promise<void> {
     void this.carregarVariaveis();
-    this.carregarAssinaturasEMarca();
-    const r = this.lerRascunho();
-    if (r) {
-      this.editor()?.load(r.conteudo);
-      this.assunto.set(r.assunto ?? '');
-      this.preHeader.set(r.preHeader ?? '');
-      this.salvoEm.set(new Date(r.salvoEm));
+    await this.carregarAssinaturasEMarca();
+    const ed = this.editor();
+    try {
+      if (this.emTemplate) {
+        const id = Number(this.templateId());
+        if (id) {
+          const t = await firstValueFrom(this.service.template(id));
+          ed?.load(this.conteudoDe(t));
+          this.assunto.set(t.assunto ?? '');
+          this.preHeader.set(t.preHeader ?? '');
+          this.templateAtual.set(t);
+        } else {
+          ed?.load(null);
+        }
+      } else if (this.template()) {
+        await this.usarTemplate(Number(this.template()));
+      } else {
+        const r = this.lerRascunho();
+        if (r) {
+          ed?.load(r.conteudo, !!r.modoConteudo);
+          this.assunto.set(r.assunto ?? '');
+          this.preHeader.set(r.preHeader ?? '');
+          this.salvoEm.set(new Date(r.salvoEm));
+        }
+      }
+    } catch {
+      // erro ja avisado pelo interceptor; fica o documento inicial
     }
     this.pronto.set(true);
   }
 
+  /** Conteudo do template para o editor: o estado salvo ou, nos de fabrica, o MJML com o logo da unidade. */
+  private conteudoDe(t: { conteudoJson: unknown | null; mjml: string | null }) {
+    return (t.conteudoJson as ConteudoEditor | null) ?? prepararMjml(t.mjml ?? '', this.marca());
+  }
+
+  /** "Usar": o rascunho vira uma copia do template (no modo do template). */
+  private async usarTemplate(id: number): Promise<void> {
+    const t = await firstValueFrom(this.service.template(id));
+    this.editor()?.load(this.conteudoDe(t), t.modoEdicao === 'CONTEUDO_APENAS');
+    this.assunto.set(t.assunto ?? '');
+    this.preHeader.set(t.preHeader ?? '');
+    this.salvar(false);
+    this.router.navigate([], { queryParams: { template: null }, replaceUrl: true });
+    this.notificacao.sucesso(`Template “${t.nome}” aberto. Edite e envie um teste.`);
+  }
+
   protected agendarSalvar(): void {
     if (!this.pronto()) return;
+    if (this.emTemplate) {
+      this.alteradoSemSalvar.set(true);
+      return;
+    }
     clearTimeout(this.espera);
     this.espera = setTimeout(() => this.salvar(false), ESPERA_SALVAR_MS);
   }
@@ -416,8 +584,9 @@ export class EditorEmail implements OnDestroy {
     this.espera = undefined;
     const ed = this.editor();
     const id = this.unidadeId();
-    if (!ed || !id) return;
+    if (!ed || !id || this.emTemplate) return;
     const r: Rascunho = {
+      modoConteudo: ed.modoConteudo(),
       conteudo: ed.getJson(),
       assunto: this.assunto(),
       preHeader: this.preHeader(),
@@ -557,11 +726,176 @@ export class EditorEmail implements OnDestroy {
     this.variaveis.set(await firstValueFrom(this.service.variaveis(id)));
   }
 
-  /** Assinaturas (bloco "Assinatura") e logotipo da unidade (bloco "Logo"). */
-  private carregarAssinaturasEMarca(): void {
+  /** Assinaturas (bloco "Assinatura") e logotipo da unidade (bloco "Logo" e templates de fabrica). */
+  private async carregarAssinaturasEMarca(): Promise<void> {
     const id = this.unidadeId();
     if (!id) return;
     this.service.assinaturas(id).subscribe((l) => this.assinaturas.set(l));
-    this.service.marca(id).subscribe((m) => this.marca.set(m));
+    try {
+      this.marca.set(await firstValueFrom(this.service.marca(id)));
+    } catch {
+      this.marca.set(null);
+    }
+  }
+
+  // ------------------------------ templates ------------------------------
+
+  protected alternarModo(): void {
+    const ed = this.editor();
+    if (!ed) return;
+    if (!ed.modoConteudo()) {
+      ed.definirModoConteudo(true);
+      return;
+    }
+    confirmar(this.dialog, {
+      titulo: 'Mudar para edição livre?',
+      mensagem:
+        'Você poderá mover, apagar e incluir blocos e mudar o estilo. Cuidado para não desmontar o layout.',
+      confirmar: 'Edição livre',
+    })
+      .pipe(filter(Boolean))
+      .subscribe(() => {
+        ed.definirModoConteudo(false);
+        this.agendarSalvar();
+      });
+  }
+
+  private pedirPropriedades(dados: DadosPropriedadesTemplate) {
+    return firstValueFrom(
+      this.dialog
+        .open<TemplatePropriedadesDialog, DadosPropriedadesTemplate, PropriedadesTemplate>(
+          TemplatePropriedadesDialog,
+          { data: dados, width: '560px', maxWidth: '95vw' },
+        )
+        .afterClosed(),
+    );
+  }
+
+  protected async propriedades(): Promise<void> {
+    const t = this.templateAtual();
+    const p = await this.pedirPropriedades({
+      titulo: 'Propriedades do template',
+      valores: t ?? undefined,
+      confirmar: 'Aplicar',
+    });
+    if (!p) return;
+    if (t) {
+      this.templateAtual.set({ ...t, ...p });
+      this.alteradoSemSalvar.set(true);
+    } else {
+      this.propriedadesNovo = p;
+      this.alteradoSemSalvar.set(true);
+    }
+  }
+
+  private propriedadesNovo: PropriedadesTemplate | null = null;
+
+  private montarTemplate(
+    p: PropriedadesTemplate,
+    unidadeId: number | null,
+  ): TemplateRequest | null {
+    const ed = this.editor();
+    const html = this.compilar();
+    if (!ed || !html) return null;
+    return {
+      unidadeId,
+      nome: p.nome,
+      descricao: p.descricao,
+      categoria: p.categoria,
+      modoEdicao: p.modoEdicao,
+      assunto: this.assunto() || null,
+      preHeader: this.preHeader() || null,
+      conteudoJson: ed.getJson(),
+      mjml: null,
+      html,
+    };
+  }
+
+  protected async salvarTemplate(): Promise<void> {
+    const unidadeId = this.unidadeId();
+    if (!unidadeId) return;
+    const atual = this.templateAtual();
+    let p: PropriedadesTemplate | null | undefined = atual
+      ? {
+          nome: atual.nome,
+          descricao: atual.descricao,
+          categoria: atual.categoria,
+          modoEdicao: atual.modoEdicao,
+          global: atual.unidadeId === null,
+        }
+      : this.propriedadesNovo;
+    if (!p) {
+      p = await this.pedirPropriedades({
+        titulo: 'Salvar template',
+        permitirGlobal: this.superAdmin,
+        confirmar: 'Salvar',
+      });
+      if (!p) return;
+      this.propriedadesNovo = p;
+    }
+    const destino = atual ? atual.unidadeId : p.global ? null : unidadeId;
+    const dados = this.montarTemplate(p, destino);
+    if (!dados) return;
+    this.salvandoTemplate.set(true);
+    try {
+      const t = await firstValueFrom(
+        atual ? this.service.atualizarTemplate(atual.id, dados) : this.service.criarTemplate(dados),
+      );
+      this.templateAtual.set(t);
+      this.alteradoSemSalvar.set(false);
+      this.salvoEm.set(new Date());
+      if (!atual) this.location.replaceState(`/mailing/templates/${t.id}`);
+      this.notificacao.sucesso(`Template salvo (versão ${t.versao}).`);
+      this.atualizarMiniatura(t.id, dados.html);
+    } catch {
+      // erro avisado pelo interceptor
+    } finally {
+      this.salvandoTemplate.set(false);
+    }
+  }
+
+  /** Gera a miniatura da galeria em segundo plano (se falhar, a galeria mostra um icone). */
+  private atualizarMiniatura(id: number, html: string): void {
+    void gerarMiniatura(html, this.marca()).then((img) => {
+      if (img) this.service.enviarMiniatura(id, img).subscribe();
+    });
+  }
+
+  protected async salvarComoTemplate(): Promise<void> {
+    const unidadeId = this.unidadeId();
+    if (!unidadeId) return;
+    const p = await this.pedirPropriedades({
+      titulo: 'Salvar como template',
+      permitirGlobal: this.superAdmin,
+      valores: { modoEdicao: 'CONTEUDO_APENAS' },
+      confirmar: 'Salvar na galeria',
+    });
+    if (!p) return;
+    const dados = this.montarTemplate(p, p.global ? null : unidadeId);
+    if (!dados) return;
+    this.service.criarTemplate(dados).subscribe((t) => {
+      this.notificacao.sucesso(`“${t.nome}” salvo na galeria de templates.`);
+      this.atualizarMiniatura(t.id, dados.html);
+    });
+  }
+
+  protected verVersoes(): void {
+    const t = this.templateAtual();
+    if (!t) return;
+    this.dialog
+      .open(TemplateVersoesDialog, {
+        data: { templateId: t.id, versaoAtual: t.versao, podeRestaurar: t.podeEditar },
+        width: '1040px',
+        maxWidth: '96vw',
+      })
+      .afterClosed()
+      .pipe(filter(Boolean))
+      .subscribe((r: TemplateMailing) => {
+        this.editor()?.load(this.conteudoDe(r));
+        this.templateAtual.set(r);
+        this.alteradoSemSalvar.set(false);
+        this.notificacao.sucesso(`Versão restaurada. Agora o template está na versão ${r.versao}.`);
+        this.atualizarMiniatura(r.id, r.htmlCompilado);
+      });
   }
 }
