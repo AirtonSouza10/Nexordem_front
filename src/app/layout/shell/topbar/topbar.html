@@ -1,0 +1,91 @@
+<button
+  mat-icon-button
+  class="hamburguer"
+  type="button"
+  (click)="alternarMenu.emit()"
+  [attr.aria-expanded]="menuExpandido()"
+  [attr.aria-controls]="controlaId()"
+  [attr.aria-label]="rotuloMenu()"
+  [matTooltip]="rotuloMenu()"
+>
+  <mat-icon>{{ modoDrawer() || !menuExpandido() ? 'menu' : 'menu_open' }}</mat-icon>
+</button>
+
+<nav class="migalhas" aria-label="Você está em">
+  <ol>
+    @for (m of migalhas(); track $index) {
+      <li>
+        @if (m.rota) {
+          <a [routerLink]="m.rota">{{ m.rotulo }}</a>
+        } @else {
+          <span [attr.aria-current]="$last ? 'page' : null">{{ m.rotulo }}</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>
+
+<span class="espaco"></span>
+
+@if (unidades().length > 1) {
+  <mat-select
+    class="seletor-unidade"
+    panelWidth="auto"
+    aria-label="Unidade ativa"
+    [value]="unidadeId()"
+    (valueChange)="trocarUnidade.emit($event)"
+  >
+    <mat-select-trigger>
+      <mat-icon class="icone-unidade" aria-hidden="true">apartment</mat-icon>
+      @for (u of unidades(); track u.id) {
+        @if (u.id === unidadeId()) {
+          <span class="nome-unidade">{{ u.nome }}</span>
+        }
+      }
+    </mat-select-trigger>
+    @for (u of unidades(); track u.id) {
+      <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+    }
+  </mat-select>
+}
+
+<button
+  type="button"
+  class="busca"
+  (click)="abrirBusca.emit()"
+  aria-label="Buscar pessoas e eventos"
+>
+  <mat-icon aria-hidden="true">search</mat-icon>
+  <span class="texto-busca">Buscar…</span>
+  <kbd>{{ atalhoBusca }}</kbd>
+</button>
+
+@if (usuario(); as u) {
+  <button
+    mat-icon-button
+    type="button"
+    class="botao-usuario"
+    [matMenuTriggerFor]="menuUsuario"
+    aria-label="Menu do usuário"
+  >
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #menuUsuario="matMenu" xPosition="before">
+    <div class="cabecalho-menu" role="presentation">
+      <strong>{{ u.nome }}</strong>
+      <span>{{ u.email }}</span>
+      <span>{{ nomePerfil[u.perfil] }}</span>
+    </div>
+    <mat-divider />
+    @if (!modoDrawer()) {
+      <button mat-menu-item type="button" (click)="alternarMenu.emit()">
+        <mat-icon>{{ sidebarRecolhida() ? 'menu_open' : 'menu' }}</mat-icon>
+        <span>{{ sidebarRecolhida() ? 'Expandir menu lateral' : 'Recolher menu lateral' }}</span>
+      </button>
+    }
+    <button mat-menu-item type="button" (click)="sair.emit()">
+      <mat-icon>logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+}

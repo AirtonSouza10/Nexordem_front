@@ -1,49 +1,45 @@
-<mat-sidenav-container class="container">
-  <mat-sidenav
-    #nav
-    [mode]="celular() ? 'over' : 'side'"
-    [opened]="!celular()"
-    class="sidenav"
-  >
-    <div class="marca">Nexordem</div>
-    <mat-nav-list>
-      @for (item of menu(); track item.rota) {
-        <a
-          mat-list-item
-          [routerLink]="item.rota"
-          routerLinkActive
-          #rla="routerLinkActive"
-          [activated]="rla.isActive"
-          (click)="celular() && nav.close()"
-        >
-          <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
-          <span matListItemTitle>{{ item.rotulo }}</span>
-        </a>
-      }
-    </mat-nav-list>
-  </mat-sidenav>
+<a class="pular" href="#conteudo" (click)="$event.preventDefault(); conteudo.focus()"
+  >Pular para o conteúdo</a
+>
 
-  <mat-sidenav-content>
-    <mat-toolbar class="toolbar">
-      @if (celular()) {
-        <button mat-icon-button (click)="nav.toggle()" aria-label="Abrir menu">
-          <mat-icon>menu</mat-icon>
-        </button>
-      }
-      <span class="titulo">Gestão Institucional</span>
-      <span class="espaco"></span>
-      @if (auth.usuario(); as u) {
-        <span class="usuario">
-          {{ u.nome }} <small>· {{ nomePerfil[u.perfil] }}</small>
-        </span>
-      }
-      <button mat-icon-button (click)="auth.logout()" aria-label="Sair">
-        <mat-icon>logout</mat-icon>
-      </button>
-    </mat-toolbar>
+<div
+  class="shell"
+  [class.drawer]="modoDrawer()"
+  [class.aberto]="drawerAberto()"
+  [class.recolhida]="recolhida()"
+>
+  <app-sidebar
+    id="nx-sidebar"
+    class="sidebar"
+    [usuario]="auth.usuario()"
+    [unidadeAtiva]="nomeUnidadeAtiva()"
+    [recolhida]="recolhida()"
+    [attr.aria-hidden]="modoDrawer() && !drawerAberto() ? 'true' : null"
+    [attr.inert]="modoDrawer() && !drawerAberto() ? '' : null"
+    [cdkTrapFocus]="modoDrawer() && drawerAberto()"
+    [cdkTrapFocusAutoCapture]="modoDrawer() && drawerAberto()"
+    (navegou)="modoDrawer() && fecharDrawer()"
+  />
 
-    <main class="conteudo">
+  @if (modoDrawer() && drawerAberto()) {
+    <div class="fundo" (click)="fecharDrawer()" aria-hidden="true"></div>
+  }
+
+  <div class="principal">
+    <app-topbar
+      [usuario]="auth.usuario()"
+      [menuExpandido]="menuExpandido()"
+      [sidebarRecolhida]="preferencias.sidebarRecolhida()"
+      [modoDrawer]="modoDrawer()"
+      [unidades]="unidades()"
+      [unidadeId]="unidadeId()"
+      (alternarMenu)="alternarMenu()"
+      (abrirBusca)="abrirBusca()"
+      (trocarUnidade)="trocarUnidade($event)"
+      (sair)="auth.logout()"
+    />
+    <main id="conteudo" #conteudo class="conteudo" tabindex="-1">
       <router-outlet />
     </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+</div>

@@ -1,0 +1,72 @@
+<div class="marca">
+  @if (recolhida()) {
+    <img
+      src="assets/brand/nexordem-simbolo-branco.svg"
+      alt="Nexordem"
+      class="simbolo"
+      width="40"
+      height="40"
+    />
+  } @else {
+    <img
+      src="assets/brand/nexordem-horizontal-sem-descritor-branco.svg"
+      alt="Nexordem"
+      class="logo"
+      width="150"
+      height="46"
+    />
+  }
+</div>
+
+<div class="itens">
+  @for (secao of secoes(); track secao.titulo) {
+    <div class="secao" role="group" [attr.aria-label]="secao.titulo">
+      @if (!recolhida()) {
+        <div class="titulo-secao" aria-hidden="true">{{ secao.titulo }}</div>
+      } @else if (!$first) {
+        <hr class="divisor" aria-hidden="true" />
+      }
+      @for (item of secao.itens; track item.rota) {
+        <a
+          class="item"
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          [matTooltip]="item.rotulo"
+          matTooltipPosition="right"
+          [matTooltipDisabled]="!recolhida()"
+          [attr.aria-label]="recolhida() ? item.rotulo : null"
+          (click)="navegou.emit()"
+        >
+          <mat-icon class="icone" aria-hidden="true">{{ item.icone }}</mat-icon>
+          <span class="rotulo">{{ item.rotulo }}</span>
+        </a>
+      }
+    </div>
+  }
+</div>
+
+@if (usuario(); as u) {
+  <div class="rodape">
+    <div
+      class="usuario"
+      [matTooltip]="u.nome + ' · ' + nomePerfil[u.perfil]"
+      matTooltipPosition="right"
+      [matTooltipDisabled]="!recolhida()"
+    >
+      <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+      <span class="dados">
+        <span class="nome">{{ u.nome }}</span>
+        <span class="detalhe">
+          {{ nomePerfil[u.perfil] }}
+          @if (unidadeAtiva()) {
+            · {{ unidadeAtiva() }}
+          }
+        </span>
+      </span>
+    </div>
+    <div class="assinatura">
+      Nexordem <span>v{{ versao }}</span>
+    </div>
+  </div>
+}
