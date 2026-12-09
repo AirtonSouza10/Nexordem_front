@@ -1,5 +1,12 @@
 export type AcaoAuditoria =
-  'CRIACAO' | 'EDICAO' | 'INATIVACAO' | 'APROVACAO' | 'REJEICAO' | 'EXPORTACAO' | 'EXCLUSAO' | 'ENVIO';
+  | 'CRIACAO'
+  | 'EDICAO'
+  | 'INATIVACAO'
+  | 'APROVACAO'
+  | 'REJEICAO'
+  | 'EXPORTACAO'
+  | 'EXCLUSAO'
+  | 'ENVIO';
 
 export type DadosAuditados = Record<string, unknown> | null;
 

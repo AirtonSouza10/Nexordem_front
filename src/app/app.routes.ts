@@ -201,6 +201,13 @@ export const routes: Routes = [
           import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
       },
       {
+        path: 'identidade-visual',
+        title: 'Identidade visual',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/identidade-visual/identidade-visual').then((m) => m.IdentidadeVisual),
+      },
+      {
         path: 'design-system',
         title: 'Design system',
         canActivate: [perfilGuard('SUPER_ADMIN')],

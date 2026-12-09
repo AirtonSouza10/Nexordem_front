@@ -62,23 +62,44 @@ export class ComissaoDetalhe {
   protected readonly cargosDiretoria = CARGOS_DIRETORIA;
   protected readonly telefone = formatarTelefone;
   protected readonly colunas = ['nome', 'documento', 'contato', 'statusContato', 'acoes'];
-  protected readonly colunasEstudantes = ['nome', 'cargo', 'documento', 'contato', 'statusContato', 'acoes'];
-  protected readonly colunasPendentes = ['nome', 'cargo', 'documento', 'contato', 'data', 'origem', 'decisao'];
+  protected readonly colunasEstudantes = [
+    'nome',
+    'cargo',
+    'documento',
+    'contato',
+    'statusContato',
+    'acoes',
+  ];
+  protected readonly colunasPendentes = [
+    'nome',
+    'cargo',
+    'documento',
+    'contato',
+    'data',
+    'origem',
+    'decisao',
+  ];
 
   protected readonly comissao = signal<Comissao | null>(null);
   protected readonly vinculos = signal<Vinculo[]>([]);
 
-  protected readonly aprovados = computed(() => this.vinculos().filter((v) => v.status === 'APROVADO'));
+  protected readonly aprovados = computed(() =>
+    this.vinculos().filter((v) => v.status === 'APROVADO'),
+  );
   protected readonly diretoria = computed(() => {
     const mapa = new Map<Cargo, Vinculo>();
-    this.aprovados().filter((v) => CARGOS_DIRETORIA.includes(v.cargo)).forEach((v) => mapa.set(v.cargo, v));
+    this.aprovados()
+      .filter((v) => CARGOS_DIRETORIA.includes(v.cargo))
+      .forEach((v) => mapa.set(v.cargo, v));
     return mapa;
   });
   protected readonly membros = computed(() => this.aprovados().filter((v) => v.cargo === 'MEMBRO'));
   protected readonly estudantes = computed(() =>
     this.aprovados().filter((v) => v.cargo === 'ESTUDANTE' || v.cargo === 'OUVINTE'),
   );
-  protected readonly pendentes = computed(() => this.vinculos().filter((v) => v.status === 'PENDENTE'));
+  protected readonly pendentes = computed(() =>
+    this.vinculos().filter((v) => v.status === 'PENDENTE'),
+  );
 
   constructor() {
     effect(() => this.carregar(Number(this.id())));
@@ -90,7 +111,11 @@ export class ComissaoDetalhe {
   }
 
   documento(v: Vinculo): string {
-    return [v.oabNumero ? `OAB ${v.oabNumero}/${v.oabUf}` : null, v.cpfMascarado].filter(Boolean).join(' · ') || '—';
+    return (
+      [v.oabNumero ? `OAB ${v.oabNumero}/${v.oabUf}` : null, v.cpfMascarado]
+        .filter(Boolean)
+        .join(' · ') || '—'
+    );
   }
 
   adicionar(cargoSugerido?: Cargo): void {
@@ -104,7 +129,11 @@ export class ComissaoDetalhe {
   private abrirIntegrante(extra: { vinculo?: Vinculo; cargoSugerido?: Cargo }): void {
     this.dialog
       .open(IntegranteDialog, {
-        data: { comissao: this.comissao()!, cargosOcupados: [...this.diretoria().keys()], ...extra },
+        data: {
+          comissao: this.comissao()!,
+          cargosOcupados: [...this.diretoria().keys()],
+          ...extra,
+        },
         autoFocus: 'first-tabbable',
       })
       .afterClosed()
@@ -139,7 +168,11 @@ export class ComissaoDetalhe {
   rejeitar(v: Vinculo): void {
     this.dialog
       .open<DecisaoDialog, DadosDecisao, ResultadoDecisao>(DecisaoDialog, {
-        data: { acao: 'rejeitar', titulo: 'Rejeitar inscrição', descricao: `Rejeitar a inscrição de ${v.pessoaNome}?` },
+        data: {
+          acao: 'rejeitar',
+          titulo: 'Rejeitar inscrição',
+          descricao: `Rejeitar a inscrição de ${v.pessoaNome}?`,
+        },
       })
       .afterClosed()
       .pipe(
@@ -155,7 +188,9 @@ export class ComissaoDetalhe {
   editarComissao(): void {
     const c = this.comissao()!;
     this.dialog
-      .open(ComissaoFormDialog, { data: { unidadeId: c.unidadeId, unidadeNome: c.unidadeNome, comissao: c } })
+      .open(ComissaoFormDialog, {
+        data: { unidadeId: c.unidadeId, unidadeNome: c.unidadeNome, comissao: c },
+      })
       .afterClosed()
       .pipe(filter(Boolean))
       .subscribe(() => this.carregar());

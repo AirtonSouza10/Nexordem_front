@@ -1,4 +1,8 @@
-import { CampoPosicionado, OrientacaoCertificado, TipoCampo } from '../../core/models/certificados.models';
+import {
+  CampoPosicionado,
+  OrientacaoCertificado,
+  TipoCampo,
+} from '../../core/models/certificados.models';
 
 /** Largura da pagina A4 em pontos, para converter o tamanho da fonte (pt) em pixels na tela. */
 export function larguraEmPontos(orientacao: OrientacaoCertificado): number {
@@ -46,7 +50,8 @@ export function novoCampo(tipo: TipoCampo, conteudo: string | null = null): Camp
     italico: false,
   };
   if (tipo === 'QRCODE') return { ...base, conteudo: null, x: 84, y: 74, largura: 11 };
-  if (tipo === 'ASSINATURAS') return { ...base, conteudo: null, x: 15, y: 70, largura: 55, altura: 22, tamanho: 11 };
+  if (tipo === 'ASSINATURAS')
+    return { ...base, conteudo: null, x: 15, y: 70, largura: 55, altura: 22, tamanho: 11 };
   return base;
 }
 
@@ -63,14 +68,25 @@ export function camposPadrao(orientacao: OrientacaoCertificado): CampoPosicionad
       tamanho: 28,
       negrito: true,
     },
-    { ...novoCampo('TEXTO', '{{certificado.texto}}'), x: 12, y: paisagem ? 47 : 40, largura: 76, tamanho: 15 },
+    {
+      ...novoCampo('TEXTO', '{{certificado.texto}}'),
+      x: 12,
+      y: paisagem ? 47 : 40,
+      largura: 76,
+      tamanho: 15,
+    },
     {
       ...novoCampo('TEXTO', '{{unidade.cidade}}, {{certificado.dataEmissao}}.'),
       y: paisagem ? 62 : 56,
       tamanho: 13,
     },
     { ...novoCampo('ASSINATURAS'), y: paisagem ? 70 : 66 },
-    { ...novoCampo('QRCODE'), x: paisagem ? 84 : 78, y: paisagem ? 72 : 78, largura: paisagem ? 11 : 15 },
+    {
+      ...novoCampo('QRCODE'),
+      x: paisagem ? 84 : 78,
+      y: paisagem ? 72 : 78,
+      largura: paisagem ? 11 : 15,
+    },
     {
       ...novoCampo('TEXTO', 'Código {{certificado.codigo}}'),
       x: paisagem ? 76 : 66,

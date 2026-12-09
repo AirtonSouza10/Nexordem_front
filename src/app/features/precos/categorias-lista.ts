@@ -20,7 +20,8 @@ import { PrecosService } from './precos.service';
       <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon> Nova categoria</button>
     </div>
     <p class="ajuda">
-      O participante escolhe a categoria ao se inscrever num evento. Os descontos por categoria usam esta lista.
+      O participante escolhe a categoria ao se inscrever num evento. Os descontos por categoria usam
+      esta lista.
     </p>
     <ul class="cartoes" style="margin-top: 12px">
       @for (c of service.categorias(); track c.id) {
@@ -88,6 +89,8 @@ export class CategoriasLista {
         filter(Boolean),
         switchMap(() => this.service.alterarStatusCategoria(c.id, !c.ativo)),
       )
-      .subscribe(() => this.notificacao.sucesso(inativar ? 'Categoria inativada.' : 'Categoria reativada.'));
+      .subscribe(() =>
+        this.notificacao.sucesso(inativar ? 'Categoria inativada.' : 'Categoria reativada.'),
+      );
   }
 }

@@ -1,10 +1,14 @@
 <div class="cabecalho">
-  <a mat-icon-button routerLink="/modelos-email" aria-label="Voltar para os modelos"><mat-icon>arrow_back</mat-icon></a>
+  <a mat-icon-button routerLink="/modelos-email" aria-label="Voltar para os modelos"
+    ><mat-icon>arrow_back</mat-icon></a
+  >
   <h1>{{ modelo()?.nome ?? 'Novo modelo de e-mail' }}</h1>
   @if (podeEditar()) {
     <div class="botoes">
       @if (modelo() && !modelo()!.padrao) {
-        <button mat-button type="button" (click)="excluir()"><mat-icon>delete</mat-icon> Excluir</button>
+        <button mat-button type="button" (click)="excluir()">
+          <mat-icon>delete</mat-icon> Excluir
+        </button>
       }
       <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">
         <mat-icon>save</mat-icon> Salvar
@@ -18,11 +22,15 @@
 }
 
 @if (!podeEditar()) {
-  <p class="aviso"><mat-icon>lock</mat-icon> Modelo do sistema: só o administrador geral altera. Para mudar o texto
-    na sua unidade, crie um modelo com a mesma finalidade.</p>
+  <p class="aviso">
+    <mat-icon>lock</mat-icon> Modelo do sistema: só o administrador geral altera. Para mudar o texto
+    na sua unidade, crie um modelo com a mesma finalidade.
+  </p>
 }
 @if (modelo()?.padrao && podeEditar()) {
-  <p class="aviso"><mat-icon>info</mat-icon> Modelo padrão do sistema: pode ser alterado, mas não excluído.</p>
+  <p class="aviso">
+    <mat-icon>info</mat-icon> Modelo padrão do sistema: pode ser alterado, mas não excluído.
+  </p>
 }
 
 <div class="grade">
@@ -66,7 +74,13 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Assunto</mat-label>
-      <input matInput #campoAssunto formControlName="assunto" maxlength="250" (focus)="focoAssunto()" />
+      <input
+        matInput
+        #campoAssunto
+        formControlName="assunto"
+        maxlength="250"
+        (focus)="focoAssunto()"
+      />
       @if (form.controls.assunto.hasError('required')) {
         <mat-error>Informe o assunto</mat-error>
       }
@@ -126,6 +140,8 @@
     <p class="assunto-previa"><strong>Assunto:</strong> {{ p.assunto }}</p>
     <app-previa-email [html]="p.html" />
   } @else {
-    <p class="secundario">Clique em "Atualizar" para ver o e-mail como o participante vai recebê-lo.</p>
+    <p class="secundario">
+      Clique em "Atualizar" para ver o e-mail como o participante vai recebê-lo.
+    </p>
   }
 </section>

@@ -1,0 +1,192 @@
+<app-page-header
+  titulo="Identidade visual"
+  subtitulo="Logotipos do cliente usados em certificados, relatórios, e-mails e páginas públicas."
+>
+  <mat-select
+    acoes
+    class="escopo"
+    [value]="valorEscopo()"
+    (valueChange)="trocarEscopo($event)"
+    aria-label="Unidade"
+    panelWidth="auto"
+  >
+    @if (superAdmin) {
+      <mat-option [value]="0">Geral do cliente (todas as unidades)</mat-option>
+    }
+    @for (u of unidades(); track u.id) {
+      <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+    }
+  </mat-select>
+</app-page-header>
+
+<div class="aviso-escopo" role="note">
+  <mat-icon aria-hidden="true">info</mat-icon>
+  <p>
+    @if (escopo() === null) {
+      Os logotipos <strong>gerais do cliente</strong> valem para todas as unidades que não tiverem o
+      seu.
+    } @else {
+      Logotipos de <strong>{{ nomeEscopo() }}</strong>. Sem logotipo próprio, a unidade usa o da
+      unidade superior, depois o geral do cliente e, por último, o do Nexordem.
+    }
+    O logotipo do Nexordem é fixo e não muda aqui.
+  </p>
+</div>
+
+<div class="layout">
+  <div class="principal">
+    <div class="cartoes" [attr.aria-busy]="carregando()">
+      @for (c of cartoes(); track c.variante) {
+        <section class="cartao" [attr.aria-labelledby]="'titulo-' + c.variante">
+          <header>
+            <div>
+              <h2 [id]="'titulo-' + c.variante">{{ c.titulo }}</h2>
+              <p>{{ c.descricao }}</p>
+            </div>
+            @if (c.padrao) {
+              <span class="selo-padrao"
+                ><mat-icon aria-hidden="true">check_circle</mat-icon>Padrão</span
+              >
+            }
+          </header>
+
+          @if (!c.padrao && c.efetivo) {
+            <div class="herdado">
+              <div class="miniatura" [class.escuro]="c.variante === 'FUNDO_ESCURO'">
+                <img [src]="srcHerdado(c)" [alt]="'Logotipo ' + origem(c.efetivo)" />
+              </div>
+              <span>Em uso: logotipo {{ origem(c.efetivo) }}.</span>
+            </div>
+          }
+
+          <app-file-upload
+            [aceitar]="aceitar"
+            [maxBytes]="maxBytes"
+            [previewFundos]="true"
+            [urlAtual]="url(c.padrao?.url)"
+            [enviando]="enviando() === c.variante"
+            [rotulo]="
+              c.padrao
+                ? 'Arraste um novo arquivo para substituir'
+                : 'Arraste o logotipo ou clique para escolher'
+            "
+            dica="SVG (recomendado), PNG, JPG ou WEBP até 2 MB"
+            (selecionado)="enviar(c.variante, $event)"
+            (removido)="c.padrao && remover(c.padrao)"
+          />
+
+          @if (c.padrao; as p) {
+            <p class="detalhes">
+              {{ p.nome }} · {{ p.formato }}
+              @if (p.larguraPx) {
+                · {{ p.larguraPx }}×{{ p.alturaPx }} px
+              }
+            </p>
+          }
+
+          @if (c.outros.length) {
+            <div class="outros">
+              <h3>Outras versões</h3>
+              @for (o of c.outros; track o.id) {
+                <div class="outro">
+                  <div class="miniatura pequena" [class.escuro]="c.variante === 'FUNDO_ESCURO'">
+                    <img [src]="url(o.url)" [alt]="o.nome" />
+                  </div>
+                  <span class="nome">{{ o.nome }}</span>
+                  <button mat-button type="button" (click)="definirPadrao(o)">
+                    Definir como padrão
+                  </button>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    (click)="remover(o)"
+                    [attr.aria-label]="'Remover ' + o.nome"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <section class="cartao parceiros" aria-labelledby="titulo-parceiros">
+      <header>
+        <div>
+          <h2 id="titulo-parceiros">Parceiros e apoiadores</h2>
+          <p>Vários logotipos, para certificados e páginas de eventos.</p>
+        </div>
+      </header>
+      <div class="grade-parceiros">
+        @for (p of parceiros(); track p.id) {
+          <div class="parceiro">
+            <div class="miniatura"><img [src]="url(p.url)" [alt]="'Logotipo de ' + p.nome" /></div>
+            <span class="nome">{{ p.nome }}</span>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="remover(p)"
+              [attr.aria-label]="'Remover ' + p.nome"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+        @for (p of parceirosHerdados(); track p.logotipoId) {
+          <div
+            class="parceiro herdado-parceiro"
+            matTooltip="Herdado: cadastre parceiros aqui para substituir"
+          >
+            <div class="miniatura"><img [src]="url(p.url)" [alt]="'Logotipo de ' + p.nome" /></div>
+            <span class="nome">{{ p.nome }} <small>(herdado)</small></span>
+          </div>
+        }
+      </div>
+      @if (!parceiros().length && !parceirosHerdados().length && !carregando()) {
+        <app-empty-state
+          [compacto]="true"
+          icone="handshake"
+          titulo="Nenhum parceiro"
+          descricao="Envie os logotipos de quem apoia os eventos desta unidade."
+        />
+      }
+      <app-file-upload
+        [aceitar]="aceitar"
+        [maxBytes]="maxBytes"
+        [enviando]="enviando() === 'PARCEIRO'"
+        rotulo="Adicionar logotipo de parceiro"
+        dica="Use o nome do arquivo com o nome do parceiro"
+        (selecionado)="enviar('PARCEIRO', $event)"
+      />
+    </section>
+  </div>
+
+  <aside class="lateral">
+    <section class="cartao">
+      <h2>Pré-visualização</h2>
+      <app-previa-identidade [efetivos]="efetivos()" [nomeUnidade]="nomeEscopo()" />
+    </section>
+    <section class="cartao orientacoes">
+      <h2>Orientações</h2>
+      <ul>
+        <li>
+          <strong>Prefira SVG:</strong> fica nítido em qualquer tamanho, inclusive na impressão.
+        </li>
+        <li>
+          Para PNG/JPG, use ao menos <strong>600 px de largura</strong> (símbolo: 256 px) e fundo
+          transparente.
+        </li>
+        <li>
+          Logotipo horizontal: proporção ideal entre <strong>3:1 e 4:1</strong>. Símbolo: quadrado.
+        </li>
+        <li>
+          Envie uma versão clara em “Para fundo escuro”; sem ela, o principal aparece num fundo
+          claro.
+        </li>
+        <li>Por segurança, scripts e links externos são removidos dos arquivos SVG.</li>
+      </ul>
+    </section>
+  </aside>
+</div>

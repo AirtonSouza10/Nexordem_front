@@ -1,6 +1,11 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -167,7 +172,11 @@ export class ModeloEmailEditor {
     }
     this.gerandoPrevia.set(true);
     this.service
-      .previa({ assunto: v.assunto, corpoHtml: v.corpoHtml, codigoInscricao: this.codigoInscricao.trim() || null })
+      .previa({
+        assunto: v.assunto,
+        corpoHtml: v.corpoHtml,
+        codigoInscricao: this.codigoInscricao.trim() || null,
+      })
       .subscribe({
         next: (p) => {
           this.previa.set(p);

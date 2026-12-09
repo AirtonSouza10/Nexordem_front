@@ -3,7 +3,12 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -48,14 +53,33 @@ export interface DadosIntegrante {
   ],
   templateUrl: './integrante-dialog.html',
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; min-width: min(500px, 82vw); padding-top: 8px; }
-    .pessoa {
-      display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px;
-      border-radius: 12px; background: var(--mat-sys-surface-container);
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: min(500px, 82vw);
+      padding-top: 8px;
     }
-    .pessoa div { flex: 1; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .nova { align-self: flex-start; margin-bottom: 8px; }
+    .pessoa {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--mat-sys-surface-container);
+    }
+    .pessoa div {
+      flex: 1;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .nova {
+      align-self: flex-start;
+      margin-bottom: 8px;
+    }
   `,
 })
 export class IntegranteDialog {
@@ -73,7 +97,12 @@ export class IntegranteDialog {
   protected readonly edicao = !!this.dados.vinculo;
   protected readonly salvando = signal(false);
 
-  protected readonly pessoa = signal<{ id: number; nome: string; tipo: TipoPessoa; doc: string } | null>(
+  protected readonly pessoa = signal<{
+    id: number;
+    nome: string;
+    tipo: TipoPessoa;
+    doc: string;
+  } | null>(
     this.dados.vinculo
       ? {
           id: this.dados.vinculo.pessoaId,
@@ -100,7 +129,10 @@ export class IntegranteDialog {
   );
 
   protected readonly form = inject(FormBuilder).group({
-    cargo: [this.dados.vinculo?.cargo ?? this.dados.cargoSugerido ?? (null as Cargo | null), Validators.required],
+    cargo: [
+      this.dados.vinculo?.cargo ?? this.dados.cargoSugerido ?? (null as Cargo | null),
+      Validators.required,
+    ],
     statusContato: [this.dados.vinculo?.statusContato ?? ('SEM_MARCACAO' as StatusContato)],
     observacoes: [this.dados.vinculo?.observacoes ?? ''],
   });
@@ -109,7 +141,9 @@ export class IntegranteDialog {
   protected readonly cargos = computed(() => {
     const p = this.pessoa();
     if (!p) return [] as Cargo[];
-    const ocupados = new Set(this.dados.cargosOcupados.filter((c) => c !== this.dados.vinculo?.cargo));
+    const ocupados = new Set(
+      this.dados.cargosOcupados.filter((c) => c !== this.dados.vinculo?.cargo),
+    );
     return this.tipos.cargos(p.tipo).filter((c) => !ocupados.has(c));
   });
 
@@ -122,10 +156,14 @@ export class IntegranteDialog {
       .subscribe((p) => this.escolher(p));
   }
 
-  exibir = (p: PessoaResumo | string | null): string => (p && typeof p === 'object' ? p.nomeCompleto : (p ?? ''));
+  exibir = (p: PessoaResumo | string | null): string =>
+    p && typeof p === 'object' ? p.nomeCompleto : (p ?? '');
 
   documento(p: { oabNumero: string | null; oabUf: string; cpfMascarado: string | null }): string {
-    return [p.oabNumero ? `OAB ${p.oabNumero}/${p.oabUf}` : null, p.cpfMascarado ? `CPF ${p.cpfMascarado}` : null]
+    return [
+      p.oabNumero ? `OAB ${p.oabNumero}/${p.oabUf}` : null,
+      p.cpfMascarado ? `CPF ${p.cpfMascarado}` : null,
+    ]
       .filter(Boolean)
       .join(' · ');
   }
@@ -161,14 +199,20 @@ export class IntegranteDialog {
       return;
     }
     const v = this.form.getRawValue();
-    const corpo = { cargo: v.cargo!, statusContato: v.statusContato, observacoes: v.observacoes?.trim() || null };
+    const corpo = {
+      cargo: v.cargo!,
+      statusContato: v.statusContato,
+      observacoes: v.observacoes?.trim() || null,
+    };
     this.salvando.set(true);
     const req = this.dados.vinculo
       ? this.service.atualizarVinculo(this.dados.vinculo.id, corpo)
       : this.service.adicionarIntegrante(this.dados.comissao.id, { pessoaId: p.id, ...corpo });
     req.subscribe({
       next: (r) => {
-        this.notificacao.sucesso(this.dados.vinculo ? 'Integrante atualizado.' : 'Integrante adicionado.');
+        this.notificacao.sucesso(
+          this.dados.vinculo ? 'Integrante atualizado.' : 'Integrante adicionado.',
+        );
         this.ref.close(r);
       },
       error: () => this.salvando.set(false),

@@ -32,7 +32,15 @@ export interface DadosDetalhe {
 /** Detalhe de uma inscricao: dados, valor, respostas, comprovante, pagamentos e acoes. */
 @Component({
   selector: 'app-inscricao-detalhe-dialog',
-  imports: [CurrencyPipe, DatePipe, RouterLink, MatDialogModule, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+    MatDialogModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+  ],
   template: `
     @if (ocupado()) {
       <mat-progress-bar mode="indeterminate" />
@@ -42,8 +50,10 @@ export interface DadosDetalhe {
       <mat-dialog-content class="conteudo">
         <div class="topo">
           <span class="st-insc" [class]="'st-insc st-' + i.status">{{ nomeStatus[i.status] }}</span>
-          <span class="secundario">{{ i.codigo }} · {{ nomeOrigem[i.origem] }} ·
-            {{ i.dataInscricao | date: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="secundario"
+            >{{ i.codigo }} · {{ nomeOrigem[i.origem] }} ·
+            {{ i.dataInscricao | date: 'dd/MM/yyyy HH:mm' }}</span
+          >
         </div>
         @if (i.motivoCancelamento) {
           <p class="aviso">Motivo: {{ i.motivoCancelamento }}</p>
@@ -52,13 +62,18 @@ export interface DadosDetalhe {
         <section>
           <h3>Participante</h3>
           <dl>
-            <dt>CPF</dt><dd>{{ cpf(i.cpf) }}</dd>
+            <dt>CPF</dt>
+            <dd>{{ cpf(i.cpf) }}</dd>
             @if (i.oab) {
-              <dt>OAB</dt><dd>{{ i.oab }}</dd>
+              <dt>OAB</dt>
+              <dd>{{ i.oab }}</dd>
             }
-            <dt>E-mail</dt><dd>{{ i.email || '—' }}</dd>
-            <dt>Telefone</dt><dd>{{ i.telefone ? tel(i.telefone) : '—' }}</dd>
-            <dt>Categoria</dt><dd>{{ i.categoriaNome }}</dd>
+            <dt>E-mail</dt>
+            <dd>{{ i.email || '—' }}</dd>
+            <dt>Telefone</dt>
+            <dd>{{ i.telefone ? tel(i.telefone) : '—' }}</dd>
+            <dt>Categoria</dt>
+            <dd>{{ i.categoriaNome }}</dd>
           </dl>
           <a mat-button [routerLink]="['/pessoas', i.pessoaId]" mat-dialog-close>
             <mat-icon>person</mat-icon> Ver ficha da pessoa
@@ -68,11 +83,16 @@ export interface DadosDetalhe {
         <section>
           <h3>Valor</h3>
           <div class="valores">
-            <span>{{ i.loteNome ? i.loteNome : 'Valor base' }}</span><span>{{ i.valorBase | currency: 'BRL' }}</span>
+            <span>{{ i.loteNome ? i.loteNome : 'Valor base' }}</span><span>{{
+              i.valorBase | currency: 'BRL'
+            }}</span>
             @for (d of i.descontos; track d.regraId) {
-              <span class="secundario">{{ d.nome }}</span><span class="secundario">− {{ d.valorDesconto | currency: 'BRL' }}</span>
+              <span class="secundario">{{ d.nome }}</span><span class="secundario"
+                >− {{ d.valorDesconto | currency: 'BRL' }}</span
+              >
             }
-            <strong>Total</strong><strong>{{ i.isento ? 'Isento' : (i.valorFinal | currency: 'BRL') }}</strong>
+            <strong>Total</strong
+            ><strong>{{ i.isento ? 'Isento' : (i.valorFinal | currency: 'BRL') }}</strong>
           </div>
           @if (i.cupomInformado) {
             <p class="secundario">Cupom informado: {{ i.cupomInformado }}</p>
@@ -84,9 +104,13 @@ export interface DadosDetalhe {
             <h3>Comprovante de categoria</h3>
             <p>
               @if (i.comprovanteStatus) {
-                <span class="chip" [class.ok]="i.comprovanteStatus === 'APROVADO'"
-                      [class.alerta]="i.comprovanteStatus === 'PENDENTE'"
-                      [class.perigo]="i.comprovanteStatus === 'RECUSADO'">{{ nomeComprovante[i.comprovanteStatus] }}</span>
+                <span
+                  class="chip"
+                  [class.ok]="i.comprovanteStatus === 'APROVADO'"
+                  [class.alerta]="i.comprovanteStatus === 'PENDENTE'"
+                  [class.perigo]="i.comprovanteStatus === 'RECUSADO'"
+                  >{{ nomeComprovante[i.comprovanteStatus] }}</span
+                >
               } @else {
                 <span class="chip alerta">Ainda não enviado</span>
               }
@@ -96,17 +120,30 @@ export interface DadosDetalhe {
             </p>
             <div class="botoes">
               @if (i.temComprovante) {
-                <button mat-stroked-button (click)="verComprovante()"><mat-icon>visibility</mat-icon> Ver</button>
+                <button mat-stroked-button (click)="verComprovante()">
+                  <mat-icon>visibility</mat-icon> Ver
+                </button>
               }
               @if (podeAgir() && ativa()) {
                 @if (i.comprovanteStatus !== 'APROVADO') {
-                  <button mat-flat-button (click)="aprovarComprovante()"><mat-icon>check</mat-icon> Aprovar</button>
+                  <button mat-flat-button (click)="aprovarComprovante()">
+                    <mat-icon>check</mat-icon> Aprovar
+                  </button>
                   @if (i.temComprovante) {
-                    <button mat-stroked-button (click)="recusarComprovante()"><mat-icon>close</mat-icon> Recusar</button>
+                    <button mat-stroked-button (click)="recusarComprovante()">
+                      <mat-icon>close</mat-icon> Recusar
+                    </button>
                   }
-                  <button mat-button (click)="entrada.click()"><mat-icon>upload</mat-icon> Anexar</button>
-                  <input #entrada type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
-                         (change)="anexar($event)" />
+                  <button mat-button (click)="entrada.click()">
+                    <mat-icon>upload</mat-icon> Anexar
+                  </button>
+                  <input
+                    #entrada
+                    type="file"
+                    hidden
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                    (change)="anexar($event)"
+                  />
                 }
               }
             </div>
@@ -118,7 +155,9 @@ export interface DadosDetalhe {
             <div class="titulo-secao">
               <h3>Pagamentos</h3>
               @if (podeAgir() && ativa() && i.status !== 'LISTA_ESPERA' && i.valorFinal > 0) {
-                <button mat-stroked-button (click)="registrarPagamento()"><mat-icon>add</mat-icon> Registrar</button>
+                <button mat-stroked-button (click)="registrarPagamento()">
+                  <mat-icon>add</mat-icon> Registrar
+                </button>
               }
             </div>
             <ul class="pagamentos">
@@ -135,17 +174,28 @@ export interface DadosDetalhe {
                       <span class="secundario">{{ p.observacao }}</span>
                     }
                   </div>
-                  <span class="chip" [class.ok]="p.status === 'CONFIRMADO'" [class.alerta]="p.status === 'PENDENTE'"
-                        [class.perigo]="p.status === 'ESTORNADO' || p.status === 'CANCELADO'">{{ nomePagamento[p.status] }}</span>
+                  <span
+                    class="chip"
+                    [class.ok]="p.status === 'CONFIRMADO'"
+                    [class.alerta]="p.status === 'PENDENTE'"
+                    [class.perigo]="p.status === 'ESTORNADO' || p.status === 'CANCELADO'"
+                    >{{ nomePagamento[p.status] }}</span
+                  >
                   <div class="botoes">
                     @if (p.temComprovante) {
-                      <button mat-icon-button aria-label="Ver comprovante" (click)="verPagamento(p)">
+                      <button
+                        mat-icon-button
+                        aria-label="Ver comprovante"
+                        (click)="verPagamento(p)"
+                      >
                         <mat-icon>receipt_long</mat-icon>
                       </button>
                     }
                     @if (podeAgir()) {
                       @if (p.status === 'PENDENTE') {
-                        <button mat-flat-button (click)="pagamento(p, 'confirmar')">Confirmar</button>
+                        <button mat-flat-button (click)="pagamento(p, 'confirmar')">
+                          Confirmar
+                        </button>
                         <button mat-button (click)="pagamento(p, 'recusar')">Recusar</button>
                       }
                       @if (p.status === 'CONFIRMADO') {
@@ -166,22 +216,29 @@ export interface DadosDetalhe {
             <h3>Respostas do formulário</h3>
             <dl>
               @for (r of i.respostas; track r.perguntaId) {
-                <dt>{{ r.pergunta }}</dt><dd>{{ r.resposta }}</dd>
+                <dt>{{ r.pergunta }}</dt>
+                <dd>{{ r.resposta }}</dd>
               }
             </dl>
           </section>
         }
 
         @if (i.aceiteLgpd) {
-          <p class="secundario">Aceitou o uso dos dados (LGPD) em {{ i.dataAceite | date: 'dd/MM/yyyy HH:mm' }}.</p>
+          <p class="secundario">
+            Aceitou o uso dos dados (LGPD) em {{ i.dataAceite | date: 'dd/MM/yyyy HH:mm' }}.
+          </p>
         }
       </mat-dialog-content>
       <mat-dialog-actions>
         @if (podeAgir() && ativa()) {
           @if (i.status === 'LISTA_ESPERA') {
-            <button mat-button (click)="promover()"><mat-icon>upgrade</mat-icon> Tirar da lista</button>
+            <button mat-button (click)="promover()">
+              <mat-icon>upgrade</mat-icon> Tirar da lista
+            </button>
           }
-          <button mat-button class="texto-perigo" (click)="encerrar('cancelar')">Cancelar inscrição</button>
+          <button mat-button class="texto-perigo" (click)="encerrar('cancelar')">
+            Cancelar inscrição
+          </button>
           <button mat-button class="texto-perigo" (click)="encerrar('recusar')">Recusar</button>
         }
         <span class="espaco"></span>
@@ -193,24 +250,91 @@ export interface DadosDetalhe {
   `,
   styleUrl: './inscricoes-evento.scss',
   styles: `
-    .conteudo { width: min(640px, 86vw); overflow-wrap: anywhere; }
-    .topo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    section { margin-top: 16px; }
-    h3 { font: var(--mat-sys-title-small); color: var(--mat-sys-primary); margin: 0 0 8px; }
-    dl { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 4px 12px; margin: 0; }
-    dt { color: var(--mat-sys-on-surface-variant); }
-    dd { margin: 0; }
-    .valores { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; max-width: 420px; }
-    .titulo-secao { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .botoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pagamentos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .pagamentos li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px;
-      border: 1px solid var(--mat-sys-outline-variant); border-radius: 12px; }
-    .pagamentos .corpo { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
-    .aviso { color: var(--mat-sys-error); margin: 8px 0 0; }
-    .espaco { flex: 1; }
-    .texto-perigo { color: var(--mat-sys-error); }
-    mat-dialog-actions { flex-wrap: wrap; }
+    .conteudo {
+      width: min(640px, 86vw);
+      overflow-wrap: anywhere;
+    }
+    .topo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    section {
+      margin-top: 16px;
+    }
+    h3 {
+      font: var(--mat-sys-title-small);
+      color: var(--mat-sys-primary);
+      margin: 0 0 8px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(90px, max-content) 1fr;
+      gap: 4px 12px;
+      margin: 0;
+    }
+    dt {
+      color: var(--mat-sys-on-surface-variant);
+    }
+    dd {
+      margin: 0;
+    }
+    .valores {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      max-width: 420px;
+    }
+    .titulo-secao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .botoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pagamentos {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pagamentos li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 12px;
+    }
+    .pagamentos .corpo {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .aviso {
+      color: var(--mat-sys-error);
+      margin: 8px 0 0;
+    }
+    .espaco {
+      flex: 1;
+    }
+    .texto-perigo {
+      color: var(--mat-sys-error);
+    }
+    mat-dialog-actions {
+      flex-wrap: wrap;
+    }
   `,
 })
 export class InscricaoDetalheDialog {
@@ -237,7 +361,9 @@ export class InscricaoDetalheDialog {
   });
 
   constructor() {
-    this.service.buscar(this.dados.eventoId, this.dados.inscricaoId).subscribe((i) => this.i.set(i));
+    this.service
+      .buscar(this.dados.eventoId, this.dados.inscricaoId)
+      .subscribe((i) => this.i.set(i));
   }
 
   private executar(req: Observable<InscricaoEvento>, mensagem: string): void {
@@ -262,15 +388,24 @@ export class InscricaoDetalheDialog {
 
   aprovarComprovante(): void {
     const i = this.i()!;
-    this.executar(this.service.acao(i.eventoId, i.id, 'comprovante/aprovar'), 'Comprovante aprovado.');
+    this.executar(
+      this.service.acao(i.eventoId, i.id, 'comprovante/aprovar'),
+      'Comprovante aprovado.',
+    );
   }
 
   recusarComprovante(): void {
     const i = this.i()!;
-    this.motivo('Recusar comprovante', 'O participante verá o motivo e poderá enviar outro.', 'Recusar')
-      .subscribe((m) =>
-        this.executar(this.service.acao(i.eventoId, i.id, 'comprovante/recusar', m), 'Comprovante recusado.'),
-      );
+    this.motivo(
+      'Recusar comprovante',
+      'O participante verá o motivo e poderá enviar outro.',
+      'Recusar',
+    ).subscribe((m) =>
+      this.executar(
+        this.service.acao(i.eventoId, i.id, 'comprovante/recusar', m),
+        'Comprovante recusado.',
+      ),
+    );
   }
 
   anexar(ev: Event): void {
@@ -278,7 +413,11 @@ export class InscricaoDetalheDialog {
     const arquivo = input.files?.[0];
     input.value = '';
     const i = this.i()!;
-    if (arquivo) this.executar(this.service.anexarComprovante(i.eventoId, i.id, arquivo), 'Comprovante anexado.');
+    if (arquivo)
+      this.executar(
+        this.service.anexarComprovante(i.eventoId, i.id, arquivo),
+        'Comprovante anexado.',
+      );
   }
 
   verComprovante(): void {
@@ -305,14 +444,31 @@ export class InscricaoDetalheDialog {
   pagamento(p: Pagamento, acao: 'confirmar' | 'recusar' | 'estornar'): void {
     const i = this.i()!;
     if (acao === 'confirmar') {
-      this.executar(this.service.acaoPagamento(i.eventoId, i.id, p.id, 'confirmar'), 'Pagamento confirmado.');
+      this.executar(
+        this.service.acaoPagamento(i.eventoId, i.id, p.id, 'confirmar'),
+        'Pagamento confirmado.',
+      );
     } else if (acao === 'recusar') {
-      this.motivo('Recusar pagamento', 'O comprovante enviado não confere? Diga o motivo.', 'Recusar').subscribe((m) =>
-        this.executar(this.service.acaoPagamento(i.eventoId, i.id, p.id, 'recusar', m), 'Pagamento recusado.'),
+      this.motivo(
+        'Recusar pagamento',
+        'O comprovante enviado não confere? Diga o motivo.',
+        'Recusar',
+      ).subscribe((m) =>
+        this.executar(
+          this.service.acaoPagamento(i.eventoId, i.id, p.id, 'recusar', m),
+          'Pagamento recusado.',
+        ),
       );
     } else {
-      this.motivo('Estornar pagamento', 'A inscrição volta a aguardar pagamento.', 'Estornar').subscribe((m) =>
-        this.executar(this.service.acaoPagamento(i.eventoId, i.id, p.id, 'estornar', m), 'Pagamento estornado.'),
+      this.motivo(
+        'Estornar pagamento',
+        'A inscrição volta a aguardar pagamento.',
+        'Estornar',
+      ).subscribe((m) =>
+        this.executar(
+          this.service.acaoPagamento(i.eventoId, i.id, p.id, 'estornar', m),
+          'Pagamento estornado.',
+        ),
       );
     }
   }
@@ -345,7 +501,11 @@ export class InscricaoDetalheDialog {
   encerrar(acao: 'cancelar' | 'recusar'): void {
     const i = this.i()!;
     const titulo = acao === 'cancelar' ? 'Cancelar inscrição' : 'Recusar inscrição';
-    this.motivo(titulo, `${i.nome} (${i.codigo}). A vaga é liberada para a lista de espera.`, titulo).subscribe((m) =>
+    this.motivo(
+      titulo,
+      `${i.nome} (${i.codigo}). A vaga é liberada para a lista de espera.`,
+      titulo,
+    ).subscribe((m) =>
       this.executar(
         this.service.acao(i.eventoId, i.id, acao, m),
         acao === 'cancelar' ? 'Inscrição cancelada.' : 'Inscrição recusada.',

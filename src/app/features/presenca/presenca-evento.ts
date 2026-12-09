@@ -71,9 +71,13 @@ export class PresencaEvento {
     const p = this.painel();
     return !!p && p.papel !== 'CHECKIN' && p.aceitaCheckin;
   });
-  protected readonly sessao = computed(() => this.painel()?.sessoes.find((s) => s.id === this.sessaoId()) ?? null);
+  protected readonly sessao = computed(
+    () => this.painel()?.sessoes.find((s) => s.id === this.sessaoId()) ?? null,
+  );
   protected readonly todosDaPagina = computed(() => {
-    const ids = this.lista().filter((p) => p.status === 'CONFIRMADA').map((p) => p.inscricaoId);
+    const ids = this.lista()
+      .filter((p) => p.status === 'CONFIRMADA')
+      .map((p) => p.inscricaoId);
     return ids.length > 0 && ids.every((id) => this.selecionados().has(id));
   });
 
@@ -146,7 +150,9 @@ export class PresencaEvento {
   }
 
   protected alternarPagina(marcado: boolean): void {
-    const ids = this.lista().filter((p) => p.status === 'CONFIRMADA').map((p) => p.inscricaoId);
+    const ids = this.lista()
+      .filter((p) => p.status === 'CONFIRMADA')
+      .map((p) => p.inscricaoId);
     this.selecionados.update((s) => {
       const n = new Set(s);
       ids.forEach((id) => (marcado ? n.add(id) : n.delete(id)));
@@ -158,17 +164,20 @@ export class PresencaEvento {
     const ids = [...this.selecionados()];
     if (!ids.length) return;
     this.salvando.set(true);
-    this.service.lote(this.eventoId, { sessaoId: this.sessaoId(), inscricaoIds: ids, presente }).subscribe({
-      next: (r) => {
-        this.salvando.set(false);
-        this.selecionados.set(new Set());
-        const ok = `${r.processados.length} presença(s) ${presente ? 'marcada(s)' : 'removida(s)'}.`;
-        if (r.falhas.length) this.notificacao.aviso(`${ok} ${r.falhas.length} não puderam ser alteradas.`);
-        else this.notificacao.sucesso(ok);
-        this.recarregarTudo();
-      },
-      error: () => this.salvando.set(false),
-    });
+    this.service
+      .lote(this.eventoId, { sessaoId: this.sessaoId(), inscricaoIds: ids, presente })
+      .subscribe({
+        next: (r) => {
+          this.salvando.set(false);
+          this.selecionados.set(new Set());
+          const ok = `${r.processados.length} presença(s) ${presente ? 'marcada(s)' : 'removida(s)'}.`;
+          if (r.falhas.length)
+            this.notificacao.aviso(`${ok} ${r.falhas.length} não puderam ser alteradas.`);
+          else this.notificacao.sucesso(ok);
+          this.recarregarTudo();
+        },
+        error: () => this.salvando.set(false),
+      });
   }
 
   protected desfazer(p: ParticipantePresenca): void {

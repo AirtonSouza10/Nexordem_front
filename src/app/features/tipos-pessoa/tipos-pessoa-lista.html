@@ -1,8 +1,6 @@
 <div class="cabecalho">
   <h1>Tipos de pessoa</h1>
-  <button mat-flat-button (click)="abrirFormulario()">
-    <mat-icon>add</mat-icon> Novo tipo
-  </button>
+  <button mat-flat-button (click)="abrirFormulario()"><mat-icon>add</mat-icon> Novo tipo</button>
 </div>
 
 <div class="tabela-container">
@@ -12,13 +10,17 @@
       <td mat-cell *matCellDef="let t">
         {{ t.nome }}
         @if (t.sistema) {
-          <span class="chip" matTooltip="Tipo padrão do sistema: não pode ser inativado">Padrão</span>
+          <span class="chip" matTooltip="Tipo padrão do sistema: não pode ser inativado"
+            >Padrão</span
+          >
         }
       </td>
     </ng-container>
     <ng-container matColumnDef="cargoPadrao">
       <th mat-header-cell *matHeaderCellDef>Participa como</th>
-      <td mat-cell *matCellDef="let t">{{ nomeCargo[t.cargoPadrao] }}{{ t.exigeOab ? ' (exige OAB)' : '' }}</td>
+      <td mat-cell *matCellDef="let t">
+        {{ nomeCargo[t.cargoPadrao] }}{{ t.exigeOab ? ' (exige OAB)' : '' }}
+      </td>
     </ng-container>
     <ng-container matColumnDef="permiteDiretoria">
       <th mat-header-cell *matHeaderCellDef>Diretoria</th>
@@ -41,7 +43,12 @@
     <ng-container matColumnDef="acoes">
       <th mat-header-cell *matHeaderCellDef class="acoes"></th>
       <td mat-cell *matCellDef="let t" class="acoes">
-        <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(t)" aria-label="Editar">
+        <button
+          mat-icon-button
+          matTooltip="Editar"
+          (click)="abrirFormulario(t)"
+          aria-label="Editar"
+        >
           <mat-icon>edit</mat-icon>
         </button>
         @if (!t.sistema) {

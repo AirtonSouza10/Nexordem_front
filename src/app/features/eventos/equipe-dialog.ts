@@ -3,14 +3,28 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { catchError, combineLatest, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  debounceTime,
+  filter,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 import { PessoaResumo } from '../../core/models/comissoes.models';
 import {
   EquipeRequest,
@@ -80,7 +94,9 @@ interface PessoaEscolhida {
               @for (s of sugestoes(); track s.id) {
                 <mat-option [value]="s">
                   <div>{{ s.nomeCompleto }}</div>
-                  <small class="secundario">{{ s.tipoNome }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small>
+                  <small class="secundario"
+                    >{{ s.tipoNome }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small
+                  >
                 </mat-option>
               }
             </mat-autocomplete>
@@ -127,26 +143,55 @@ interface PessoaEscolhida {
             <mat-label>Minicurrículo</mat-label>
             <textarea matInput formControlName="miniCurriculo" rows="4" maxlength="5000"></textarea>
           </mat-form-field>
-          <mat-slide-toggle formControlName="exibirNaPaginaPublica">Mostrar na página pública do evento</mat-slide-toggle>
+          <mat-slide-toggle formControlName="exibirNaPaginaPublica"
+            >Mostrar na página pública do evento</mat-slide-toggle
+          >
         </form>
       </div>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-equipe" [disabled]="salvando() || !pessoa()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-equipe" [disabled]="salvando() || !pessoa()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(560px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 200px; }
-    .pessoa {
-      display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px;
-      border-radius: 12px; background: var(--mat-sys-surface-container);
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(560px, 82vw);
+      padding-top: 8px;
     }
-    .pessoa div { flex: 1; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .nova { align-self: flex-start; margin-bottom: 8px; }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 200px;
+    }
+    .pessoa {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--mat-sys-surface-container);
+    }
+    .pessoa div {
+      flex: 1;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .nova {
+      align-self: flex-start;
+      margin-bottom: 8px;
+    }
   `,
 })
 export class EquipeDialog {
@@ -181,7 +226,9 @@ export class EquipeDialog {
       switchMap((t) => {
         if (t.length < 2) return of([] as PessoaResumo[]);
         const digitos = t.replace(/\D/g, '');
-        const porNome = this.pessoas.listar({ termo: t, ativo: true, size: 10 }).pipe(map((p) => p.content));
+        const porNome = this.pessoas
+          .listar({ termo: t, ativo: true, size: 10 })
+          .pipe(map((p) => p.content));
         // documento exato procura em todo o cadastro (palestrantes de outras unidades)
         const porDoc =
           digitos.length === 11
@@ -190,7 +237,9 @@ export class EquipeDialog {
               ? this.pessoas.porDocumento({ oabNumero: digitos })
               : of(null);
         return combineLatest([porNome, porDoc.pipe(catchError(() => of(null)))]).pipe(
-          map(([lista, exata]) => (exata && !lista.some((p) => p.id === exata.id) ? [exata, ...lista] : lista)),
+          map(([lista, exata]) =>
+            exata && !lista.some((p) => p.id === exata.id) ? [exata, ...lista] : lista,
+          ),
         );
       }),
     ),
@@ -198,7 +247,10 @@ export class EquipeDialog {
   );
 
   protected readonly form = inject(FormBuilder).group({
-    funcao: [this.m?.funcao ?? this.dados.funcaoSugerida ?? ('PALESTRANTE' as FuncaoEquipe), Validators.required],
+    funcao: [
+      this.m?.funcao ?? this.dados.funcaoSugerida ?? ('PALESTRANTE' as FuncaoEquipe),
+      Validators.required,
+    ],
     funcaoDescricao: [this.m?.funcaoDescricao ?? ''],
     sessaoId: [this.m?.sessaoId ?? (null as number | null)],
     miniCurriculo: [this.m?.miniCurriculo ?? ''],
@@ -214,16 +266,24 @@ export class EquipeDialog {
       .subscribe((p) => this.escolher(p));
   }
 
-  exibir = (p: PessoaResumo | string | null): string => (p && typeof p === 'object' ? p.nomeCompleto : (p ?? ''));
+  exibir = (p: PessoaResumo | string | null): string =>
+    p && typeof p === 'object' ? p.nomeCompleto : (p ?? '');
 
   documento(p: { oabNumero: string | null; oabUf: string; cpfMascarado: string | null }): string {
-    return [p.oabNumero ? `OAB ${p.oabNumero}/${p.oabUf}` : null, p.cpfMascarado ? `CPF ${p.cpfMascarado}` : null]
+    return [
+      p.oabNumero ? `OAB ${p.oabNumero}/${p.oabUf}` : null,
+      p.cpfMascarado ? `CPF ${p.cpfMascarado}` : null,
+    ]
       .filter(Boolean)
       .join(' · ');
   }
 
   escolher(p: PessoaResumo): void {
-    this.pessoa.set({ id: p.id, nome: p.nomeCompleto, doc: [p.tipoNome, this.documento(p)].filter(Boolean).join(' · ') });
+    this.pessoa.set({
+      id: p.id,
+      nome: p.nomeCompleto,
+      doc: [p.tipoNome, this.documento(p)].filter(Boolean).join(' · '),
+    });
   }
 
   trocar(): void {
@@ -260,10 +320,14 @@ export class EquipeDialog {
     };
     this.salvando.set(true);
     const id = this.dados.evento.id;
-    const req = this.m ? this.service.atualizarEquipe(id, this.m.id, corpo) : this.service.adicionarEquipe(id, corpo);
+    const req = this.m
+      ? this.service.atualizarEquipe(id, this.m.id, corpo)
+      : this.service.adicionarEquipe(id, corpo);
     req.subscribe({
       next: (r) => {
-        this.notificacao.sucesso(this.m ? 'Integrante atualizado.' : 'Integrante adicionado à equipe.');
+        this.notificacao.sucesso(
+          this.m ? 'Integrante atualizado.' : 'Integrante adicionado à equipe.',
+        );
         this.ref.close(r);
       },
       error: () => this.salvando.set(false),

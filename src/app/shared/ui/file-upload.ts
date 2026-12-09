@@ -88,6 +88,13 @@ export class FileUpload implements OnDestroy {
     input.value = '';
   }
 
+  /** Volta ao estado inicial (sem arquivo local); a pre-visualizacao passa a ser a de urlAtual. */
+  limpar(): void {
+    this.limparUrl();
+    this.arquivo.set(null);
+    this.erro.set(null);
+  }
+
   protected remover(): void {
     this.limparUrl();
     this.arquivo.set(null);

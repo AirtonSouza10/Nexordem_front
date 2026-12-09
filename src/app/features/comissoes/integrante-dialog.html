@@ -24,7 +24,9 @@
           @for (s of sugestoes(); track s.id) {
             <mat-option [value]="s">
               <div>{{ s.nomeCompleto }}</div>
-              <small class="secundario">{{ s.tipoNome }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small>
+              <small class="secundario"
+                >{{ s.tipoNome }}{{ documento(s) ? ' · ' + documento(s) : '' }}</small
+              >
             </mat-option>
           }
         </mat-autocomplete>
@@ -65,5 +67,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close type="button">Cancelar</button>
-  <button mat-flat-button type="submit" form="form-integrante" [disabled]="salvando() || !pessoa()">Salvar</button>
+  <button mat-flat-button type="submit" form="form-integrante" [disabled]="salvando() || !pessoa()">
+    Salvar
+  </button>
 </mat-dialog-actions>

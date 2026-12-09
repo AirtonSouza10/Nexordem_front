@@ -27,7 +27,15 @@ interface Indicador {
 /** Painel do evento: indicadores, atalhos e relatorios (com exportacao .xlsx). */
 @Component({
   selector: 'app-painel-evento',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './painel-evento.html',
   styleUrls: ['./painel-evento.scss', './painel-evento-relatorios.scss'],
 })

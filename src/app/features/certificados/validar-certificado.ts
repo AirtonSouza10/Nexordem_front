@@ -33,13 +33,24 @@ import { CertificadosService } from './certificados.service';
     <main class="conteudo estreito">
       <h1>Validar certificado</h1>
       <form class="painel consulta" (ngSubmit)="buscar()">
-        <p class="secundario">Digite o código impresso no certificado (ex.: 8F2K-91QX-7TZ3) ou leia o QR code.</p>
+        <p class="secundario">
+          Digite o código impresso no certificado (ex.: 8F2K-91QX-7TZ3) ou leia o QR code.
+        </p>
         <div class="linha">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Código de validação</mat-label>
-            <input matInput name="codigo" [(ngModel)]="texto" maxlength="20" autocomplete="off" class="maiusculas" />
+            <input
+              matInput
+              name="codigo"
+              [(ngModel)]="texto"
+              maxlength="20"
+              autocomplete="off"
+              class="maiusculas"
+            />
           </mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="carregando() || !texto.trim()">Validar</button>
+          <button mat-flat-button type="submit" [disabled]="carregando() || !texto.trim()">
+            Validar
+          </button>
         </div>
       </form>
 
@@ -48,14 +59,21 @@ import { CertificadosService } from './certificados.service';
           <mat-icon>gpp_bad</mat-icon>
           <div>
             <strong>Certificado não encontrado</strong>
-            <p>Confira o código. Se ele estiver correto, este certificado não foi emitido por este sistema.</p>
+            <p>
+              Confira o código. Se ele estiver correto, este certificado não foi emitido por este
+              sistema.
+            </p>
           </div>
         </div>
       }
 
       @if (resultado(); as r) {
-        <div class="resultado" [class.valido]="r.status === 'VALIDO'" [class.invalido]="r.status !== 'VALIDO'"
-             role="status">
+        <div
+          class="resultado"
+          [class.valido]="r.status === 'VALIDO'"
+          [class.invalido]="r.status !== 'VALIDO'"
+          role="status"
+        >
           <mat-icon>{{ r.status === 'VALIDO' ? 'verified' : 'gpp_bad' }}</mat-icon>
           <div>
             @switch (r.status) {
@@ -64,7 +82,10 @@ import { CertificadosService } from './certificados.service';
               }
               @case ('REVOGADO') {
                 <strong>Certificado revogado</strong>
-                <p>Revogado em {{ r.revogadoEm | date: 'dd/MM/yyyy' }}{{ r.motivoRevogacao ? ': ' + r.motivoRevogacao : '' }}</p>
+                <p>
+                  Revogado em {{ r.revogadoEm | date: 'dd/MM/yyyy'
+                  }}{{ r.motivoRevogacao ? ': ' + r.motivoRevogacao : '' }}
+                </p>
               }
               @case ('SUBSTITUIDO') {
                 <strong>Certificado substituído</strong>
@@ -74,40 +95,102 @@ import { CertificadosService } from './certificados.service';
           </div>
         </div>
         <dl class="painel dados">
-          <dt>Nome</dt><dd>{{ r.nome }}</dd>
-          <dt>Certificado de</dt><dd>{{ r.tipo }}{{ r.funcao && r.tipo !== 'Participante' ? ' (' + r.funcao + ')' : '' }}</dd>
-          <dt>Evento</dt><dd>{{ r.eventoTitulo }}</dd>
-          <dt>Realizado</dt><dd>{{ r.eventoPeriodo }}</dd>
-          <dt>Promovido por</dt><dd>{{ r.unidade }}</dd>
-          <dt>Carga horária</dt><dd>{{ r.cargaHoraria }}</dd>
-          <dt>Emitido em</dt><dd>{{ r.emitidoEm | date: 'dd/MM/yyyy' }}</dd>
-          <dt>Código</dt><dd>{{ r.codigo }}</dd>
-          <dt>Hash do arquivo (SHA-256)</dt><dd class="hash">{{ r.hashArquivo }}</dd>
+          <dt>Nome</dt>
+          <dd>{{ r.nome }}</dd>
+          <dt>Certificado de</dt>
+          <dd>
+            {{ r.tipo }}{{ r.funcao && r.tipo !== 'Participante' ? ' (' + r.funcao + ')' : '' }}
+          </dd>
+          <dt>Evento</dt>
+          <dd>{{ r.eventoTitulo }}</dd>
+          <dt>Realizado</dt>
+          <dd>{{ r.eventoPeriodo }}</dd>
+          <dt>Promovido por</dt>
+          <dd>{{ r.unidade }}</dd>
+          <dt>Carga horária</dt>
+          <dd>{{ r.cargaHoraria }}</dd>
+          <dt>Emitido em</dt>
+          <dd>{{ r.emitidoEm | date: 'dd/MM/yyyy' }}</dd>
+          <dt>Código</dt>
+          <dd>{{ r.codigo }}</dd>
+          <dt>Hash do arquivo (SHA-256)</dt>
+          <dd class="hash">{{ r.hashArquivo }}</dd>
         </dl>
       }
     </main>
   `,
   styleUrl: '../agenda/publico.scss',
   styles: `
-    .consulta { margin-bottom: 16px; }
-    .linha { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
-    .linha mat-form-field { flex: 1 1 220px; }
-    .maiusculas { text-transform: uppercase; }
-    .resultado { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 16px;
-      margin-bottom: 16px; }
-    .resultado mat-icon { font-size: 36px; width: 36px; height: 36px; flex: none; }
-    .resultado strong { font: var(--mat-sys-title-medium); }
-    .resultado p { margin: 4px 0 0; }
-    .valido { background: #d7f5dd; color: #0b5d1e; }
-    .invalido { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
-    .dados { display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 8px 16px;
-      margin: 0; }
-    .dados dt { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); padding-top: 2px; }
-    .dados dd { margin: 0; overflow-wrap: anywhere; }
-    .hash { font-family: ui-monospace, monospace; font-size: 12px; }
+    .consulta {
+      margin-bottom: 16px;
+    }
+    .linha {
+      display: flex;
+      gap: 8px 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .linha mat-form-field {
+      flex: 1 1 220px;
+    }
+    .maiusculas {
+      text-transform: uppercase;
+    }
+    .resultado {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    .resultado mat-icon {
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+      flex: none;
+    }
+    .resultado strong {
+      font: var(--mat-sys-title-medium);
+    }
+    .resultado p {
+      margin: 4px 0 0;
+    }
+    .valido {
+      background: #d7f5dd;
+      color: #0b5d1e;
+    }
+    .invalido {
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+    }
+    .dados {
+      display: grid;
+      grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+      gap: 8px 16px;
+      margin: 0;
+    }
+    .dados dt {
+      color: var(--mat-sys-on-surface-variant);
+      font: var(--mat-sys-body-small);
+      padding-top: 2px;
+    }
+    .dados dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .hash {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
     @media (max-width: 480px) {
-      .dados { grid-template-columns: minmax(0, 1fr); gap: 0; }
-      .dados dd { margin-bottom: 8px; }
+      .dados {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+      .dados dd {
+        margin-bottom: 8px;
+      }
     }
   `,
 })

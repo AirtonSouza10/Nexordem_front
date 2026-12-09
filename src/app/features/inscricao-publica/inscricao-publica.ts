@@ -123,7 +123,8 @@ export class InscricaoPublica {
         telefone: somenteDigitos(v.telefone),
         oabNumero: this.exigeOab(v.tipo) || v.licenciadoOab ? v.oabNumero || null : null,
         oabUf: v.oabUf || 'DF',
-        instituicaoEnsino: this.cargoPadrao(v.tipo) === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
+        instituicaoEnsino:
+          this.cargoPadrao(v.tipo) === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
       })
       .subscribe({
         next: (r) => {

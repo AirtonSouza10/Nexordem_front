@@ -125,7 +125,9 @@ export class NovaCampanha {
   protected readonly minimo = paraDataHoraLocal(new Date());
   protected readonly salvando = signal(false);
 
-  protected readonly ignorados = computed(() => (this.resultado()?.destinatarios ?? []).filter((d) => d.motivo));
+  protected readonly ignorados = computed(() =>
+    (this.resultado()?.destinatarios ?? []).filter((d) => d.motivo),
+  );
 
   constructor() {
     this.precos.carregarCategorias();
@@ -141,7 +143,12 @@ export class NovaCampanha {
       const [tipo, id] = k.split(':');
       (tipo === 'i' ? inscricaoIds : equipeIds).push(Number(id));
     }
-    return { grupos: [...this.escolhidos()], categoriaIds: this.categoriaIds(), inscricaoIds, equipeIds };
+    return {
+      grupos: [...this.escolhidos()],
+      categoriaIds: this.categoriaIds(),
+      inscricaoIds,
+      equipeIds,
+    };
   }
 
   protected alternarGrupo(g: GrupoDestinatario, marcado: boolean): void {
@@ -178,7 +185,9 @@ export class NovaCampanha {
       inscricaoIds: [],
       equipeIds: [],
     };
-    this.service.destinatarios(this.eventoId, todos, false).subscribe((r) => this.candidatos.set(r));
+    this.service
+      .destinatarios(this.eventoId, todos, false)
+      .subscribe((r) => this.candidatos.set(r));
   }
 
   protected chave(d: { inscricaoId: number | null; equipeId: number | null }): string {
@@ -369,6 +378,7 @@ export class NovaCampanha {
 /** Erro da previa (JSON, nao Blob). */
 async function mensagemDeErroJson(e: unknown): Promise<string> {
   const corpo = (e as { error?: { mensagem?: string } })?.error;
-  if (corpo && typeof corpo === 'object' && 'mensagem' in corpo && corpo.mensagem) return corpo.mensagem;
+  if (corpo && typeof corpo === 'object' && 'mensagem' in corpo && corpo.mensagem)
+    return corpo.mensagem;
   return mensagemDeErro(e);
 }

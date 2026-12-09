@@ -33,7 +33,9 @@
               <mat-label>Comissões (até {{ maxComissoes }})</mat-label>
               <mat-select formControlName="comissaoIds" multiple>
                 @for (c of comissoes(); track c.id) {
-                  <mat-option [value]="c.id" [disabled]="!podeEscolher(c.id)">{{ c.nome }}</mat-option>
+                  <mat-option [value]="c.id" [disabled]="!podeEscolher(c.id)">{{
+                    c.nome
+                  }}</mat-option>
                 }
               </mat-select>
               @if (comissoes().length === 0) {
@@ -59,12 +61,27 @@
           <div class="linha">
             <mat-form-field appearance="outline">
               <mat-label>CPF</mat-label>
-              <input matInput formControlName="cpf" appMascara="cpf" inputmode="numeric" placeholder="000.000.000-00" />
-              <mat-error>{{ form.controls.cpf.hasError('required') ? 'Informe o CPF' : 'CPF inválido' }}</mat-error>
+              <input
+                matInput
+                formControlName="cpf"
+                appMascara="cpf"
+                inputmode="numeric"
+                placeholder="000.000.000-00"
+              />
+              <mat-error>{{
+                form.controls.cpf.hasError('required') ? 'Informe o CPF' : 'CPF inválido'
+              }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Telefone (WhatsApp)</mat-label>
-              <input matInput formControlName="telefone" appMascara="telefone" inputmode="tel" autocomplete="tel" placeholder="(61) 90000-0000" />
+              <input
+                matInput
+                formControlName="telefone"
+                appMascara="telefone"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="(61) 90000-0000"
+              />
               <mat-error>Informe o telefone com DDD</mat-error>
             </mat-form-field>
           </div>
@@ -89,7 +106,9 @@
             </div>
           }
           @if (cargoPadrao(form.controls.tipo.value) === 'OUVINTE') {
-            <mat-checkbox formControlName="licenciadoOab">Sou advogado(a) licenciado(a) da OAB</mat-checkbox>
+            <mat-checkbox formControlName="licenciadoOab"
+              >Sou advogado(a) licenciado(a) da OAB</mat-checkbox
+            >
           }
           @if (cargoPadrao(form.controls.tipo.value) === 'ESTUDANTE') {
             <mat-form-field appearance="outline">
@@ -104,7 +123,8 @@
           </div>
 
           <mat-checkbox formControlName="consentimento" class="consentimento">
-            Autorizo o uso dos meus dados pela OAB/DF para gestão das comissões e contato sobre esta inscrição.
+            Autorizo o uso dos meus dados pela OAB/DF para gestão das comissões e contato sobre esta
+            inscrição.
           </mat-checkbox>
           @if (form.controls.consentimento.touched && form.controls.consentimento.invalid) {
             <div class="erro">É preciso autorizar o uso dos dados para enviar.</div>

@@ -1,4 +1,13 @@
-import { Component, effect, ElementRef, input, OnDestroy, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  ElementRef,
+  input,
+  OnDestroy,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import type { IScannerControls } from '@zxing/browser';
 
@@ -14,7 +23,9 @@ import type { IScannerControls } from '@zxing/browser';
     <div class="moldura">
       <video #video muted playsinline></video>
       @if (erro()) {
-        <div class="sobre erro"><mat-icon>videocam_off</mat-icon><span>{{ erro() }}</span></div>
+        <div class="sobre erro">
+          <mat-icon>videocam_off</mat-icon><span>{{ erro() }}</span>
+        </div>
       } @else if (iniciando()) {
         <div class="sobre"><mat-icon>photo_camera</mat-icon><span>Abrindo a câmera...</span></div>
       } @else {
@@ -23,15 +34,46 @@ import type { IScannerControls } from '@zxing/browser';
     </div>
   `,
   styles: `
-    :host { display: block; }
-    .moldura { position: relative; width: 100%; aspect-ratio: 1; max-height: 60vh; overflow: hidden;
-      border-radius: 16px; background: #111; }
-    video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .sobre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 8px; padding: 24px; color: #fff; text-align: center; }
-    .sobre.erro { background: rgba(0, 0, 0, 0.75); }
-    .mira { position: absolute; inset: 18%; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 16px;
-      box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.25); }
+    :host {
+      display: block;
+    }
+    .moldura {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-height: 60vh;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #111;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sobre {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px;
+      color: #fff;
+      text-align: center;
+    }
+    .sobre.erro {
+      background: rgba(0, 0, 0, 0.75);
+    }
+    .mira {
+      position: absolute;
+      inset: 18%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.25);
+    }
   `,
 })
 export class LeitorQr implements OnDestroy {

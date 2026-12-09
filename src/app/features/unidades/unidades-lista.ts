@@ -105,7 +105,11 @@ export class UnidadesLista {
   }
 
   ordenar(s: Sort): void {
-    this.pagina.update((p) => ({ ...p, page: 0, sort: s.direction ? `${s.active},${s.direction}` : 'nome,asc' }));
+    this.pagina.update((p) => ({
+      ...p,
+      page: 0,
+      sort: s.direction ? `${s.active},${s.direction}` : 'nome,asc',
+    }));
     this.carregar();
   }
 

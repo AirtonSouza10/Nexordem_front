@@ -17,7 +17,14 @@ export interface DadosSessao {
 
 @Component({
   selector: 'app-sessao-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatProgressBarModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatProgressBarModule,
+  ],
   template: `
     @if (salvando()) {
       <mat-progress-bar mode="indeterminate" />
@@ -27,7 +34,12 @@ export interface DadosSessao {
       <form [formGroup]="form" id="form-sessao" (ngSubmit)="salvar()" class="form">
         <mat-form-field appearance="outline">
           <mat-label>Título</mat-label>
-          <input matInput formControlName="titulo" maxlength="200" placeholder="Ex.: Aula 1 — Recursos" />
+          <input
+            matInput
+            formControlName="titulo"
+            maxlength="200"
+            placeholder="Ex.: Aula 1 — Recursos"
+          />
           @if (form.controls.titulo.hasError('required')) {
             <mat-error>Informe o título</mat-error>
           }
@@ -61,13 +73,27 @@ export interface DadosSessao {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-sessao" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-sessao" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(560px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 200px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(560px, 82vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 200px;
+    }
   `,
 })
 export class SessaoDialog {
@@ -80,7 +106,10 @@ export class SessaoDialog {
   private readonly s = this.dados.sessao;
   protected readonly form = inject(FormBuilder).group({
     titulo: [this.s?.titulo ?? '', Validators.required],
-    inicio: [paraInputDataHora(this.s?.inicio ?? this.dados.evento.dataInicio), Validators.required],
+    inicio: [
+      paraInputDataHora(this.s?.inicio ?? this.dados.evento.dataInicio),
+      Validators.required,
+    ],
     fim: [paraInputDataHora(this.s?.fim ?? this.dados.evento.dataFim), Validators.required],
     horas: [this.s ? this.s.cargaHoraria / 60 : (null as number | null), Validators.min(0)],
     local: [this.s?.local ?? ''],
@@ -111,7 +140,9 @@ export class SessaoDialog {
     };
     this.salvando.set(true);
     const id = this.dados.evento.id;
-    const req = this.s ? this.service.atualizarSessao(id, this.s.id, corpo) : this.service.criarSessao(id, corpo);
+    const req = this.s
+      ? this.service.atualizarSessao(id, this.s.id, corpo)
+      : this.service.criarSessao(id, corpo);
     req.subscribe({
       next: (r) => {
         this.notificacao.sucesso(this.s ? 'Sessão atualizada.' : 'Sessão adicionada.');

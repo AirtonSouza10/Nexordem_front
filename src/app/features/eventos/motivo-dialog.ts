@@ -14,7 +14,13 @@ export interface DadosMotivo {
 /** Pede um motivo (cancelamento, revogacao...). Fecha com o texto ou nada. */
 @Component({
   selector: 'app-motivo-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+  ],
   template: `
     <h2 mat-dialog-title>{{ dados.titulo }}</h2>
     <mat-dialog-content>
@@ -29,11 +35,15 @@ export interface DadosMotivo {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Voltar</button>
-      <button mat-flat-button class="perigo" type="button" (click)="ok()">{{ dados.confirmar }}</button>
+      <button mat-flat-button class="perigo" type="button" (click)="ok()">
+        {{ dados.confirmar }}
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .campo { width: min(460px, 80vw); }
+    .campo {
+      width: min(460px, 80vw);
+    }
     .perigo {
       --mat-button-filled-container-color: var(--mat-sys-error);
       --mat-button-filled-label-text-color: var(--mat-sys-on-error);

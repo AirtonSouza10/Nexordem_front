@@ -17,18 +17,32 @@ export interface DadosComissaoForm {
 
 @Component({
   selector: 'app-comissao-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatProgressBarModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatProgressBarModule,
+  ],
   template: `
     @if (salvando()) {
       <mat-progress-bar mode="indeterminate" />
     }
     <h2 mat-dialog-title>{{ dados.comissao ? 'Editar comissão' : 'Nova comissão' }}</h2>
     <mat-dialog-content>
-      <p class="unidade">Unidade: <strong>{{ dados.unidadeNome }}</strong></p>
+      <p class="unidade">
+        Unidade: <strong>{{ dados.unidadeNome }}</strong>
+      </p>
       <form [formGroup]="form" id="form-comissao" (ngSubmit)="salvar()" class="form">
         <mat-form-field appearance="outline">
           <mat-label>Nome da comissão</mat-label>
-          <input matInput formControlName="nome" maxlength="200" placeholder="Ex.: Tribunal do Júri" />
+          <input
+            matInput
+            formControlName="nome"
+            maxlength="200"
+            placeholder="Ex.: Tribunal do Júri"
+          />
           @if (form.controls.nome.hasError('required')) {
             <mat-error>Informe o nome</mat-error>
           }
@@ -41,12 +55,21 @@ export interface DadosComissaoForm {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-comissao" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-comissao" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; min-width: min(460px, 80vw); }
-    .unidade { margin: 0 0 12px; color: var(--mat-sys-on-surface-variant); }
+    .form {
+      display: flex;
+      flex-direction: column;
+      min-width: min(460px, 80vw);
+    }
+    .unidade {
+      margin: 0 0 12px;
+      color: var(--mat-sys-on-surface-variant);
+    }
   `,
 })
 export class ComissaoFormDialog {
@@ -74,7 +97,9 @@ export class ComissaoFormDialog {
       : this.service.criar(this.dados.unidadeId, corpo);
     req.subscribe({
       next: (c) => {
-        this.notificacao.sucesso(this.dados.comissao ? 'Comissão atualizada.' : 'Comissão cadastrada.');
+        this.notificacao.sucesso(
+          this.dados.comissao ? 'Comissão atualizada.' : 'Comissão cadastrada.',
+        );
         this.ref.close(c);
       },
       error: () => this.salvando.set(false),

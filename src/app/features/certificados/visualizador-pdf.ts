@@ -10,7 +10,9 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     }
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
     iframe {
       width: 100%;
       height: var(--altura, 70vh);

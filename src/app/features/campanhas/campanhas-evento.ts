@@ -20,18 +20,23 @@ import { CampanhasService } from './campanhas.service';
   imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
   template: `
     <div class="cabecalho">
-      <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+      <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"
+        ><mat-icon>arrow_back</mat-icon></a
+      >
       <div class="titulos">
         <h1>Campanhas de e-mail</h1>
         <span class="secundario">{{ evento()?.titulo }}</span>
       </div>
       <div class="botoes">
-        <a mat-flat-button [routerLink]="['/eventos', eventoId, 'campanhas', 'nova']"><mat-icon>add</mat-icon> Nova campanha</a>
+        <a mat-flat-button [routerLink]="['/eventos', eventoId, 'campanhas', 'nova']"
+          ><mat-icon>add</mat-icon> Nova campanha</a
+        >
       </div>
     </div>
     <p class="secundario intro">
-      Envie um comunicado para um grupo do evento, com o certificado de cada pessoa em anexo se quiser, na hora
-      ou agendado. Os e-mails de campanha têm um link para a pessoa deixar de receber comunicados.
+      Envie um comunicado para um grupo do evento, com o certificado de cada pessoa em anexo se
+      quiser, na hora ou agendado. Os e-mails de campanha têm um link para a pessoa deixar de
+      receber comunicados.
     </p>
     @if (carregando()) {
       <mat-progress-bar mode="indeterminate" />
@@ -47,9 +52,13 @@ import { CampanhasService } from './campanhas.service';
             <span class="secundario">{{ descrever(c) }}</span>
             <div class="chips">
               @if (c.status === 'AGENDADO') {
-                <span class="chip apagado">Para {{ c.agendadoPara | date: 'dd/MM/yyyy HH:mm' }}</span>
+                <span class="chip apagado"
+                  >Para {{ c.agendadoPara | date: 'dd/MM/yyyy HH:mm' }}</span
+                >
               } @else {
-                <span class="chip apagado">{{ c.enviados }} de {{ c.totalDestinatarios }} enviados</span>
+                <span class="chip apagado"
+                  >{{ c.enviados }} de {{ c.totalDestinatarios }} enviados</span
+                >
               }
               @if (c.falhas) {
                 <span class="chip e-CONCLUIDO_COM_FALHAS">{{ c.falhas }} falha(s)</span>
@@ -57,7 +66,10 @@ import { CampanhasService } from './campanhas.service';
               @if (c.anexarCertificado) {
                 <span class="chip apagado">Com certificado</span>
               }
-              <span class="chip apagado">Criada em {{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}{{ c.criadoPor ? ' por ' + c.criadoPor : '' }}</span>
+              <span class="chip apagado"
+                >Criada em {{ c.criadoEm | date: 'dd/MM/yyyy HH:mm'
+                }}{{ c.criadoPor ? ' por ' + c.criadoPor : '' }}</span
+              >
             </div>
             @if (c.status === 'ENVIANDO') {
               <mat-progress-bar mode="determinate" [value]="progresso(c)" />

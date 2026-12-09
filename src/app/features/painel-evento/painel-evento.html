@@ -1,23 +1,39 @@
 <div class="cabecalho">
-  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"><mat-icon>arrow_back</mat-icon></a>
+  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"
+    ><mat-icon>arrow_back</mat-icon></a
+  >
   <div class="titulos">
     <h1>Painel do evento</h1>
     <span class="secundario">{{ evento()?.titulo }}</span>
   </div>
   <div class="botoes">
-    <button mat-stroked-button (click)="carregar()" [disabled]="carregando()"><mat-icon>refresh</mat-icon> Atualizar</button>
-    <button mat-flat-button (click)="exportar()" [disabled]="!dados()"><mat-icon>download</mat-icon> Exportar .xlsx</button>
+    <button mat-stroked-button (click)="carregar()" [disabled]="carregando()">
+      <mat-icon>refresh</mat-icon> Atualizar
+    </button>
+    <button mat-flat-button (click)="exportar()" [disabled]="!dados()">
+      <mat-icon>download</mat-icon> Exportar .xlsx
+    </button>
   </div>
 </div>
 
 <nav class="atalhos" aria-label="Atalhos do evento">
-  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'inscricoes']"
+    ><mat-icon>groups</mat-icon> Inscrições</a
+  >
   @if (evento()?.status !== 'RASCUNHO') {
-    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'checkin']"><mat-icon>qr_code_scanner</mat-icon> Check-in</a>
-    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'presenca']"><mat-icon>fact_check</mat-icon> Presença</a>
+    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'checkin']"
+      ><mat-icon>qr_code_scanner</mat-icon> Check-in</a
+    >
+    <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'presenca']"
+      ><mat-icon>fact_check</mat-icon> Presença</a
+    >
   }
-  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'campanhas']"><mat-icon>campaign</mat-icon> Campanhas</a>
-  <a mat-stroked-button [routerLink]="['/eventos', eventoId]"><mat-icon>edit</mat-icon> Dados e certificados</a>
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'campanhas']"
+    ><mat-icon>campaign</mat-icon> Campanhas</a
+  >
+  <a mat-stroked-button [routerLink]="['/eventos', eventoId]"
+    ><mat-icon>edit</mat-icon> Dados e certificados</a
+  >
 </nav>
 
 @if (carregando()) {
@@ -28,7 +44,10 @@
   <ul class="indicadores">
     @for (i of indicadores(); track i.rotulo) {
       <li class="indicador">
-        <span class="rotulo"><mat-icon>{{ i.icone }}</mat-icon>{{ i.rotulo }}</span>
+        <span class="rotulo"
+          ><mat-icon>{{ i.icone }}</mat-icon
+          >{{ i.rotulo }}</span
+        >
         <strong class="valor">{{ i.valor | number }}</strong>
         @if (i.detalhe) {
           <span class="secundario">{{ i.detalhe }}</span>
@@ -44,11 +63,25 @@
     <section class="bloco financeiro">
       <h2>Arrecadação</h2>
       <div class="valores">
-        <div><span class="secundario">Prevista</span><strong>{{ d.financeiro.previsto | currency: 'BRL' }}</strong></div>
-        <div><span class="secundario">Confirmada</span><strong class="ok">{{ d.financeiro.confirmado | currency: 'BRL' }}</strong></div>
-        <div><span class="secundario">A receber</span><strong>{{ d.financeiro.aReceber | currency: 'BRL' }}</strong></div>
-        <div><span class="secundario">Descontos concedidos</span><strong>{{ d.financeiro.descontos | currency: 'BRL' }}</strong></div>
-        <div><span class="secundario">Isentos</span><strong>{{ d.financeiro.isentos }}</strong></div>
+        <div>
+          <span class="secundario">Prevista</span
+          ><strong>{{ d.financeiro.previsto | currency: 'BRL' }}</strong>
+        </div>
+        <div>
+          <span class="secundario">Confirmada</span
+          ><strong class="ok">{{ d.financeiro.confirmado | currency: 'BRL' }}</strong>
+        </div>
+        <div>
+          <span class="secundario">A receber</span
+          ><strong>{{ d.financeiro.aReceber | currency: 'BRL' }}</strong>
+        </div>
+        <div>
+          <span class="secundario">Descontos concedidos</span
+          ><strong>{{ d.financeiro.descontos | currency: 'BRL' }}</strong>
+        </div>
+        <div>
+          <span class="secundario">Isentos</span><strong>{{ d.financeiro.isentos }}</strong>
+        </div>
       </div>
       <mat-progress-bar mode="determinate" [value]="recebido(d.financeiro)" />
       <span class="secundario">{{ recebido(d.financeiro) }}% do previsto já confirmado</span>
@@ -60,7 +93,10 @@
       <h2>Inscrições por situação</h2>
       <ul class="linhas">
         @for (s of situacoes(); track s.status) {
-          <li><span class="chip" [class]="'chip st-' + s.status">{{ s.nome }}</span><strong>{{ s.quantidade }}</strong></li>
+          <li>
+            <span class="chip" [class]="'chip st-' + s.status">{{ s.nome }}</span
+            ><strong>{{ s.quantidade }}</strong>
+          </li>
         } @empty {
           <li class="vazio">Nenhuma inscrição ainda.</li>
         }
@@ -73,10 +109,13 @@
         @for (c of d.porCategoria; track c.categoria) {
           <li>
             <strong>{{ c.categoria }}</strong>
-            <span class="secundario">{{ c.inscritos }} inscritos · {{ c.confirmados }} confirmados</span>
+            <span class="secundario"
+              >{{ c.inscritos }} inscritos · {{ c.confirmados }} confirmados</span
+            >
             @if (!d.financeiro.gratuito) {
               <span class="secundario">
-                Previsto {{ c.previsto | currency: 'BRL' }} · confirmado {{ c.confirmado | currency: 'BRL' }}
+                Previsto {{ c.previsto | currency: 'BRL' }} · confirmado
+                {{ c.confirmado | currency: 'BRL' }}
                 @if (c.descontos) {
                   · descontos {{ c.descontos | currency: 'BRL' }}
                 }
@@ -97,7 +136,8 @@
             <li>
               <strong>{{ r.regra }}</strong>
               <span class="secundario">
-                {{ nomeTipoDesconto[r.tipo] ?? r.tipo }} · {{ r.usos }} uso(s) · {{ r.total | currency: 'BRL' }}
+                {{ nomeTipoDesconto[r.tipo] ?? r.tipo }} · {{ r.usos }} uso(s) ·
+                {{ r.total | currency: 'BRL' }}
               </span>
             </li>
           } @empty {

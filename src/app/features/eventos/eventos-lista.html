@@ -57,7 +57,9 @@
         } @else {
           <mat-icon>event</mat-icon>
         }
-        <span class="status-evento" [class]="'status-evento st-' + e.status">{{ nomeStatus[e.status] }}</span>
+        <span class="status-evento" [class]="'status-evento st-' + e.status">{{
+          nomeStatus[e.status]
+        }}</span>
       </div>
       <div class="corpo">
         <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
@@ -74,7 +76,8 @@
           <span class="linha"><mat-icon>place</mat-icon>{{ e.local }}</span>
         }
         <span class="linha">
-          <mat-icon>apartment</mat-icon>{{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}
+          <mat-icon>apartment</mat-icon>{{ e.unidadeNome
+          }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}
         </span>
         <span class="rodape-cartao">
           <span>{{ e.gratuito ? 'Gratuito' : (e.valorBase | currency: 'BRL') }}</span>
@@ -87,7 +90,9 @@
             <span>{{ e.ocupadas }} inscritos</span>
           }
           @if (!e.gratuito && e.arrecadado !== null) {
-            <span title="Pagamentos confirmados">{{ e.arrecadado | currency: 'BRL' }} arrecadados</span>
+            <span title="Pagamentos confirmados"
+              >{{ e.arrecadado | currency: 'BRL' }} arrecadados</span
+            >
           }
           @if (e.papel && e.papel !== 'GESTAO') {
             <span class="chip">{{ nomePapel[e.papel] }}</span>

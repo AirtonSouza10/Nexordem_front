@@ -25,7 +25,15 @@ import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
 
 @Component({
   selector: 'app-pessoa-ficha',
-  imports: [RouterLink, DatePipe, MatCardModule, MatButtonModule, MatIconModule, MatTableModule, MatTooltipModule],
+  imports: [
+    RouterLink,
+    DatePipe,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatTooltipModule,
+  ],
   templateUrl: './pessoa-ficha.html',
   styleUrls: ['../../shared/lista.scss', './pessoa-ficha.scss'],
 })

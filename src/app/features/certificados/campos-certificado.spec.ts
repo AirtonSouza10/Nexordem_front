@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { alturaEmPercentual, camposPadrao, comExemplos, emPercentual, novoCampo } from './campos-certificado';
+import {
+  alturaEmPercentual,
+  camposPadrao,
+  comExemplos,
+  emPercentual,
+  novoCampo,
+} from './campos-certificado';
 
 describe('campos do certificado com fundo', () => {
   it('converte pixels em % com duas casas e limites', () => {

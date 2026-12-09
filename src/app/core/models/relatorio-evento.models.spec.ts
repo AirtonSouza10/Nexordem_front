@@ -17,7 +17,14 @@ describe('relatorio do evento', () => {
 
   it('mostra quanto do previsto ja entrou', () => {
     expect(
-      recebido({ gratuito: false, previsto: 580, confirmado: 380, aReceber: 200, descontos: 20, isentos: 0 }),
+      recebido({
+        gratuito: false,
+        previsto: 580,
+        confirmado: 380,
+        aReceber: 200,
+        descontos: 20,
+        isentos: 0,
+      }),
     ).toBe(66);
   });
 });

@@ -24,14 +24,22 @@ import { CampanhasService } from './campanhas.service';
       } @else if (dados(); as d) {
         <div class="painel">
           @if (d.descadastrado) {
-            <p class="ok"><mat-icon>check_circle</mat-icon> O endereço <strong>{{ d.email }}</strong> não recebe mais
-              comunicados dos eventos.</p>
-            <p class="secundario">Os e-mails das suas próprias inscrições (confirmação, lembrete, certificado) continuam
-              chegando.</p>
+            <p class="ok">
+              <mat-icon>check_circle</mat-icon> O endereço <strong>{{ d.email }}</strong> não recebe
+              mais comunicados dos eventos.
+            </p>
+            <p class="secundario">
+              Os e-mails das suas próprias inscrições (confirmação, lembrete, certificado) continuam
+              chegando.
+            </p>
           } @else {
-            <p>Deixar de receber comunicados dos eventos em <strong>{{ d.email }}</strong>?</p>
-            <p class="secundario">Os e-mails das suas próprias inscrições (confirmação, lembrete, certificado) continuam
-              chegando.</p>
+            <p>
+              Deixar de receber comunicados dos eventos em <strong>{{ d.email }}</strong>?
+            </p>
+            <p class="secundario">
+              Os e-mails das suas próprias inscrições (confirmação, lembrete, certificado) continuam
+              chegando.
+            </p>
             <button mat-flat-button type="button" (click)="confirmar()" [disabled]="carregando()">
               Não quero mais receber
             </button>
@@ -42,9 +50,18 @@ import { CampanhasService } from './campanhas.service';
   `,
   styleUrl: '../agenda/publico.scss',
   styles: `
-    .ok { display: flex; gap: 8px; align-items: center; }
-    .ok mat-icon { color: #0b5d1e; flex: none; }
-    p { overflow-wrap: anywhere; }
+    .ok {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ok mat-icon {
+      color: #0b5d1e;
+      flex: none;
+    }
+    p {
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class Descadastro {

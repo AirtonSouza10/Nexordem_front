@@ -1,5 +1,9 @@
 <div class="cabecalho">
-  <a mat-icon-button [routerLink]="['/eventos', eventoId, 'campanhas']" aria-label="Voltar para as campanhas">
+  <a
+    mat-icon-button
+    [routerLink]="['/eventos', eventoId, 'campanhas']"
+    aria-label="Voltar para as campanhas"
+  >
     <mat-icon>arrow_back</mat-icon>
   </a>
   <div class="titulos">
@@ -8,14 +12,24 @@
   </div>
   @if (campanha(); as c) {
     <div class="botoes">
-      <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="carregar()"
+        matTooltip="Atualizar"
+        aria-label="Atualizar"
+      >
         <mat-icon>refresh</mat-icon>
       </button>
       @if (c.falhas) {
-        <button mat-stroked-button type="button" (click)="reenviarFalhas()"><mat-icon>replay</mat-icon> Reenviar falhas</button>
+        <button mat-stroked-button type="button" (click)="reenviarFalhas()">
+          <mat-icon>replay</mat-icon> Reenviar falhas
+        </button>
       }
       @if (c.status === 'AGENDADO' || c.status === 'ENVIANDO') {
-        <button mat-stroked-button type="button" (click)="cancelar()"><mat-icon>cancel</mat-icon> Cancelar</button>
+        <button mat-stroked-button type="button" (click)="cancelar()">
+          <mat-icon>cancel</mat-icon> Cancelar
+        </button>
       }
     </div>
   }
@@ -30,7 +44,10 @@
           <span>Sai em {{ c.agendadoPara | date: "dd/MM/yyyy 'às' HH:mm" }}.</span>
         }
         @case ('ENVIANDO') {
-          <span>{{ c.totalDestinatarios - c.pendentes }} de {{ c.totalDestinatarios }} processados.</span>
+          <span
+            >{{ c.totalDestinatarios - c.pendentes }} de
+            {{ c.totalDestinatarios }} processados.</span
+          >
         }
         @default {
           @if (c.concluidoEm) {
@@ -41,13 +58,17 @@
     </div>
     @if (c.status === 'ENVIANDO') {
       <mat-progress-bar mode="determinate" [value]="progresso(c)" />
-      <p class="secundario">A fila respeita o limite de e-mails por minuto; esta página se atualiza sozinha.</p>
+      <p class="secundario">
+        A fila respeita o limite de e-mails por minuto; esta página se atualiza sozinha.
+      </p>
     }
     <dl class="dados">
-      <dt>Destinatários</dt><dd>{{ descrever(c.filtro) }}</dd>
+      <dt>Destinatários</dt>
+      <dd>{{ descrever(c.filtro) }}</dd>
       <dt>Anexos</dt>
       <dd>
-        {{ c.anexarCertificado ? 'Certificado de cada pessoa' : '' }}{{ c.anexarCertificado && c.anexos.length ? '; ' : '' }}
+        {{ c.anexarCertificado ? 'Certificado de cada pessoa' : ''
+        }}{{ c.anexarCertificado && c.anexos.length ? '; ' : '' }}
         @for (a of c.anexos; track a.id; let ultimo = $last) {
           {{ a.nome }}{{ ultimo ? '' : ', ' }}
         }
@@ -55,7 +76,10 @@
           Nenhum
         }
       </dd>
-      <dt>Criada</dt><dd>{{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}{{ c.criadoPor ? ' por ' + c.criadoPor : '' }}</dd>
+      <dt>Criada</dt>
+      <dd>
+        {{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}{{ c.criadoPor ? ' por ' + c.criadoPor : '' }}
+      </dd>
     </dl>
   </section>
 
@@ -64,7 +88,9 @@
       <summary>{{ c.ignorados.length }} pessoa(s) ficaram de fora</summary>
       <ul>
         @for (i of c.ignorados; track $index) {
-          <li><strong>{{ i.nome }}</strong> <span class="secundario">{{ i.motivo }}</span></li>
+          <li>
+            <strong>{{ i.nome }}</strong> <span class="secundario">{{ i.motivo }}</span>
+          </li>
         }
       </ul>
     </details>
@@ -73,8 +99,13 @@
   @if (c.status !== 'AGENDADO') {
     <div class="contadores">
       @for (f of filtros; track f.status) {
-        <button type="button" [class]="'contador s-' + f.status" [class.ativo]="filtro() === f.status"
-          (click)="filtrar(f.status)" [attr.aria-pressed]="filtro() === f.status">
+        <button
+          type="button"
+          [class]="'contador s-' + f.status"
+          [class.ativo]="filtro() === f.status"
+          (click)="filtrar(f.status)"
+          [attr.aria-pressed]="filtro() === f.status"
+        >
           <strong>{{ contagem(c, f.status) }}</strong>
           <span>{{ f.rotulo }}</span>
         </button>
@@ -97,7 +128,9 @@
           <div class="chips">
             <span class="chip" [class]="'chip s-' + m.status">{{ nomeStatusEmail[m.status] }}</span>
             @if (m.enviadoEm) {
-              <span class="chip apagado">Enviado em {{ m.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span class="chip apagado"
+                >Enviado em {{ m.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}</span
+              >
             }
             @if (m.tentativas > 0 && m.status !== 'ENVIADO') {
               <span class="chip apagado">{{ m.tentativas }} tentativa(s)</span>
@@ -108,7 +141,13 @@
           }
         </div>
         <div class="acoes">
-          <button mat-icon-button type="button" (click)="ver(m)" matTooltip="Ver e-mail" aria-label="Ver e-mail">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="ver(m)"
+            matTooltip="Ver e-mail"
+            aria-label="Ver e-mail"
+          >
             <mat-icon>visibility</mat-icon>
           </button>
         </div>
@@ -120,7 +159,12 @@
     }
   </ul>
   @if (total() > 20) {
-    <mat-paginator [length]="total()" [pageIndex]="pagina()" [pageSize]="20" [hidePageSize]="true"
-      (page)="mudarPagina($event)" />
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pagina()"
+      [pageSize]="20"
+      [hidePageSize]="true"
+      (page)="mudarPagina($event)"
+    />
   }
 }

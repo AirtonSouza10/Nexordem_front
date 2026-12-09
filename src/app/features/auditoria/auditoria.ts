@@ -145,7 +145,9 @@ export function linkDoRegistro(r: RegistroAuditoria): (string | number)[] | null
       return r.entidadeId ? ['/eventos', r.entidadeId] : null;
     case 'SessaoEvento':
     case 'EquipeEvento':
-      return dados && typeof dados['eventoId'] === 'number' ? ['/eventos', dados['eventoId'] as number] : null;
+      return dados && typeof dados['eventoId'] === 'number'
+        ? ['/eventos', dados['eventoId'] as number]
+        : null;
     case 'VinculoComissao':
       return dados && typeof dados['comissaoId'] === 'number'
         ? ['/comissoes', dados['comissaoId'] as number]
@@ -158,9 +160,10 @@ export function linkDoRegistro(r: RegistroAuditoria): (string | number)[] | null
 /** Texto curto que identifica o registro (nome da pessoa, da comissao etc.). */
 export function descricaoDoRegistro(r: RegistroAuditoria): string {
   const d = r.dadosDepois ?? r.dadosAntes ?? {};
-  const partes = [d['nomeCompleto'] ?? d['pessoaNome'] ?? d['nome'] ?? d['titulo'], d['comissaoNome']].filter(
-    Boolean,
-  );
+  const partes = [
+    d['nomeCompleto'] ?? d['pessoaNome'] ?? d['nome'] ?? d['titulo'],
+    d['comissaoNome'],
+  ].filter(Boolean);
   if (r.entidade === 'Exportacao') return `Planilha de ${String(d['tipo'] ?? '')}`;
   return partes.map(String).join(' · ');
 }

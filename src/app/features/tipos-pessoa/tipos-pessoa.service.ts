@@ -68,10 +68,14 @@ export class TiposPessoaService {
   }
 
   atualizar(id: number, dados: TipoPessoaRequest): Observable<TipoPessoaInfo> {
-    return this.http.put<TipoPessoaInfo>(`${this.api}/${id}`, dados).pipe(tap(() => this.carregar(true)));
+    return this.http
+      .put<TipoPessoaInfo>(`${this.api}/${id}`, dados)
+      .pipe(tap(() => this.carregar(true)));
   }
 
   alterarStatus(id: number, ativo: boolean): Observable<TipoPessoaInfo> {
-    return this.http.patch<TipoPessoaInfo>(`${this.api}/${id}/status`, { ativo }).pipe(tap(() => this.carregar(true)));
+    return this.http
+      .patch<TipoPessoaInfo>(`${this.api}/${id}/status`, { ativo })
+      .pipe(tap(() => this.carregar(true)));
   }
 }

@@ -24,7 +24,15 @@ export class TiposPessoaLista {
   private readonly notificacao = inject(NotificacaoService);
 
   protected readonly nomeCargo = NOME_CARGO;
-  protected readonly colunas = ['nome', 'cargoPadrao', 'permiteDiretoria', 'publico', 'pessoas', 'ativo', 'acoes'];
+  protected readonly colunas = [
+    'nome',
+    'cargoPadrao',
+    'permiteDiretoria',
+    'publico',
+    'pessoas',
+    'ativo',
+    'acoes',
+  ];
 
   constructor() {
     this.service.carregar(true);

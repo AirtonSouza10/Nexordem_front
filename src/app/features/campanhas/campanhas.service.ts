@@ -24,7 +24,11 @@ export class CampanhasService {
     return `${this.api}/eventos/${eventoId}/envios-email`;
   }
 
-  destinatarios(eventoId: number, filtro: FiltroDestinatarios, anexarCertificado: boolean): Observable<DestinatariosCampanha> {
+  destinatarios(
+    eventoId: number,
+    filtro: FiltroDestinatarios,
+    anexarCertificado: boolean,
+  ): Observable<DestinatariosCampanha> {
     return this.http.post<DestinatariosCampanha>(`${this.base(eventoId)}/destinatarios`, filtro, {
       params: { anexarCertificado },
     });
@@ -54,7 +58,12 @@ export class CampanhasService {
     return this.http.get<EnvioEmail>(`${this.base(eventoId)}/${id}`);
   }
 
-  mensagens(eventoId: number, id: number, status: StatusEmail | null, page: number): Observable<Pagina<EmailMensagem>> {
+  mensagens(
+    eventoId: number,
+    id: number,
+    status: StatusEmail | null,
+    page: number,
+  ): Observable<Pagina<EmailMensagem>> {
     return this.http.get<Pagina<EmailMensagem>>(`${this.base(eventoId)}/${id}/mensagens`, {
       params: montarParams({ status, page, size: 20 }),
     });

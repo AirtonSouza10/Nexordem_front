@@ -6,7 +6,9 @@
   @if (existente(); as e) {
     <div class="existente" role="status">
       <mat-icon>info</mat-icon>
-      <span>Já existe um cadastro com este documento: <strong>{{ e.nomeCompleto }}</strong>.</span>
+      <span
+        >Já existe um cadastro com este documento: <strong>{{ e.nomeCompleto }}</strong>.</span
+      >
       <button mat-flat-button type="button" (click)="usarExistente()">Usar este cadastro</button>
     </div>
   }
@@ -32,14 +34,22 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>CPF</mat-label>
-        <input matInput formControlName="cpf" appMascara="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+        <input
+          matInput
+          formControlName="cpf"
+          appMascara="cpf"
+          inputmode="numeric"
+          placeholder="000.000.000-00"
+        />
         @if (tipos.exigeOab(form.controls.tipo.value)) {
           <mat-hint>Opcional se a OAB for informada</mat-hint>
         }
         @if (form.controls.cpf.hasError('cpf')) {
           <mat-error>CPF inválido</mat-error>
         } @else if (form.controls.cpf.hasError('obrigatorio')) {
-          <mat-error>{{ tipos.exigeOab(form.controls.tipo.value) ? 'Informe o CPF ou a OAB' : 'Informe o CPF' }}</mat-error>
+          <mat-error>{{
+            tipos.exigeOab(form.controls.tipo.value) ? 'Informe o CPF ou a OAB' : 'Informe o CPF'
+          }}</mat-error>
         }
       </mat-form-field>
     </div>
@@ -76,7 +86,13 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Telefone</mat-label>
-        <input matInput formControlName="telefone" appMascara="telefone" inputmode="tel" placeholder="(61) 90000-0000" />
+        <input
+          matInput
+          formControlName="telefone"
+          appMascara="telefone"
+          inputmode="tel"
+          placeholder="(61) 90000-0000"
+        />
       </mat-form-field>
     </div>
   </form>

@@ -1,5 +1,14 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -93,7 +102,9 @@ export class AbaCertificados {
   protected readonly modelosAtivos = computed(() => this.modelos().filter((m) => m.ativo));
   protected readonly emAndamento = computed(() => this.painel()?.emissao?.status === 'PROCESSANDO');
 
-  protected readonly participantes = computed(() => this.filtrar(this.painel()?.participantes ?? []));
+  protected readonly participantes = computed(() =>
+    this.filtrar(this.painel()?.participantes ?? []),
+  );
   protected readonly equipe = computed(() => this.filtrar(this.painel()?.equipe ?? []));
 
   protected readonly contagem = computed(() => {
@@ -133,7 +144,10 @@ export class AbaCertificados {
 
   // ------------------------------------------------------------------ configuracao
 
-  protected alterar<K extends keyof ConfiguracaoCertificado>(campo: K, valor: ConfiguracaoCertificado[K]): void {
+  protected alterar<K extends keyof ConfiguracaoCertificado>(
+    campo: K,
+    valor: ConfiguracaoCertificado[K],
+  ): void {
     const c = this.config();
     if (c) this.config.set({ ...c, [campo]: valor });
   }
@@ -147,12 +161,20 @@ export class AbaCertificados {
 
   protected removerAssinatura(i: number): void {
     const c = this.config();
-    if (c) this.alterar('assinaturas', c.assinaturas.filter((_, j) => j !== i));
+    if (c)
+      this.alterar(
+        'assinaturas',
+        c.assinaturas.filter((_, j) => j !== i),
+      );
   }
 
   protected alterarAssinatura(i: number, campo: 'nome' | 'cargo', valor: string): void {
     const c = this.config();
-    if (c) this.alterar('assinaturas', c.assinaturas.map((a, j) => (j === i ? { ...a, [campo]: valor } : a)));
+    if (c)
+      this.alterar(
+        'assinaturas',
+        c.assinaturas.map((a, j) => (j === i ? { ...a, [campo]: valor } : a)),
+      );
   }
 
   protected enviarImagem(i: number, ev: Event): void {
@@ -167,13 +189,21 @@ export class AbaCertificados {
     this.service.enviarAssinatura(this.evento().id, arquivo).subscribe((r) => {
       this.imagens.update((m) => ({ ...m, [r.id]: URL.createObjectURL(arquivo) }));
       const c = this.config();
-      if (c) this.alterar('assinaturas', c.assinaturas.map((a, j) => (j === i ? { ...a, arquivoId: r.id } : a)));
+      if (c)
+        this.alterar(
+          'assinaturas',
+          c.assinaturas.map((a, j) => (j === i ? { ...a, arquivoId: r.id } : a)),
+        );
     });
   }
 
   protected tirarImagem(i: number): void {
     const c = this.config();
-    if (c) this.alterar('assinaturas', c.assinaturas.map((a, j) => (j === i ? { ...a, arquivoId: null } : a)));
+    if (c)
+      this.alterar(
+        'assinaturas',
+        c.assinaturas.map((a, j) => (j === i ? { ...a, arquivoId: null } : a)),
+      );
   }
 
   private carregarImagens(c: ConfiguracaoCertificado): void {
@@ -300,12 +330,16 @@ export class AbaCertificados {
 
   protected selecionarVisiveis(): void {
     const s = new Set(this.selecionados());
-    [...this.participantes(), ...this.equipe()].filter((x) => this.aEmitir(x)).forEach((x) => s.add(this.chave(x)));
+    [...this.participantes(), ...this.equipe()]
+      .filter((x) => this.aEmitir(x))
+      .forEach((x) => s.add(this.chave(x)));
     this.selecionados.set(s);
   }
 
   private limparSelecao(p: PainelCertificados): void {
-    const validas = new Set([...p.participantes, ...p.equipe].filter((x) => this.aEmitir(x)).map((x) => this.chave(x)));
+    const validas = new Set(
+      [...p.participantes, ...p.equipe].filter((x) => this.aEmitir(x)).map((x) => this.chave(x)),
+    );
     this.selecionados.set(new Set([...this.selecionados()].filter((k) => validas.has(k))));
   }
 
@@ -313,7 +347,8 @@ export class AbaCertificados {
     const n = this.contagem().A_EMITIR;
     confirmar(this.dialog, {
       titulo: 'Emitir certificados',
-      mensagem: `Emitir ${n} certificado(s) para todos que têm direito e ainda não receberam?` +
+      mensagem:
+        `Emitir ${n} certificado(s) para todos que têm direito e ainda não receberam?` +
         (this.enviarEmail ? ' Cada pessoa recebe o PDF por e-mail.' : ''),
       confirmar: 'Emitir',
     })
@@ -330,7 +365,11 @@ export class AbaCertificados {
     });
   }
 
-  private iniciar(alvos: { inscricaoIds: number[]; equipeIds: number[]; todosElegiveis: boolean }): void {
+  private iniciar(alvos: {
+    inscricaoIds: number[];
+    equipeIds: number[];
+    todosElegiveis: boolean;
+  }): void {
     this.ocupado.set(true);
     this.service.emitir(this.evento().id, { ...alvos, enviarEmail: this.enviarEmail }).subscribe({
       next: (em) => {
@@ -352,7 +391,8 @@ export class AbaCertificados {
   }
 
   protected ver(x: ElegivelCertificado): void {
-    if (x.certificado) this.exportacao.abrir(this.service.urlPdf(this.evento().id, x.certificado.id));
+    if (x.certificado)
+      this.exportacao.abrir(this.service.urlPdf(this.evento().id, x.certificado.id));
   }
 
   protected reemitir(x: ElegivelCertificado): void {
@@ -370,7 +410,10 @@ export class AbaCertificados {
           return this.service.reemitir(this.evento().id, c.id);
         }),
       )
-      .subscribe({ next: () => this.concluir('Nova versão emitida.'), error: () => this.ocupado.set(false) });
+      .subscribe({
+        next: () => this.concluir('Nova versão emitida.'),
+        error: () => this.ocupado.set(false),
+      });
   }
 
   protected revogar(x: ElegivelCertificado): void {
@@ -392,7 +435,10 @@ export class AbaCertificados {
           return this.service.revogar(this.evento().id, c.id, motivo);
         }),
       )
-      .subscribe({ next: () => this.concluir('Certificado revogado.'), error: () => this.ocupado.set(false) });
+      .subscribe({
+        next: () => this.concluir('Certificado revogado.'),
+        error: () => this.ocupado.set(false),
+      });
   }
 
   protected enviarUm(x: ElegivelCertificado): void {
@@ -416,7 +462,8 @@ export class AbaCertificados {
       next: (r) => {
         this.ocupado.set(false);
         const sem = r.semEmail ? ` ${r.semEmail} sem e-mail cadastrado.` : '';
-        if (r.enfileirados) this.notificacao.sucesso(`${r.enfileirados} e-mail(s) na fila de envio.${sem}`);
+        if (r.enfileirados)
+          this.notificacao.sucesso(`${r.enfileirados} e-mail(s) na fila de envio.${sem}`);
         else this.notificacao.aviso(`Nenhum e-mail enviado.${sem}`);
       },
       error: () => this.ocupado.set(false),
@@ -424,7 +471,12 @@ export class AbaCertificados {
   }
 
   protected baixarZip(): void {
-    this.exportacao.baixarDe(this.service.urlZip(this.evento().id), {}, 'certificados.zip', 'Arquivo ZIP baixado.');
+    this.exportacao.baixarDe(
+      this.service.urlZip(this.evento().id),
+      {},
+      'certificados.zip',
+      'Arquivo ZIP baixado.',
+    );
   }
 
   private executar(req: Observable<unknown>, mensagem: string): void {
@@ -439,15 +491,14 @@ export class AbaCertificados {
   }
 
   protected readonly cargas: { valor: CargaEquipe; rotulo: string }[] = [
-    { valor: 'SESSAO_OU_EVENTO', rotulo: 'A da atividade em que atuou (ou a do evento, se não houver)' },
+    {
+      valor: 'SESSAO_OU_EVENTO',
+      rotulo: 'A da atividade em que atuou (ou a do evento, se não houver)',
+    },
     { valor: 'EVENTO', rotulo: 'A carga horária total do evento' },
   ];
 }
 
 function normalizar(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .trim();
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }

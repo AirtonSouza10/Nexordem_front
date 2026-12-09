@@ -1,12 +1,7 @@
 export type TipoEvento = 'PALESTRA' | 'CURSO' | 'WORKSHOP' | 'SEMINARIO' | 'CONGRESSO' | 'OUTRO';
 export type ModalidadeEvento = 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO';
 export type StatusEvento =
-  | 'RASCUNHO'
-  | 'PUBLICADO'
-  | 'INSCRICOES_ENCERRADAS'
-  | 'EM_ANDAMENTO'
-  | 'FINALIZADO'
-  | 'CANCELADO';
+  'RASCUNHO' | 'PUBLICADO' | 'INSCRICOES_ENCERRADAS' | 'EM_ANDAMENTO' | 'FINALIZADO' | 'CANCELADO';
 /** Papel do usuario no evento: GESTAO edita tudo; ORGANIZADOR cuida de inscricoes etc.; CHECKIN so faz check-in. */
 export type PapelEvento = 'GESTAO' | 'ORGANIZADOR' | 'CHECKIN';
 export type FuncaoEquipe =
@@ -244,7 +239,8 @@ export interface LoteRequest {
 }
 
 export type TipoDesconto = 'PERCENTUAL' | 'VALOR_FIXO' | 'ISENCAO';
-export type CriterioDesconto = 'CATEGORIA' | 'CUPOM' | 'MEMBRO_COMISSAO' | 'LISTA_CPF' | 'PRIMEIROS_N';
+export type CriterioDesconto =
+  'CATEGORIA' | 'CUPOM' | 'MEMBRO_COMISSAO' | 'LISTA_CPF' | 'PRIMEIROS_N';
 
 export const NOME_TIPO_DESCONTO: Record<TipoDesconto, string> = {
   PERCENTUAL: 'Percentual',
@@ -347,7 +343,9 @@ export function resumoCriterio(r: RegraDesconto): string {
     case 'CUPOM':
       return `Cupom ${r.codigoCupom ?? ''}`.trim();
     case 'MEMBRO_COMISSAO':
-      return r.comissaoNome ? `Integrantes da ${r.comissaoNome}` : 'Integrantes de qualquer comissão da unidade';
+      return r.comissaoNome
+        ? `Integrantes da ${r.comissaoNome}`
+        : 'Integrantes de qualquer comissão da unidade';
     case 'LISTA_CPF':
       return `${r.cpfs.length} CPF(s) da lista`;
     case 'PRIMEIROS_N':

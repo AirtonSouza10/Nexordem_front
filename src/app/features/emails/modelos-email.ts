@@ -12,37 +12,54 @@ import { EmailsService } from './emails.service';
 /** Lista dos modelos de e-mail, agrupados pela finalidade. */
 @Component({
   selector: 'app-modelos-email',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+  ],
   template: `
     <div class="cabecalho">
       <h1>Modelos de e-mail</h1>
       <a mat-flat-button routerLink="/modelos-email/novo"><mat-icon>add</mat-icon> Novo modelo</a>
     </div>
     <p class="ajuda">
-      Textos usados nos e-mails automáticos dos eventos. Quando uma unidade tem um modelo ativo para a mesma
-      finalidade, ele é usado no lugar do modelo do sistema.
+      Textos usados nos e-mails automáticos dos eventos. Quando uma unidade tem um modelo ativo para
+      a mesma finalidade, ele é usado no lugar do modelo do sistema.
     </p>
     @if (carregando()) {
       <mat-progress-bar mode="indeterminate" />
     }
     @for (g of grupos(); track g.finalidade) {
-      <div class="topo-secao"><h2>{{ nomeFinalidade[g.finalidade] }}</h2></div>
+      <div class="topo-secao">
+        <h2>{{ nomeFinalidade[g.finalidade] }}</h2>
+      </div>
       <ul class="cartoes">
         @for (m of g.modelos; track m.id) {
           <li>
-            <a class="cartao link-cartao" [class.inativo]="!m.ativo" [routerLink]="['/modelos-email', m.id]">
+            <a
+              class="cartao link-cartao"
+              [class.inativo]="!m.ativo"
+              [routerLink]="['/modelos-email', m.id]"
+            >
               <div class="corpo">
                 <strong>{{ m.nome }}</strong>
                 <span class="secundario">{{ m.assunto }}</span>
                 <div class="chips">
-                  <span class="chip" [class.destaque]="!!m.unidadeNome">{{ m.unidadeNome ?? 'Todas as unidades' }}</span>
+                  <span class="chip" [class.destaque]="!!m.unidadeNome">{{
+                    m.unidadeNome ?? 'Todas as unidades'
+                  }}</span>
                   @if (m.padrao) {
                     <span class="chip apagado">Do sistema</span>
                   }
                   @if (!m.ativo) {
                     <span class="chip apagado">Desativado</span>
                   }
-                  <span class="chip apagado">Alterado em {{ m.atualizadoEm | date: 'dd/MM/yyyy' }}</span>
+                  <span class="chip apagado"
+                    >Alterado em {{ m.atualizadoEm | date: 'dd/MM/yyyy' }}</span
+                  >
                 </div>
               </div>
               <mat-icon class="acoes">chevron_right</mat-icon>
@@ -58,8 +75,13 @@ import { EmailsService } from './emails.service';
   `,
   styleUrl: '../precos/precos.scss',
   styles: `
-    .link-cartao { color: inherit; text-decoration: none; }
-    .link-cartao:hover { box-shadow: var(--mat-sys-level1); }
+    .link-cartao {
+      color: inherit;
+      text-decoration: none;
+    }
+    .link-cartao:hover {
+      box-shadow: var(--mat-sys-level1);
+    }
   `,
 })
 export class ModelosEmail {

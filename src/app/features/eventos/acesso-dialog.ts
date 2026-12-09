@@ -51,7 +51,9 @@ export interface DadosAcesso {
         </p>
         @if (dados.membro.usuarioEmail) {
           <p class="atual">
-            <mat-icon>key</mat-icon> Acesso atual: {{ dados.membro.usuarioNome }} ({{ dados.membro.usuarioEmail }})
+            <mat-icon>key</mat-icon> Acesso atual: {{ dados.membro.usuarioNome }} ({{
+              dados.membro.usuarioEmail
+            }})
           </p>
         }
         <mat-button-toggle-group [formControl]="modo" class="modo">
@@ -71,7 +73,9 @@ export interface DadosAcesso {
             <mat-form-field appearance="outline">
               <mat-label>Senha inicial</mat-label>
               <input matInput formControlName="senha" type="password" autocomplete="new-password" />
-              <mat-hint>Mínimo de 8 caracteres. Passe a senha à pessoa por um canal seguro.</mat-hint>
+              <mat-hint
+                >Mínimo de 8 caracteres. Passe a senha à pessoa por um canal seguro.</mat-hint
+              >
               @if (novo.controls.senha.invalid) {
                 <mat-error>Mínimo de 8 caracteres</mat-error>
               }
@@ -96,20 +100,45 @@ export interface DadosAcesso {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       @if (dados.membro.usuarioId) {
-        <button mat-button type="button" class="remover" (click)="enviar(null, null, null)">Remover acesso</button>
+        <button mat-button type="button" class="remover" (click)="enviar(null, null, null)">
+          Remover acesso
+        </button>
       }
       <span class="espaco"></span>
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(520px, 82vw); }
-    .modo { margin: 8px 0 16px; align-self: flex-start; flex-wrap: wrap; }
-    .atual { display: flex; align-items: center; gap: 8px; color: var(--mat-sys-on-surface-variant); }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .espaco { flex: 1; }
-    .remover { color: var(--mat-sys-error); }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(520px, 82vw);
+    }
+    .modo {
+      margin: 8px 0 16px;
+      align-self: flex-start;
+      flex-wrap: wrap;
+    }
+    .atual {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .espaco {
+      flex: 1;
+    }
+    .remover {
+      color: var(--mat-sys-error);
+    }
   `,
 })
 export class AcessoDialog {
@@ -147,7 +176,8 @@ export class AcessoDialog {
       .subscribe((u) => this.escolhido.set(u));
   }
 
-  exibir = (u: UsuarioOpcao | string | null): string => (u && typeof u === 'object' ? `${u.nome} (${u.email})` : (u ?? ''));
+  exibir = (u: UsuarioOpcao | string | null): string =>
+    u && typeof u === 'object' ? `${u.nome} (${u.email})` : (u ?? '');
 
   salvar(): void {
     if (this.modo.value === 'novo') {

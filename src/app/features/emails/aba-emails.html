@@ -8,7 +8,12 @@
       </p>
     </div>
     @if (podeEditar()) {
-      <button mat-flat-button type="button" (click)="salvarConfig()" [disabled]="!config() || salvandoConfig()">
+      <button
+        mat-flat-button
+        type="button"
+        (click)="salvarConfig()"
+        [disabled]="!config() || salvandoConfig()"
+      >
         <mat-icon>save</mat-icon> Salvar
       </button>
     }
@@ -52,7 +57,9 @@
   <div class="topo-aba">
     <div>
       <h2>Campanhas</h2>
-      <p class="secundario">Comunicados para um grupo do evento, com certificado em anexo, na hora ou agendados.</p>
+      <p class="secundario">
+        Comunicados para um grupo do evento, com certificado em anexo, na hora ou agendados.
+      </p>
     </div>
     <a mat-stroked-button [routerLink]="['/eventos', evento().id, 'campanhas']">
       <mat-icon>campaign</mat-icon> Campanhas de e-mail
@@ -64,7 +71,13 @@
   <div class="topo-aba">
     <h2>Envios</h2>
     <div class="botoes">
-      <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="carregar()"
+        matTooltip="Atualizar"
+        aria-label="Atualizar"
+      >
         <mat-icon>refresh</mat-icon>
       </button>
       @if (podeEditar() && (resumo()?.FALHA ?? 0) > 0) {
@@ -123,11 +136,23 @@
           }
         </div>
         <div class="acoes">
-          <button mat-icon-button type="button" (click)="ver(m)" matTooltip="Ver e-mail" aria-label="Ver e-mail">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="ver(m)"
+            matTooltip="Ver e-mail"
+            aria-label="Ver e-mail"
+          >
             <mat-icon>visibility</mat-icon>
           </button>
           @if (podeEditar() && (m.status === 'FALHA' || m.status === 'CANCELADO')) {
-            <button mat-icon-button type="button" (click)="reenviar(m)" matTooltip="Reenviar" aria-label="Reenviar">
+            <button
+              mat-icon-button
+              type="button"
+              (click)="reenviar(m)"
+              matTooltip="Reenviar"
+              aria-label="Reenviar"
+            >
               <mat-icon>replay</mat-icon>
             </button>
           }

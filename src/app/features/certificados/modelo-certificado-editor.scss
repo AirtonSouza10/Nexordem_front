@@ -13,7 +13,11 @@
   border-radius: 8px;
   background: var(--mat-sys-surface-container-lowest);
   color: var(--mat-sys-on-surface);
-  font: 13px/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font:
+    13px/1.5 ui-monospace,
+    'Cascadia Code',
+    Consolas,
+    monospace;
   resize: vertical;
   tab-size: 2;
 

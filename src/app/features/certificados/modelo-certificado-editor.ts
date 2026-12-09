@@ -1,6 +1,11 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -206,7 +211,12 @@ export class ModeloCertificadoEditor {
   /** Insere {{variavel}} (ou {{{variavel}}} para os blocos prontos) onde estava o cursor. */
   protected inserir(nome: string): void {
     if (!this.podeEditar()) return;
-    const bruta = ['certificado.texto', 'certificado.qrcode', 'assinaturas', 'evento.programacao'].includes(nome);
+    const bruta = [
+      'certificado.texto',
+      'certificado.qrcode',
+      'assinaturas',
+      'evento.programacao',
+    ].includes(nome);
     const texto = bruta ? `{{{${nome}}}}` : `{{${nome}}}`;
     const alvo = this.alvo ?? null;
     const campo: Campo = alvo?.campo ?? (this.comFundo ? 'versoHtml' : 'htmlConteudo');

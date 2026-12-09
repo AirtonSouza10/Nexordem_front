@@ -20,11 +20,13 @@ import { RegraDialog } from './regra-dialog';
   template: `
     <div class="cabecalho">
       <h1>Descontos padrão</h1>
-      <button mat-flat-button (click)="abrir()"><mat-icon>add</mat-icon> Novo desconto padrão</button>
+      <button mat-flat-button (click)="abrir()">
+        <mat-icon>add</mat-icon> Novo desconto padrão
+      </button>
     </div>
     <p class="ajuda">
-      Modelos de desconto reaproveitados nos eventos. Ao usar um padrão, ele é copiado para o evento: mudar o padrão
-      depois não altera eventos já configurados.
+      Modelos de desconto reaproveitados nos eventos. Ao usar um padrão, ele é copiado para o
+      evento: mudar o padrão depois não altera eventos já configurados.
       {{ superAdmin ? 'Descontos de "Todas as unidades" aparecem para todos os gestores.' : '' }}
     </p>
     @if (carregando()) {

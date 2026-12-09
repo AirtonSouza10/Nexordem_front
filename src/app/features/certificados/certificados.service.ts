@@ -58,7 +58,10 @@ export class CertificadosService {
   enviarFundo(arquivo: File): Observable<{ id: string; contentType: string }> {
     const form = new FormData();
     form.append('arquivo', arquivo);
-    return this.http.post<{ id: string; contentType: string }>(`${this.api}/modelos-certificado/fundos`, form);
+    return this.http.post<{ id: string; contentType: string }>(
+      `${this.api}/modelos-certificado/fundos`,
+      form,
+    );
   }
 
   /** O fundo como imagem (o PDF vem convertido em PNG), para o editor visual. */
@@ -91,7 +94,10 @@ export class CertificadosService {
     return this.http.get<ConfiguracaoCertificado>(`${this.base(eventoId)}/configuracao`);
   }
 
-  salvarConfiguracao(eventoId: number, dados: ConfiguracaoCertificado): Observable<ConfiguracaoCertificado> {
+  salvarConfiguracao(
+    eventoId: number,
+    dados: ConfiguracaoCertificado,
+  ): Observable<ConfiguracaoCertificado> {
     return this.http.put<ConfiguracaoCertificado>(`${this.base(eventoId)}/configuracao`, dados);
   }
 
@@ -102,10 +108,16 @@ export class CertificadosService {
   }
 
   imagemAssinatura(eventoId: number, arquivoId: string): Observable<Blob> {
-    return this.http.get(`${this.base(eventoId)}/assinaturas/${arquivoId}`, { responseType: 'blob' });
+    return this.http.get(`${this.base(eventoId)}/assinaturas/${arquivoId}`, {
+      responseType: 'blob',
+    });
   }
 
-  previa(eventoId: number, tipo: TipoCertificado, dados: ConfiguracaoCertificado): Observable<Blob> {
+  previa(
+    eventoId: number,
+    tipo: TipoCertificado,
+    dados: ConfiguracaoCertificado,
+  ): Observable<Blob> {
     return this.http.post(`${this.base(eventoId)}/pre-visualizar`, dados, {
       params: { tipo },
       responseType: 'blob',
@@ -119,7 +131,12 @@ export class CertificadosService {
 
   emitir(
     eventoId: number,
-    dados: { inscricaoIds: number[]; equipeIds: number[]; todosElegiveis: boolean; enviarEmail: boolean },
+    dados: {
+      inscricaoIds: number[];
+      equipeIds: number[];
+      todosElegiveis: boolean;
+      enviarEmail: boolean;
+    },
   ): Observable<EmissaoCertificados> {
     return this.http.post<EmissaoCertificados>(`${this.base(eventoId)}/emissoes`, dados);
   }
@@ -128,7 +145,10 @@ export class CertificadosService {
     return this.http.get<EmissaoCertificados>(`${this.base(eventoId)}/emissoes/${id}`);
   }
 
-  emitirUm(eventoId: number, alvo: { inscricaoId: number | null; equipeId: number | null }): Observable<CertificadoResumo> {
+  emitirUm(
+    eventoId: number,
+    alvo: { inscricaoId: number | null; equipeId: number | null },
+  ): Observable<CertificadoResumo> {
     return this.http.post<CertificadoResumo>(`${this.base(eventoId)}/emitir-um`, alvo);
   }
 
@@ -152,7 +172,10 @@ export class CertificadosService {
     eventoId: number,
     dados: { certificadoIds: number[] | null; todosNaoEnviados: boolean },
   ): Observable<{ enfileirados: number; semEmail: number }> {
-    return this.http.post<{ enfileirados: number; semEmail: number }>(`${this.base(eventoId)}/enviar`, dados);
+    return this.http.post<{ enfileirados: number; semEmail: number }>(
+      `${this.base(eventoId)}/enviar`,
+      dados,
+    );
   }
 
   // publico
@@ -164,13 +187,20 @@ export class CertificadosService {
   }
 
   doParticipante(codigo: string, cpf: string): Observable<CertificadoParticipante[]> {
-    return this.http.post<CertificadoParticipante[]>(`${this.api}/publico/inscricoes-evento/certificados`, {
-      codigo,
-      cpf,
-    });
+    return this.http.post<CertificadoParticipante[]>(
+      `${this.api}/publico/inscricoes-evento/certificados`,
+      {
+        codigo,
+        cpf,
+      },
+    );
   }
 
-  pdfDoParticipante(codigoInscricao: string, cpf: string, codigoCertificado: string): Observable<Blob> {
+  pdfDoParticipante(
+    codigoInscricao: string,
+    cpf: string,
+    codigoCertificado: string,
+  ): Observable<Blob> {
     return this.http.post(
       `${this.api}/publico/inscricoes-evento/certificados/${encodeURIComponent(codigoCertificado)}/pdf`,
       { codigo: codigoInscricao, cpf },

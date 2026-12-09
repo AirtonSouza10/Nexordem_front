@@ -237,8 +237,21 @@ export interface EventoPublico {
   valorBase: number | null;
   loteAtual: string | null;
   valorAtual: number | null;
-  lotes: { nome: string; valor: number; inicio: string | null; fim: string | null; vigente: boolean; esgotado: boolean }[];
-  descontos: { nome: string; tipo: TipoDesconto; valor: number | null; quem: string; exigeComprovante: boolean }[];
+  lotes: {
+    nome: string;
+    valor: number;
+    inicio: string | null;
+    fim: string | null;
+    vigente: boolean;
+    esgotado: boolean;
+  }[];
+  descontos: {
+    nome: string;
+    tipo: TipoDesconto;
+    valor: number | null;
+    quem: string;
+    exigeComprovante: boolean;
+  }[];
   vagasRestantes: number | null;
   permiteListaEspera: boolean;
   inscricoesAbertura: string | null;

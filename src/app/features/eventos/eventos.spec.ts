@@ -16,7 +16,9 @@ describe('eventos: formatos', () => {
   });
 
   it('monta a URL absoluta de arquivos publicos', () => {
-    expect(urlArquivo('/api/v1/publico/arquivos/abc')).toBe('http://localhost:8080/api/v1/publico/arquivos/abc');
+    expect(urlArquivo('/api/v1/publico/arquivos/abc')).toBe(
+      'http://localhost:8080/api/v1/publico/arquivos/abc',
+    );
     expect(urlArquivo('https://cdn.exemplo/x.png')).toBe('https://cdn.exemplo/x.png');
     expect(urlArquivo(null)).toBeNull();
   });

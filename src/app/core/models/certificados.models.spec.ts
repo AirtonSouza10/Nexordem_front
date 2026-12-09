@@ -11,7 +11,9 @@ describe('certificados', () => {
   });
 
   it('le a mensagem da API dentro do Blob de erro', async () => {
-    const corpo = new Blob([JSON.stringify({ codigo: 'X', mensagem: 'Modelo inválido: chave sem fechar' })]);
+    const corpo = new Blob([
+      JSON.stringify({ codigo: 'X', mensagem: 'Modelo inválido: chave sem fechar' }),
+    ]);
     expect(await mensagemDeErro({ error: corpo })).toBe('Modelo inválido: chave sem fechar');
     expect(await mensagemDeErro({ error: new Blob(['<html>']) })).toBe(
       'Não foi possível gerar a pré-visualização.',

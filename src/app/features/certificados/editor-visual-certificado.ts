@@ -94,7 +94,9 @@ export class EditorVisualCertificado {
   });
   protected readonly proporcaoPagina = computed(() => proporcao(this.orientacao()));
   /** Pixels por ponto na pagina como esta na tela. */
-  private readonly escala = computed(() => this.larguraPagina() / larguraEmPontos(this.orientacao()));
+  private readonly escala = computed(
+    () => this.larguraPagina() / larguraEmPontos(this.orientacao()),
+  );
   protected readonly campo = computed(() => {
     const i = this.selecionado();
     return i == null ? null : (this.campos()[i] ?? null);
@@ -128,7 +130,8 @@ export class EditorVisualCertificado {
       e['color'] = c.cor;
       e['font-weight'] = c.negrito ? '700' : '400';
       e['font-style'] = c.italico ? 'italic' : 'normal';
-      e['text-align'] = c.alinhamento === 'CENTRO' ? 'center' : c.alinhamento === 'DIREITA' ? 'right' : 'left';
+      e['text-align'] =
+        c.alinhamento === 'CENTRO' ? 'center' : c.alinhamento === 'DIREITA' ? 'right' : 'left';
     }
     return e;
   }
@@ -143,7 +146,12 @@ export class EditorVisualCertificado {
     const pagina = this.pagina().nativeElement.getBoundingClientRect();
     const caixa = ev.source.element.nativeElement.getBoundingClientRect();
     const c = this.campos()[i];
-    const x = emPercentual(caixa.left - pagina.left, pagina.width, 0, 100 - Math.min(c.largura, 100));
+    const x = emPercentual(
+      caixa.left - pagina.left,
+      pagina.width,
+      0,
+      100 - Math.min(c.largura, 100),
+    );
     const y = emPercentual(caixa.top - pagina.top, pagina.height);
     ev.source.reset();
     this.alterar(i, { x, y });
@@ -164,7 +172,10 @@ export class EditorVisualCertificado {
     const mover = (m: PointerEvent) => {
       const largura = Math.max(
         0.5,
-        Math.min(100 - inicio.x, inicio.largura + emPercentual(m.clientX - x0, pagina.width, -100, 100)),
+        Math.min(
+          100 - inicio.x,
+          inicio.largura + emPercentual(m.clientX - x0, pagina.width, -100, 100),
+        ),
       );
       const parcial: Partial<CampoPosicionado> = { largura: Math.round(largura * 100) / 100 };
       if (inicio.tipo === 'ASSINATURAS') {

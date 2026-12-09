@@ -21,7 +21,11 @@ export class ComissoesService {
 
   listar(
     unidadeId: number,
-    filtro: { nome?: string | null; statusDiretoria?: StatusDiretoria | null; ativo?: boolean | null },
+    filtro: {
+      nome?: string | null;
+      statusDiretoria?: StatusDiretoria | null;
+      ativo?: boolean | null;
+    },
   ): Observable<Pagina<Comissao>> {
     return this.http.get<Pagina<Comissao>>(`${this.api}/unidades/${unidadeId}/comissoes`, {
       params: montarParams({ ...filtro, size: 200, sort: 'nome' }),
@@ -32,7 +36,10 @@ export class ComissoesService {
     return this.http.get<Comissao>(`${this.api}/comissoes/${id}`);
   }
 
-  criar(unidadeId: number, dados: { nome: string; descricao: string | null }): Observable<Comissao> {
+  criar(
+    unidadeId: number,
+    dados: { nome: string; descricao: string | null },
+  ): Observable<Comissao> {
     return this.http.post<Comissao>(`${this.api}/unidades/${unidadeId}/comissoes`, dados);
   }
 
@@ -44,7 +51,11 @@ export class ComissoesService {
     return this.http.patch<Comissao>(`${this.api}/comissoes/${id}/status`, { ativo });
   }
 
-  alterarStatusDiretoria(id: number, automatico: boolean, statusDiretoria?: StatusDiretoria): Observable<Comissao> {
+  alterarStatusDiretoria(
+    id: number,
+    automatico: boolean,
+    statusDiretoria?: StatusDiretoria,
+  ): Observable<Comissao> {
     return this.http.patch<Comissao>(`${this.api}/comissoes/${id}/status-diretoria`, {
       automatico,
       statusDiretoria: statusDiretoria ?? null,
@@ -62,7 +73,12 @@ export class ComissoesService {
 
   adicionarIntegrante(
     comissaoId: number,
-    dados: { pessoaId: number; cargo: Cargo; statusContato: StatusContato | null; observacoes: string | null },
+    dados: {
+      pessoaId: number;
+      cargo: Cargo;
+      statusContato: StatusContato | null;
+      observacoes: string | null;
+    },
   ): Observable<Vinculo> {
     return this.http.post<Vinculo>(`${this.api}/comissoes/${comissaoId}/vinculos`, dados);
   }

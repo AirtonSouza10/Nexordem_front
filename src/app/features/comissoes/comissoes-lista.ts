@@ -11,7 +11,11 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, filter } from 'rxjs';
-import { Comissao, NOME_STATUS_DIRETORIA, StatusDiretoria } from '../../core/models/comissoes.models';
+import {
+  Comissao,
+  NOME_STATUS_DIRETORIA,
+  StatusDiretoria,
+} from '../../core/models/comissoes.models';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissaoFormDialog } from './comissao-form-dialog';
@@ -42,7 +46,16 @@ export class ComissoesLista {
   protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly nomeStatus = NOME_STATUS_DIRETORIA;
-  protected readonly colunas = ['nome', 'status', 'advogados', 'diretoria', 'membros', 'estudantes', 'pendentes', 'total'];
+  protected readonly colunas = [
+    'nome',
+    'status',
+    'advogados',
+    'diretoria',
+    'membros',
+    'estudantes',
+    'pendentes',
+    'total',
+  ];
 
   protected readonly filtros = inject(FormBuilder).group({
     nome: [''],

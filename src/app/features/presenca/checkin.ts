@@ -58,7 +58,9 @@ export class Checkin {
   protected codigoDigitado = '';
   private readonly termos = new Subject<string>();
 
-  protected readonly sessao = computed(() => this.painel()?.sessoes.find((s) => s.id === this.sessaoId()) ?? null);
+  protected readonly sessao = computed(
+    () => this.painel()?.sessoes.find((s) => s.id === this.sessaoId()) ?? null,
+  );
   protected readonly presentes = computed(() => {
     const p = this.painel();
     if (!p) return 0;
@@ -76,7 +78,11 @@ export class Checkin {
             return of(null);
           }
           this.buscando.set(true);
-          return this.service.listar(this.eventoId, { sessaoId: this.sessaoId(), termo: t.trim(), size: 20 });
+          return this.service.listar(this.eventoId, {
+            sessaoId: this.sessaoId(),
+            termo: t.trim(),
+            size: 20,
+          });
         }),
         takeUntilDestroyed(inject(DestroyRef)),
       )
@@ -96,7 +102,11 @@ export class Checkin {
         const guardada = Number(localStorage.getItem(CHAVE_SESSAO + this.eventoId)) || null;
         const valida = (id: number | null) => id != null && p.sessoes.some((s) => s.id === id);
         this.sessaoId.set(
-          valida(p.sessaoSugerida) ? p.sessaoSugerida : valida(guardada) ? guardada : (p.sessoes[0]?.id ?? null),
+          valida(p.sessaoSugerida)
+            ? p.sessaoSugerida
+            : valida(guardada)
+              ? guardada
+              : (p.sessoes[0]?.id ?? null),
         );
       }
     });
@@ -134,7 +144,13 @@ export class Checkin {
       next: (r) => {
         this.enviando.set(false);
         this.resultado.set(r);
-        this.vibrar(r.situacao === 'REGISTRADA' ? [80] : r.situacao === 'JA_REGISTRADA' ? [60, 80, 60] : [300]);
+        this.vibrar(
+          r.situacao === 'REGISTRADA'
+            ? [80]
+            : r.situacao === 'JA_REGISTRADA'
+              ? [60, 80, 60]
+              : [300],
+        );
         if (r.situacao === 'REGISTRADA') {
           this.codigoDigitado = '';
           this.carregarPainel();
@@ -151,7 +167,11 @@ export class Checkin {
       const sem = { ...p, presencaId: null, presencaEm: null, metodo: null, registradoPor: null };
       const r = this.resultado();
       if (r?.participante?.inscricaoId === p.inscricaoId) {
-        this.resultado.set({ situacao: r.situacao, mensagem: 'Presença desfeita.', participante: sem });
+        this.resultado.set({
+          situacao: r.situacao,
+          mensagem: 'Presença desfeita.',
+          participante: sem,
+        });
       }
       this.atualizarNaLista(sem);
       this.carregarPainel();

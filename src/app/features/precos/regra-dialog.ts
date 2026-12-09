@@ -62,7 +62,12 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
       <form [formGroup]="form" id="form-regra" (ngSubmit)="salvar()" class="form">
         <mat-form-field appearance="outline">
           <mat-label>Nome</mat-label>
-          <input matInput formControlName="nome" maxlength="120" placeholder="Ex.: Estudantes com 50%" />
+          <input
+            matInput
+            formControlName="nome"
+            maxlength="120"
+            placeholder="Ex.: Estudantes com 50%"
+          />
           @if (form.controls.nome.hasError('required')) {
             <mat-error>Informe o nome</mat-error>
           }
@@ -96,7 +101,9 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
               <mat-label>{{ tipo() === 'PERCENTUAL' ? 'Percentual (%)' : 'Valor (R$)' }}</mat-label>
               <input matInput type="number" min="0.01" step="0.01" formControlName="valor" />
               @if (form.controls.valor.invalid) {
-                <mat-error>{{ tipo() === 'PERCENTUAL' ? 'De 0,01 a 100' : 'Informe o valor' }}</mat-error>
+                <mat-error>{{
+                  tipo() === 'PERCENTUAL' ? 'De 0,01 a 100' : 'Informe o valor'
+                }}</mat-error>
               }
             </mat-form-field>
           }
@@ -109,7 +116,7 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
               <mat-option [value]="c">{{ nomeCriterio[c] }}</mat-option>
             }
           </mat-select>
-          <mat-hint>{{ ajuda[criterio() ?? "CATEGORIA"] }}</mat-hint>
+          <mat-hint>{{ ajuda[criterio() ?? 'CATEGORIA'] }}</mat-hint>
         </mat-form-field>
 
         @switch (criterio()) {
@@ -169,7 +176,11 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
           <mat-form-field appearance="outline">
             <mat-label>Limite de usos (opcional)</mat-label>
             <input matInput type="number" min="1" formControlName="limiteUsos" />
-            <mat-hint>Vazio: sem limite{{ r ? ' · já usado ' + r.usosRealizados + ' vez(es)' : '' }}</mat-hint>
+            <mat-hint
+              >Vazio: sem limite{{
+                r ? ' · já usado ' + r.usosRealizados + ' vez(es)' : ''
+              }}</mat-hint
+            >
           </mat-form-field>
         }
 
@@ -195,20 +206,38 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
             Cumulativa (soma com outros descontos cumulativos)
           </mat-checkbox>
         }
-        <mat-checkbox formControlName="exigeComprovante">Exige comprovante na inscrição</mat-checkbox>
+        <mat-checkbox formControlName="exigeComprovante"
+          >Exige comprovante na inscrição</mat-checkbox
+        >
         <mat-checkbox formControlName="ativo">Ativa</mat-checkbox>
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-regra" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-regra" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(560px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 200px; }
-    .maiusculas { text-transform: uppercase; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(560px, 82vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 200px;
+    }
+    .maiusculas {
+      text-transform: uppercase;
+    }
   `,
 })
 export class RegraDialog {
@@ -232,7 +261,15 @@ export class RegraDialog {
 
   protected readonly form = inject(FormBuilder).group({
     nome: [this.r?.nome ?? '', Validators.required],
-    unidadeId: [this.modelo ? (this.r ? this.r.unidadeId : this.superAdmin ? null : this.dados.unidadeId) : null],
+    unidadeId: [
+      this.modelo
+        ? this.r
+          ? this.r.unidadeId
+          : this.superAdmin
+            ? null
+            : this.dados.unidadeId
+        : null,
+    ],
     tipo: [this.r?.tipo ?? ('PERCENTUAL' as TipoDesconto), Validators.required],
     valor: [this.r?.valor ?? (null as number | null)],
     criterio: [this.r?.criterio ?? ('CATEGORIA' as CriterioDesconto), Validators.required],
@@ -263,7 +300,9 @@ export class RegraDialog {
   constructor() {
     this.precos.carregarCategorias();
     const unidade$ = this.modelo
-      ? this.form.controls.unidadeId.valueChanges.pipe(startWith(this.form.controls.unidadeId.value))
+      ? this.form.controls.unidadeId.valueChanges.pipe(
+          startWith(this.form.controls.unidadeId.value),
+        )
       : of(this.dados.unidadeId);
     unidade$
       .pipe(
@@ -273,7 +312,8 @@ export class RegraDialog {
       .subscribe((p) => {
         this.comissoes.set(p?.content ?? []);
         const c = this.form.controls.comissaoId.value;
-        if (c && !this.comissoes().some((x) => x.id === c)) this.form.controls.comissaoId.setValue(null);
+        if (c && !this.comissoes().some((x) => x.id === c))
+          this.form.controls.comissaoId.setValue(null);
       });
   }
 
@@ -300,7 +340,10 @@ export class RegraDialog {
       this.form.markAllAsTouched();
       return;
     }
-    if (v.tipo !== 'ISENCAO' && (!v.valor || v.valor <= 0 || (v.tipo === 'PERCENTUAL' && v.valor > 100))) {
+    if (
+      v.tipo !== 'ISENCAO' &&
+      (!v.valor || v.valor <= 0 || (v.tipo === 'PERCENTUAL' && v.valor > 100))
+    ) {
       this.form.controls.valor.setErrors({ invalido: true });
       this.form.controls.valor.markAsTouched();
       return;

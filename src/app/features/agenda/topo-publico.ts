@@ -17,6 +17,11 @@ import { RouterLink } from '@angular/router';
     </header>
   `,
   styleUrl: './publico.scss',
-  styles: `:host { min-height: 0; background: none; }`,
+  styles: `
+    :host {
+      min-height: 0;
+      background: none;
+    }
+  `,
 })
 export class TopoPublico {}

@@ -37,7 +37,11 @@ export class InscricoesEventoService {
     return this.http.get<PerguntaFormulario[]>(`${this.api}/${eventoId}/perguntas`);
   }
 
-  salvarPergunta(eventoId: number, id: number | null, dados: PerguntaRequest): Observable<PerguntaFormulario> {
+  salvarPergunta(
+    eventoId: number,
+    id: number | null,
+    dados: PerguntaRequest,
+  ): Observable<PerguntaFormulario> {
     return id
       ? this.http.put<PerguntaFormulario>(`${this.api}/${eventoId}/perguntas/${id}`, dados)
       : this.http.post<PerguntaFormulario>(`${this.api}/${eventoId}/perguntas`, dados);
@@ -48,7 +52,10 @@ export class InscricoesEventoService {
   }
 
   // inscricoes
-  listar(eventoId: number, filtro: FiltroInscricoesEvento): Observable<Pagina<InscricaoEventoResumo>> {
+  listar(
+    eventoId: number,
+    filtro: FiltroInscricoesEvento,
+  ): Observable<Pagina<InscricaoEventoResumo>> {
     return this.http.get<Pagina<InscricaoEventoResumo>>(`${this.api}/${eventoId}/inscricoes`, {
       params: montarParams({ sort: 'dataInscricao,desc', ...filtro }),
     });
@@ -70,15 +77,26 @@ export class InscricoesEventoService {
     eventoId: number,
     dados: { comissaoId: number; categoriaId: number; comprovanteAprovado: boolean },
   ): Observable<ResultadoImportacao> {
-    return this.http.post<ResultadoImportacao>(`${this.api}/${eventoId}/inscricoes/lote-comissao`, dados);
+    return this.http.post<ResultadoImportacao>(
+      `${this.api}/${eventoId}/inscricoes/lote-comissao`,
+      dados,
+    );
   }
 
-  importar(eventoId: number, arquivo: File, categoriaId: number | null): Observable<ResultadoImportacao> {
+  importar(
+    eventoId: number,
+    arquivo: File,
+    categoriaId: number | null,
+  ): Observable<ResultadoImportacao> {
     const form = new FormData();
     form.append('arquivo', arquivo);
-    return this.http.post<ResultadoImportacao>(`${this.api}/${eventoId}/inscricoes/importar`, form, {
-      params: montarParams({ categoriaId }),
-    });
+    return this.http.post<ResultadoImportacao>(
+      `${this.api}/${eventoId}/inscricoes/importar`,
+      form,
+      {
+        params: montarParams({ categoriaId }),
+      },
+    );
   }
 
   exportar(eventoId: number, filtro: FiltroInscricoesEvento): void {
@@ -97,13 +115,19 @@ export class InscricoesEventoService {
     motivo?: string,
   ): Observable<InscricaoEvento> {
     const corpo = motivo === undefined ? {} : { motivo };
-    return this.http.post<InscricaoEvento>(`${this.api}/${eventoId}/inscricoes/${id}/${acao}`, corpo);
+    return this.http.post<InscricaoEvento>(
+      `${this.api}/${eventoId}/inscricoes/${id}/${acao}`,
+      corpo,
+    );
   }
 
   anexarComprovante(eventoId: number, id: number, arquivo: File): Observable<InscricaoEvento> {
     const form = new FormData();
     form.append('arquivo', arquivo);
-    return this.http.post<InscricaoEvento>(`${this.api}/${eventoId}/inscricoes/${id}/comprovante`, form);
+    return this.http.post<InscricaoEvento>(
+      `${this.api}/${eventoId}/inscricoes/${id}/comprovante`,
+      form,
+    );
   }
 
   abrirComprovante(eventoId: number, id: number): void {
@@ -120,7 +144,10 @@ export class InscricoesEventoService {
     const form = new FormData();
     form.append('dados', new Blob([JSON.stringify(dados)], { type: 'application/json' }));
     if (comprovante) form.append('comprovante', comprovante);
-    return this.http.post<InscricaoEvento>(`${this.api}/${eventoId}/inscricoes/${id}/pagamentos`, form);
+    return this.http.post<InscricaoEvento>(
+      `${this.api}/${eventoId}/inscricoes/${id}/pagamentos`,
+      form,
+    );
   }
 
   acaoPagamento(
@@ -138,6 +165,8 @@ export class InscricoesEventoService {
   }
 
   abrirComprovantePagamento(eventoId: number, id: number, pagamentoId: number): void {
-    this.arquivos.abrir(`${this.api}/${eventoId}/inscricoes/${id}/pagamentos/${pagamentoId}/comprovante`);
+    this.arquivos.abrir(
+      `${this.api}/${eventoId}/inscricoes/${id}/pagamentos/${pagamentoId}/comprovante`,
+    );
   }
 }

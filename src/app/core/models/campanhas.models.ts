@@ -11,15 +11,39 @@ export type GrupoDestinatario =
   | 'PALESTRANTES';
 
 export const GRUPOS: { grupo: GrupoDestinatario; rotulo: string; ajuda: string }[] = [
-  { grupo: 'CONFIRMADOS', rotulo: 'Inscritos confirmados', ajuda: 'Todas as inscrições confirmadas.' },
+  {
+    grupo: 'CONFIRMADOS',
+    rotulo: 'Inscritos confirmados',
+    ajuda: 'Todas as inscrições confirmadas.',
+  },
   { grupo: 'PRESENTES', rotulo: 'Presentes', ajuda: 'Confirmados com pelo menos uma presença.' },
   { grupo: 'AUSENTES', rotulo: 'Ausentes', ajuda: 'Confirmados sem nenhuma presença.' },
-  { grupo: 'ELEGIVEIS_CERTIFICADO', rotulo: 'Elegíveis ao certificado', ajuda: 'Confirmados com a frequência mínima.' },
-  { grupo: 'COM_CERTIFICADO', rotulo: 'Com certificado emitido', ajuda: 'Participantes e equipe com certificado válido.' },
-  { grupo: 'PENDENTES_PAGAMENTO', rotulo: 'Aguardando pagamento', ajuda: 'Inscrições com pagamento pendente.' },
-  { grupo: 'PENDENTES_APROVACAO', rotulo: 'Aguardando comprovante', ajuda: 'Comprovante de categoria a conferir.' },
+  {
+    grupo: 'ELEGIVEIS_CERTIFICADO',
+    rotulo: 'Elegíveis ao certificado',
+    ajuda: 'Confirmados com a frequência mínima.',
+  },
+  {
+    grupo: 'COM_CERTIFICADO',
+    rotulo: 'Com certificado emitido',
+    ajuda: 'Participantes e equipe com certificado válido.',
+  },
+  {
+    grupo: 'PENDENTES_PAGAMENTO',
+    rotulo: 'Aguardando pagamento',
+    ajuda: 'Inscrições com pagamento pendente.',
+  },
+  {
+    grupo: 'PENDENTES_APROVACAO',
+    rotulo: 'Aguardando comprovante',
+    ajuda: 'Comprovante de categoria a conferir.',
+  },
   { grupo: 'LISTA_ESPERA', rotulo: 'Lista de espera', ajuda: 'Quem aguarda vaga.' },
-  { grupo: 'EQUIPE', rotulo: 'Equipe', ajuda: 'Organização, palestrantes, mediadores e apoio (sem o check-in).' },
+  {
+    grupo: 'EQUIPE',
+    rotulo: 'Equipe',
+    ajuda: 'Organização, palestrantes, mediadores e apoio (sem o check-in).',
+  },
   { grupo: 'PALESTRANTES', rotulo: 'Palestrantes', ajuda: 'Só quem está como palestrante.' },
 ];
 
@@ -65,7 +89,8 @@ export interface CampanhaRequest {
   indice?: number | null;
 }
 
-export type StatusEnvioEmail = 'AGENDADO' | 'ENVIANDO' | 'CONCLUIDO' | 'CONCLUIDO_COM_FALHAS' | 'CANCELADO';
+export type StatusEnvioEmail =
+  'AGENDADO' | 'ENVIANDO' | 'CONCLUIDO' | 'CONCLUIDO_COM_FALHAS' | 'CANCELADO';
 
 export const NOME_STATUS_ENVIO: Record<StatusEnvioEmail, string> = {
   AGENDADO: 'Agendada',

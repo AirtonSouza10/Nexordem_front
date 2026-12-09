@@ -10,26 +10,38 @@
   <!-- confirmacao -->
   <main class="conteudo estreito">
     <div class="painel sucesso">
-      <mat-icon class="grande">{{ r.status === 'LISTA_ESPERA' ? 'hourglass_top' : 'check_circle' }}</mat-icon>
+      <mat-icon class="grande">{{
+        r.status === 'LISTA_ESPERA' ? 'hourglass_top' : 'check_circle'
+      }}</mat-icon>
       <h1>
         @switch (r.status) {
-          @case ('CONFIRMADA') { Inscrição confirmada! }
-          @case ('LISTA_ESPERA') { Você está na lista de espera }
-          @default { Inscrição recebida }
+          @case ('CONFIRMADA') {
+            Inscrição confirmada!
+          }
+          @case ('LISTA_ESPERA') {
+            Você está na lista de espera
+          }
+          @default {
+            Inscrição recebida
+          }
         }
       </h1>
       <p>{{ r.eventoTitulo }} · {{ r.eventoInicio | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
       <span class="secundario">Seu código de inscrição</span>
       <span class="codigo">{{ r.codigo }}</span>
-      <p class="secundario">Guarde este código. Com ele e o seu CPF você acompanha, envia comprovantes ou cancela a
-        inscrição.</p>
+      <p class="secundario">
+        Guarde este código. Com ele e o seu CPF você acompanha, envia comprovantes ou cancela a
+        inscrição.
+      </p>
     </div>
 
     @if (r.status === 'LISTA_ESPERA') {
       <p class="aviso">
         <mat-icon>info</mat-icon>
-        <span>As vagas estão ocupadas. Você é o nº {{ r.posicaoListaEspera }} da fila e será chamado se alguém
-          cancelar.</span>
+        <span
+          >As vagas estão ocupadas. Você é o nº {{ r.posicaoListaEspera }} da fila e será chamado se
+          alguém cancelar.</span
+        >
       </p>
     }
     @if (r.status === 'PENDENTE_PAGAMENTO') {
@@ -41,14 +53,20 @@
         @if (r.instrucoesPagamento) {
           <p class="instrucoes">{{ r.instrucoesPagamento }}</p>
         }
-        <p class="secundario">Depois de pagar, envie o comprovante em "Minha inscrição". A equipe confere e confirma.</p>
+        <p class="secundario">
+          Depois de pagar, envie o comprovante em "Minha inscrição". A equipe confere e confirma.
+        </p>
       </div>
     }
     @if (r.status === 'PENDENTE_APROVACAO') {
       <p class="aviso">
         <mat-icon>description</mat-icon>
-        <span>A equipe vai conferir o comprovante da sua categoria.
-          @if (!r.comprovanteStatus) { Envie o comprovante em "Minha inscrição". }</span>
+        <span
+          >A equipe vai conferir o comprovante da sua categoria.
+          @if (!r.comprovanteStatus) {
+            Envie o comprovante em "Minha inscrição".
+          }
+        </span>
       </p>
     }
     <p>
@@ -70,18 +88,31 @@
         <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
         <h1>{{ e.titulo }}</h1>
         <div class="infos">
-          <span class="linha-info"><mat-icon>schedule</mat-icon>
-            {{ e.dataInicio | date: "EEEE, dd/MM/yyyy 'às' HH:mm" }} até {{ e.dataFim | date: 'dd/MM HH:mm' }}</span>
+          <span class="linha-info"
+            ><mat-icon>schedule</mat-icon>
+            {{ e.dataInicio | date: "EEEE, dd/MM/yyyy 'às' HH:mm" }} até
+            {{ e.dataFim | date: 'dd/MM HH:mm' }}</span
+          >
           @if (e.local) {
-            <span class="linha-info"><mat-icon>place</mat-icon>{{ e.local }}{{ e.endereco ? ' · ' + e.endereco : '' }}</span>
+            <span class="linha-info"
+              ><mat-icon>place</mat-icon>{{ e.local
+              }}{{ e.endereco ? ' · ' + e.endereco : '' }}</span
+            >
           }
-          <span class="linha-info"><mat-icon>apartment</mat-icon>{{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}</span>
+          <span class="linha-info"
+            ><mat-icon>apartment</mat-icon>{{ e.unidadeNome
+            }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}</span
+          >
           @if (e.cargaHorariaTotal) {
-            <span class="linha-info"><mat-icon>timer</mat-icon>Carga horária: {{ carga(e.cargaHorariaTotal) }}</span>
+            <span class="linha-info"
+              ><mat-icon>timer</mat-icon>Carga horária: {{ carga(e.cargaHorariaTotal) }}</span
+            >
           }
         </div>
         @if (e.status === 'CANCELADO') {
-          <p class="aviso perigo"><mat-icon>cancel</mat-icon><span>Evento cancelado. {{ e.motivoCancelamento }}</span></p>
+          <p class="aviso perigo">
+            <mat-icon>cancel</mat-icon><span>Evento cancelado. {{ e.motivoCancelamento }}</span>
+          </p>
         }
         @if (e.descricao) {
           <div class="descricao" [innerHTML]="e.descricao"></div>
@@ -94,7 +125,8 @@
               <li>
                 <strong>{{ s.titulo }}</strong>
                 <div class="secundario">
-                  {{ s.inicio | date: 'dd/MM HH:mm' }} – {{ s.fim | date: 'HH:mm' }}{{ s.local ? ' · ' + s.local : '' }}
+                  {{ s.inicio | date: 'dd/MM HH:mm' }} – {{ s.fim | date: 'HH:mm'
+                  }}{{ s.local ? ' · ' + s.local : '' }}
                 </div>
                 @if (s.descricao) {
                   <div>{{ s.descricao }}</div>
@@ -114,7 +146,10 @@
                 }
                 <div>
                   <strong>{{ m.nome }}</strong>
-                  <div class="secundario">{{ m.funcaoDescricao || nomeFuncao[m.funcao] }}{{ m.sessaoTitulo ? ' · ' + m.sessaoTitulo : '' }}</div>
+                  <div class="secundario">
+                    {{ m.funcaoDescricao || nomeFuncao[m.funcao]
+                    }}{{ m.sessaoTitulo ? ' · ' + m.sessaoTitulo : '' }}
+                  </div>
                   @if (m.miniCurriculo) {
                     <div>{{ m.miniCurriculo }}</div>
                   }
@@ -148,8 +183,18 @@
               <ul class="lotes">
                 @for (d of e.descontos; track $index) {
                   <li>
-                    <span>{{ d.nome }}<br /><span class="secundario">{{ d.quem }}{{ d.exigeComprovante ? ' · com comprovante' : '' }}</span></span>
-                    <span>{{ d.tipo === 'ISENCAO' ? 'Isento' : d.tipo === 'PERCENTUAL' ? d.valor + '%' : '− ' + (d.valor | currency: 'BRL') }}</span>
+                    <span
+                      >{{ d.nome }}<br /><span class="secundario"
+                        >{{ d.quem }}{{ d.exigeComprovante ? ' · com comprovante' : '' }}</span
+                      ></span
+                    >
+                    <span>{{
+                      d.tipo === 'ISENCAO'
+                        ? 'Isento'
+                        : d.tipo === 'PERCENTUAL'
+                          ? d.valor + '%'
+                          : '− ' + (d.valor | currency: 'BRL')
+                    }}</span>
                   </li>
                 }
               </ul>
@@ -157,7 +202,9 @@
           }
           @if (e.vagasRestantes !== null) {
             <p class="secundario">
-              {{ e.vagasRestantes > 0 ? e.vagasRestantes + ' vaga(s) restante(s)' : 'Vagas esgotadas' }}
+              {{
+                e.vagasRestantes > 0 ? e.vagasRestantes + ' vaga(s) restante(s)' : 'Vagas esgotadas'
+              }}
             </p>
           }
         </div>
@@ -167,7 +214,9 @@
             <h2>Inscrições</h2>
             <p>{{ e.situacaoInscricao }}</p>
             @if (e.inscricoesAbertura) {
-              <p class="secundario">Abertura: {{ e.inscricoesAbertura | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+              <p class="secundario">
+                Abertura: {{ e.inscricoesAbertura | date: "dd/MM/yyyy 'às' HH:mm" }}
+              </p>
             }
           } @else if (e.vagasRestantes === 0 && !e.permiteListaEspera) {
             <h2>Inscrições</h2>
@@ -175,7 +224,10 @@
           } @else {
             <h2>Inscreva-se</h2>
             @if (vaiParaEspera()) {
-              <p class="aviso"><mat-icon>hourglass_top</mat-icon><span>Vagas esgotadas: sua inscrição entra na lista de espera.</span></p>
+              <p class="aviso">
+                <mat-icon>hourglass_top</mat-icon
+                ><span>Vagas esgotadas: sua inscrição entra na lista de espera.</span>
+              </p>
             }
             <form [formGroup]="form" (ngSubmit)="enviar()">
               <mat-form-field appearance="outline">
@@ -191,7 +243,10 @@
                 <p class="secundario categoria-ajuda">{{ categoria()?.descricao }}</p>
               }
 
-              <app-campos-participante [grupo]="form.controls.participante" [exigeOab]="exigeOab()" />
+              <app-campos-participante
+                [grupo]="form.controls.participante"
+                [exigeOab]="exigeOab()"
+              />
 
               @if (e.temCupons) {
                 <mat-form-field appearance="outline">
@@ -211,42 +266,55 @@
               @if (pedeComprovante()) {
                 <h3>Comprovante</h3>
                 <p class="secundario">
-                  Envie um documento que comprove a sua categoria ou o desconto (carteira de estudante, declaração...).
-                  Se preferir, envie depois em "Minha inscrição". PDF ou imagem, até 5 MB.
+                  Envie um documento que comprove a sua categoria ou o desconto (carteira de
+                  estudante, declaração...). Se preferir, envie depois em "Minha inscrição". PDF ou
+                  imagem, até 5 MB.
                 </p>
                 <div class="arquivo">
                   <button mat-stroked-button type="button" (click)="entradaComprovante.click()">
-                    <mat-icon>attach_file</mat-icon> {{ comprovante() ? 'Trocar arquivo' : 'Escolher arquivo' }}
+                    <mat-icon>attach_file</mat-icon>
+                    {{ comprovante() ? 'Trocar arquivo' : 'Escolher arquivo' }}
                   </button>
                   @if (comprovante(); as a) {
                     <span class="secundario">{{ a.name }}</span>
                   }
-                  <input #entradaComprovante type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
-                         (change)="escolherComprovante($event)" />
+                  <input
+                    #entradaComprovante
+                    type="file"
+                    hidden
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                    (change)="escolherComprovante($event)"
+                  />
                 </div>
               }
 
               @if (preco(); as p) {
                 <h3>Resumo</h3>
                 <div class="valores">
-                  <span>{{ p.loteNome ?? 'Valor' }}</span><span>{{ p.valorBase | currency: 'BRL' }}</span>
+                  <span>{{ p.loteNome ?? 'Valor' }}</span><span>{{
+                    p.valorBase | currency: 'BRL'
+                  }}</span>
                   @for (d of p.descontos; track d.regraId) {
                     <span class="secundario">{{ d.nome }}</span>
                     <span class="secundario">− {{ d.valorDesconto | currency: 'BRL' }}</span>
                   }
                   <strong class="total">Total</strong>
-                  <strong class="total">{{ p.isento ? 'Isento' : (p.valorFinal | currency: 'BRL') }}</strong>
+                  <strong class="total">{{
+                    p.isento ? 'Isento' : (p.valorFinal | currency: 'BRL')
+                  }}</strong>
                 </div>
               }
 
               <!-- armadilha para robos: pessoas nao veem este campo -->
               <div class="armadilha" aria-hidden="true">
-                <label>Site <input formControlName="site" tabindex="-1" autocomplete="off" /></label>
+                <label
+                  >Site <input formControlName="site" tabindex="-1" autocomplete="off"
+                /></label>
               </div>
 
               <mat-checkbox formControlName="aceite" class="enviar">
-                Autorizo o uso dos meus dados para a organização deste evento (inscrição, avisos, presença e
-                certificado), conforme a LGPD.
+                Autorizo o uso dos meus dados para a organização deste evento (inscrição, avisos,
+                presença e certificado), conforme a LGPD.
               </mat-checkbox>
               @if (form.controls.aceite.invalid && form.controls.aceite.touched) {
                 <span class="erro">É preciso autorizar para se inscrever.</span>
@@ -264,7 +332,9 @@
               }
             </form>
           }
-          <p class="secundario">Já se inscreveu? <a routerLink="/minha-inscricao">Consulte sua inscrição</a>.</p>
+          <p class="secundario">
+            Já se inscreveu? <a routerLink="/minha-inscricao">Consulte sua inscrição</a>.
+          </p>
         </div>
       </aside>
     </div>
