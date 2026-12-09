@@ -128,3 +128,9 @@
     color: var(--nx-error-text);
   }
 }
+
+@media (max-width: 599.98px) {
+  .cartao {
+    padding: var(--nx-space-4);
+  }
+}

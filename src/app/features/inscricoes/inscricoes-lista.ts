@@ -27,6 +27,7 @@ import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from './decisao-dialog'
 import { InscricoesService } from './inscricoes.service';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+import { EmptyState, PageHeader } from '../../shared/ui';
 
 @Component({
   selector: 'app-inscricoes-lista',
@@ -45,6 +46,8 @@ import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
     MatTooltipModule,
     MatPaginatorModule,
     MatProgressBarModule,
+    PageHeader,
+    EmptyState,
   ],
   templateUrl: './inscricoes-lista.html',
   styleUrls: ['../../shared/lista.scss'],

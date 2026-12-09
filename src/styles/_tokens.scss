@@ -159,6 +159,12 @@
   --nx-z-dialog: 1000;
   --nx-z-toast: 1100;
 
+  // ---------- Graficos (validados: separacao CVD e contraste 3:1 sobre a superficie) ----------
+  // Serie principal teal, secundaria navy; trilho neutro para "restante".
+  --nx-chart-1: var(--nx-teal-500);
+  --nx-chart-2: var(--nx-navy-500);
+  --nx-chart-trilho: var(--nx-neutral-100);
+
   // ---------- Movimento (150-250ms) ----------
   --nx-duration-fast: 150ms;
   --nx-duration-base: 200ms;
@@ -194,6 +200,8 @@
   --nx-info-bg: rgb(37 99 235 / 0.22);
   --nx-neutral-text: var(--nx-mist);
   --nx-neutral-bg: #1f2b45;
+  --nx-chart-2: var(--nx-navy-200);
+  --nx-chart-trilho: #1f2b45;
 
   color-scheme: dark;
 }

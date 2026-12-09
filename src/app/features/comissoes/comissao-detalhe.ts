@@ -29,6 +29,7 @@ import { ComissoesService } from './comissoes.service';
 import { IntegranteDialog } from './integrante-dialog';
 import { InscricoesService } from '../inscricoes/inscricoes.service';
 import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from '../inscricoes/decisao-dialog';
+import { StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-comissao-detalhe',
@@ -43,9 +44,10 @@ import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from '../inscricoes/dec
     MatIconModule,
     MatMenuModule,
     MatTooltipModule,
+    StatusBadge,
   ],
   templateUrl: './comissao-detalhe.html',
-  styleUrls: ['../../shared/lista.scss', './comissao-detalhe.scss'],
+  styleUrls: ['../../shared/lista.scss', '../../shared/detalhe.scss', './comissao-detalhe.scss'],
 })
 export class ComissaoDetalhe {
   readonly id = input.required<string>();

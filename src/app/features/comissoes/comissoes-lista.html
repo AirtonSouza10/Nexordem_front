@@ -1,26 +1,24 @@
-<div class="cabecalho">
-  <h1>Comissões</h1>
-  <div class="acoes-topo">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade">
-      <mat-label>Unidade</mat-label>
-      <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
-        @for (u of unidadeAtual.unidades(); track u.id) {
-          <mat-option [value]="u.id">{{ u.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <button
-      mat-stroked-button
-      (click)="exportacao.comissoesDaUnidade(unidadeAtual.id()!)"
-      [disabled]="exportacao.exportando() || !unidadeAtual.id()"
-    >
-      <mat-icon>download</mat-icon> Exportar Excel
-    </button>
-    <button mat-flat-button (click)="nova()" [disabled]="!unidadeAtual.id()">
-      <mat-icon>add</mat-icon> Nova comissão
-    </button>
-  </div>
-</div>
+<app-page-header titulo="Comissões" subtitulo="Comissões temáticas da unidade e suas diretorias">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade" acoes>
+    <mat-label>Unidade</mat-label>
+    <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
+      @for (u of unidadeAtual.unidades(); track u.id) {
+        <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button
+    mat-stroked-button
+    acoes
+    (click)="exportacao.comissoesDaUnidade(unidadeAtual.id()!)"
+    [disabled]="exportacao.exportando() || !unidadeAtual.id()"
+  >
+    <mat-icon>download</mat-icon> Exportar Excel
+  </button>
+  <button mat-flat-button acoes (click)="nova()" [disabled]="!unidadeAtual.id()">
+    <mat-icon>add</mat-icon> Nova comissão
+  </button>
+</app-page-header>
 
 <div class="resumo">
   <div>
@@ -43,28 +41,32 @@
     <mat-icon matPrefix>search</mat-icon>
     <input matInput formControlName="nome" />
   </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Status da diretoria</mat-label>
-    <mat-select formControlName="statusDiretoria">
-      <mat-option [value]="null">Todos</mat-option>
-      <mat-option value="OK">OK</mat-option>
-      <mat-option value="FALTA_INTEGRANTES">Falta integrantes</mat-option>
-      <mat-option value="SEM_CONTATO">Sem contato</mat-option>
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Situação</mat-label>
-    <mat-select formControlName="ativo">
-      <mat-option [value]="null">Todas</mat-option>
-      <mat-option [value]="true">Ativas</mat-option>
-      <mat-option [value]="false">Inativas</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <app-filtro-chips
+    formControlName="statusDiretoria"
+    rotulo="Diretoria"
+    [opcoes]="[
+      { valor: 'OK', rotulo: 'Completa' },
+      { valor: 'FALTA_INTEGRANTES', rotulo: 'Falta integrantes' },
+      { valor: 'SEM_CONTATO', rotulo: 'Sem contato' },
+    ]"
+  />
+  <app-filtro-chips
+    formControlName="ativo"
+    rotulo="Situação"
+    rotuloTodos="Todas"
+    [opcoes]="[
+      { valor: true, rotulo: 'Ativas' },
+      { valor: false, rotulo: 'Inativas' },
+    ]"
+  />
 </form>
 
 <div class="tabela-container">
   @if (carregando()) {
     <mat-progress-bar mode="indeterminate" />
+  }
+  @if (carregando() && !dados().length) {
+    <app-skeleton tipo="tabela" [linhas]="5" />
   }
   <table mat-table [dataSource]="dados()">
     <ng-container matColumnDef="nome">
@@ -72,16 +74,14 @@
       <td mat-cell *matCellDef="let c">
         <a class="link" [routerLink]="['/comissoes', c.id]">{{ c.nome }}</a>
         @if (!c.ativo) {
-          <span class="status inativo">Inativa</span>
+          <app-status-badge status="INATIVO" rotulo="Inativa" />
         }
       </td>
     </ng-container>
     <ng-container matColumnDef="status">
       <th mat-header-cell *matHeaderCellDef>Status diretoria</th>
       <td mat-cell *matCellDef="let c">
-        <span class="status" [class]="'status sd-' + c.statusDiretoria">{{
-          nomeStatus[c.statusDiretoria]
-        }}</span>
+        <app-status-badge [status]="c.statusDiretoria" [rotulo]="nomeStatus[c.statusDiretoria]" />
       </td>
     </ng-container>
     <ng-container matColumnDef="advogados">
@@ -130,8 +130,15 @@
     <tr mat-header-row *matHeaderRowDef="colunas"></tr>
     <tr mat-row *matRowDef="let row; columns: colunas"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell vazio" [attr.colspan]="colunas.length">
-        Nenhuma comissão encontrada nesta unidade.
+      <td class="mat-cell" [attr.colspan]="colunas.length">
+        @if (!carregando()) {
+          <app-empty-state
+            compacto
+            icone="groups"
+            titulo="Nenhuma comissão encontrada"
+            descricao="Ajuste os filtros ou cadastre a primeira comissão desta unidade."
+          />
+        }
       </td>
     </tr>
   </table>

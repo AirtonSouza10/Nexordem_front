@@ -10,9 +10,7 @@
     <h1>{{ novo() ? 'Novo evento' : (evento()?.titulo ?? '') }}</h1>
     @if (evento(); as e) {
       <div class="meta">
-        <span class="status-evento" [class]="'status-evento st-' + e.status">{{
-          nomeStatus[e.status]
-        }}</span>
+        <app-status-badge [status]="e.status" [rotulo]="nomeStatus[e.status]" />
         <span class="secundario">
           {{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }} ·
           {{ e.dataInicio | date: 'dd/MM/yyyy HH:mm' }}
@@ -270,7 +268,7 @@
               max="720"
               formControlName="horasLimiteCancelamento"
             />
-            <span matTextSuffix>h antes</span>
+            <span matTextSuffix class="sufixo">h antes</span>
           </mat-form-field>
           <mat-form-field appearance="outline" class="curto">
             <mat-label>Frequência mínima para certificado</mat-label>

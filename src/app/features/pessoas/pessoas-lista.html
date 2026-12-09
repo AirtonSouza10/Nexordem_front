@@ -1,16 +1,16 @@
-<div class="cabecalho">
-  <h1>Pessoas</h1>
-  <div class="acoes-topo">
-    <button
-      mat-stroked-button
-      (click)="exportacao.pessoas(filtros.getRawValue())"
-      [disabled]="exportacao.exportando()"
-    >
-      <mat-icon>download</mat-icon> Exportar Excel
-    </button>
-    <button mat-flat-button (click)="nova()"><mat-icon>person_add</mat-icon> Nova pessoa</button>
-  </div>
-</div>
+<app-page-header titulo="Pessoas" subtitulo="Cadastro único de advogados, estudantes e ouvintes">
+  <button
+    acoes
+    mat-stroked-button
+    (click)="exportacao.pessoas(filtros.getRawValue())"
+    [disabled]="exportacao.exportando()"
+  >
+    <mat-icon>download</mat-icon> Exportar Excel
+  </button>
+  <button acoes mat-flat-button (click)="nova()">
+    <mat-icon>person_add</mat-icon> Nova pessoa
+  </button>
+</app-page-header>
 
 <form class="filtros" [formGroup]="filtros">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
@@ -27,14 +27,15 @@
       }
     </mat-select>
   </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Situação</mat-label>
-    <mat-select formControlName="ativo">
-      <mat-option [value]="null">Todas</mat-option>
-      <mat-option [value]="true">Ativas</mat-option>
-      <mat-option [value]="false">Inativas</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <app-filtro-chips
+    formControlName="ativo"
+    rotulo="Situação"
+    rotuloTodos="Todas"
+    [opcoes]="[
+      { valor: true, rotulo: 'Ativas' },
+      { valor: false, rotulo: 'Inativas' },
+    ]"
+  />
 </form>
 
 <div class="tabela-container">
@@ -54,7 +55,7 @@
       <td mat-cell *matCellDef="let p">
         <a [routerLink]="['/pessoas', p.id]" class="link">{{ p.nomeCompleto }}</a>
         @if (!p.ativo) {
-          <span class="status inativo">Inativa</span>
+          <app-status-badge status="INATIVO" rotulo="Inativa" />
         }
       </td>
     </ng-container>
@@ -101,7 +102,11 @@
     <tr mat-header-row *matHeaderRowDef="colunas"></tr>
     <tr mat-row *matRowDef="let row; columns: colunas"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhuma pessoa encontrada.</td>
+      <td class="mat-cell" [attr.colspan]="colunas.length">
+        @if (!carregando()) {
+          <app-empty-state compacto icone="person_search" [titulo]="'Nenhuma pessoa encontrada.'" />
+        }
+      </td>
     </tr>
   </table>
   <mat-paginator

@@ -56,8 +56,7 @@ export interface DadosLoteInscricoes {
             <ul class="falhas">
               @for (f of r.falhas; track $index) {
                 <li>
-                  <strong>{{ f.linha }}</strong
-                  >: {{ f.motivo }}
+                  <strong>{{ f.linha }}</strong>: {{ f.motivo }}
                 </li>
               }
             </ul>

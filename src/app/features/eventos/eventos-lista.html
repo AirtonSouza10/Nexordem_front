@@ -1,11 +1,8 @@
-<div class="cabecalho">
-  <h1>Eventos</h1>
+<app-page-header titulo="Eventos" subtitulo="Eventos da unidade, das inscrições ao certificado">
   @if (podeCriar) {
-    <div class="acoes-topo">
-      <a mat-flat-button routerLink="/eventos/novo"><mat-icon>add</mat-icon> Novo evento</a>
-    </div>
+    <a acoes mat-flat-button routerLink="/eventos/novo"><mat-icon>add</mat-icon> Novo evento</a>
   }
-</div>
+</app-page-header>
 
 <form class="filtros" [formGroup]="filtros">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
@@ -24,15 +21,12 @@
       </mat-select>
     </mat-form-field>
   }
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Situação</mat-label>
-    <mat-select formControlName="status">
-      <mat-option [value]="null">Todas</mat-option>
-      @for (s of status; track s) {
-        <mat-option [value]="s">{{ nomeStatus[s] }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
+  <app-filtro-chips
+    formControlName="status"
+    rotulo="Situação"
+    rotuloTodos="Todas"
+    [opcoes]="opcoesStatus"
+  />
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Tipo</mat-label>
     <mat-select formControlName="tipo">
@@ -46,6 +40,9 @@
 
 @if (carregando()) {
   <mat-progress-bar mode="indeterminate" />
+  @if (!dados().length) {
+    <app-skeleton tipo="cards" [linhas]="3" />
+  }
 }
 
 <div class="grade-eventos">
@@ -57,9 +54,11 @@
         } @else {
           <mat-icon>event</mat-icon>
         }
-        <span class="status-evento" [class]="'status-evento st-' + e.status">{{
-          nomeStatus[e.status]
-        }}</span>
+        <app-status-badge
+          class="status-evento"
+          [status]="e.status"
+          [rotulo]="nomeStatus[e.status]"
+        />
       </div>
       <div class="corpo">
         <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
@@ -102,7 +101,12 @@
     </a>
   } @empty {
     @if (!carregando()) {
-      <p class="vazio">Nenhum evento encontrado.</p>
+      <app-empty-state
+        class="vazio-grade"
+        icone="event"
+        titulo="Nenhum evento encontrado"
+        descricao="Ajuste os filtros ou crie um novo evento."
+      />
     }
   }
 </div>

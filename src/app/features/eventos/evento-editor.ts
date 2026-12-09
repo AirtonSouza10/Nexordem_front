@@ -43,6 +43,7 @@ import { AbaEmails } from '../emails/aba-emails';
 import { AbaCertificados } from '../certificados/aba-certificados';
 import { EventosService } from './eventos.service';
 import { MotivoDialog } from './motivo-dialog';
+import { StatusBadge } from '../../shared/ui';
 
 const BARRA_QUILL = [
   ['bold', 'italic', 'underline'],
@@ -82,6 +83,7 @@ interface AcaoMenu {
     AbaCertificados,
     AbaPrecos,
     AbaFormulario,
+    StatusBadge,
   ],
   templateUrl: './evento-editor.html',
   styleUrls: ['./eventos.scss', './evento-editor.scss'],

@@ -1,20 +1,12 @@
-.cabecalho {
-  margin-top: 8px;
-  align-items: flex-start;
-
-  h1 {
-    margin-bottom: 4px;
-  }
-}
-
 .botoes {
   display: flex;
   gap: 8px;
 }
 
 .dados {
-  margin-bottom: 24px;
-  padding: 16px;
+  margin: 0 calc(-1 * var(--nx-space-6)) var(--nx-space-1);
+  padding: var(--nx-space-4) var(--nx-space-6);
+  border-top: 1px solid var(--nx-border);
 
   dl {
     display: grid;
@@ -24,8 +16,11 @@
   }
 
   dt {
-    font: var(--mat-sys-label-medium);
-    color: var(--mat-sys-on-surface-variant);
+    font-size: var(--nx-text-xs);
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--nx-tracking-wide);
   }
 
   dd {

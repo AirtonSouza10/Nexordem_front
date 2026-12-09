@@ -1,7 +1,8 @@
-<div class="cabecalho">
-  <h1>Auditoria</h1>
-  <button mat-button (click)="limpar()"><mat-icon>filter_alt_off</mat-icon> Limpar filtros</button>
-</div>
+<app-page-header titulo="Auditoria" subtitulo="Histórico de alterações feitas no sistema">
+  <button acoes mat-button (click)="limpar()">
+    <mat-icon>filter_alt_off</mat-icon> Limpar filtros
+  </button>
+</app-page-header>
 
 <form class="filtros" [formGroup]="filtros">
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -141,7 +142,11 @@
       [class.oculta]="aberto() !== row.id"
     ></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhum registro encontrado.</td>
+      <td class="mat-cell" [attr.colspan]="colunas.length">
+        @if (!carregando()) {
+          <app-empty-state compacto icone="history" [titulo]="'Nenhum registro encontrado.'" />
+        }
+      </td>
     </tr>
   </table>
   <mat-paginator

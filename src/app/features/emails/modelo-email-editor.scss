@@ -1,3 +1,5 @@
+@use 'telas';
+
 :host {
   display: block;
   max-width: 1200px;
@@ -11,7 +13,7 @@
   margin-bottom: 16px;
 
   h1 {
-    font: var(--mat-sys-headline-small);
+    @include telas.titulo-pagina;
     margin: 0;
     flex: 1;
     min-width: 0;

@@ -101,7 +101,7 @@ export function dadosDoParticipante(grupo: GrupoParticipante): DadosParticipante
           />
         </mat-form-field>
       </div>
-      <mat-form-field appearance="outline" class="inteiro">
+      <mat-form-field appearance="outline" class="inteiro" subscriptSizing="dynamic">
         <mat-label>E-mail</mat-label>
         <input matInput type="email" formControlName="email" maxlength="150" autocomplete="email" />
         <mat-hint>A confirmação e os avisos do evento chegam aqui</mat-hint>

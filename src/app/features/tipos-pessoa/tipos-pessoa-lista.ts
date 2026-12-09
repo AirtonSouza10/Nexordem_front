@@ -10,11 +10,20 @@ import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { TipoPessoaFormDialog } from './tipo-pessoa-form-dialog';
 import { TiposPessoaService } from './tipos-pessoa.service';
+import { EmptyState, PageHeader, StatusBadge } from '../../shared/ui';
 
 /** Cadastro dos tipos de pessoa (Advogado, Estudante, Ouvinte e outros que forem necessarios). */
 @Component({
   selector: 'app-tipos-pessoa-lista',
-  imports: [MatTableModule, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    PageHeader,
+    StatusBadge,
+    EmptyState,
+  ],
   templateUrl: './tipos-pessoa-lista.html',
   styleUrl: '../../shared/lista.scss',
 })

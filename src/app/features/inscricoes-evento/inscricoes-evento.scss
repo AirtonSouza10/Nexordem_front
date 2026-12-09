@@ -59,3 +59,9 @@
     color: var(--mat-sys-on-error-container);
   }
 }
+
+.cabecalho .titulos {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+}

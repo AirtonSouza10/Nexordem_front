@@ -1,14 +1,28 @@
 <div class="login-pagina">
-  <mat-card class="login-card" appearance="outlined">
-    @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
-    <mat-card-header>
-      <mat-card-title>Nexordem</mat-card-title>
-      <mat-card-subtitle>Gestão Institucional</mat-card-subtitle>
-    </mat-card-header>
+  <aside class="painel-marca" aria-hidden="true">
+    <img
+      class="logo-vertical"
+      src="assets/brand/nexordem-vertical-branco.svg"
+      alt=""
+      width="220"
+      height="180"
+    />
+    <p class="frase nx-display">Gestão institucional com ordem, conexão e clareza.</p>
+    <p class="rodape-marca">Comissões, eventos, inscrições e certificados em um só lugar.</p>
+  </aside>
 
-    <mat-card-content>
+  <main class="lado-formulario">
+    <div class="formulario">
+      <img
+        class="logo-horizontal"
+        src="assets/brand/nexordem-horizontal-colorido.svg"
+        alt="Nexordem"
+        width="200"
+        height="48"
+      />
+      <h1 class="nx-display">Entrar</h1>
+      <p class="subtitulo">Acesse com o e-mail e a senha da sua conta.</p>
+
       <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>E-mail</mat-label>
@@ -43,12 +57,24 @@
         </mat-form-field>
 
         @if (erro()) {
-          <p class="erro" role="alert">{{ erro() }}</p>
+          <p class="erro" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>{{ erro() }}
+          </p>
         }
 
-        <button mat-flat-button type="submit" [disabled]="carregando()">Entrar</button>
+        <button mat-flat-button class="botao-entrar" type="submit" [disabled]="carregando()">
+          @if (carregando()) {
+            <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Entrando" />
+          } @else {
+            Entrar
+          }
+        </button>
       </form>
-    </mat-card-content>
-  </mat-card>
-  <a class="link-inscricao" routerLink="/inscricao">Quero me inscrever em uma comissão</a>
+
+      <div class="links">
+        <a routerLink="/inscricao">Quero me inscrever em uma comissão</a>
+        <a routerLink="/agenda">Ver a agenda de eventos</a>
+      </div>
+    </div>
+  </main>
 </div>

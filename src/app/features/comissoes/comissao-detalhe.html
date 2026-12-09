@@ -1,79 +1,89 @@
-<a mat-button routerLink="/comissoes"><mat-icon>arrow_back</mat-icon> Comissões</a>
+<a class="voltar" routerLink="/comissoes"
+  ><mat-icon aria-hidden="true">arrow_back</mat-icon>Comissões</a
+>
 
 @if (comissao(); as c) {
-  <div class="cabecalho">
-    <div>
-      <h1>{{ c.nome }}</h1>
-      <span class="secundario">{{ c.unidadeNome }}</span>
-      <span [class]="'status sd-' + c.statusDiretoria" class="status">
-        Diretoria: {{ nomeStatusDiretoria[c.statusDiretoria]
-        }}{{ c.statusDiretoriaManual ? ' (manual)' : '' }}
-      </span>
-      @if (!c.ativo) {
-        <span class="status inativo">Inativa</span>
-      }
-    </div>
-    <div class="botoes">
-      <button mat-stroked-button [matMenuTriggerFor]="menu">
-        <mat-icon>more_vert</mat-icon> Opções
-      </button>
-      <mat-menu #menu="matMenu">
-        <button mat-menu-item (click)="editarComissao()">
-          <mat-icon>edit</mat-icon> Editar nome e descrição
+  <header class="cabecalho-detalhe">
+    <div class="cabecalho">
+      <div class="titulos">
+        <h1>{{ c.nome }}</h1>
+        <div class="meta">
+          <span class="secundario">{{ c.unidadeNome }}</span>
+          <app-status-badge
+            [status]="c.statusDiretoria"
+            [rotulo]="
+              'Diretoria: ' +
+              nomeStatusDiretoria[c.statusDiretoria] +
+              (c.statusDiretoriaManual ? ' (manual)' : '')
+            "
+          />
+          @if (!c.ativo) {
+            <app-status-badge status="INATIVO" rotulo="Inativa" />
+          }
+        </div>
+      </div>
+      <div class="botoes">
+        <button mat-stroked-button [matMenuTriggerFor]="menu">
+          <mat-icon>more_vert</mat-icon> Opções
         </button>
-        @if (admin) {
-          <a
-            mat-menu-item
-            routerLink="/auditoria"
-            [queryParams]="{ entidade: 'Comissao', entidadeId: c.id }"
-          >
-            <mat-icon>history</mat-icon> Histórico da comissão
-          </a>
-        }
-        @if (c.statusDiretoria !== 'SEM_CONTATO') {
-          <button mat-menu-item (click)="definirStatus(false, 'SEM_CONTATO')">
-            <mat-icon>phone_disabled</mat-icon> Marcar diretoria "Sem contato"
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="editarComissao()">
+            <mat-icon>edit</mat-icon> Editar nome e descrição
+          </button>
+          @if (admin) {
+            <a
+              mat-menu-item
+              routerLink="/auditoria"
+              [queryParams]="{ entidade: 'Comissao', entidadeId: c.id }"
+            >
+              <mat-icon>history</mat-icon> Histórico da comissão
+            </a>
+          }
+          @if (c.statusDiretoria !== 'SEM_CONTATO') {
+            <button mat-menu-item (click)="definirStatus(false, 'SEM_CONTATO')">
+              <mat-icon>phone_disabled</mat-icon> Marcar diretoria "Sem contato"
+            </button>
+          }
+          @if (c.statusDiretoriaManual) {
+            <button mat-menu-item (click)="definirStatus(true)">
+              <mat-icon>autorenew</mat-icon> Voltar ao status automático
+            </button>
+          }
+          <button mat-menu-item (click)="alternarAtivo()">
+            <mat-icon>{{ c.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon>
+            {{ c.ativo ? 'Inativar' : 'Reativar' }} comissão
+          </button>
+        </mat-menu>
+        @if (c.ativo) {
+          <button mat-flat-button (click)="adicionar()">
+            <mat-icon>person_add</mat-icon> Adicionar integrante
           </button>
         }
-        @if (c.statusDiretoriaManual) {
-          <button mat-menu-item (click)="definirStatus(true)">
-            <mat-icon>autorenew</mat-icon> Voltar ao status automático
-          </button>
-        }
-        <button mat-menu-item (click)="alternarAtivo()">
-          <mat-icon>{{ c.ativo ? 'block' : 'settings_backup_restore' }}</mat-icon>
-          {{ c.ativo ? 'Inativar' : 'Reativar' }} comissão
-        </button>
-      </mat-menu>
-      @if (c.ativo) {
-        <button mat-flat-button (click)="adicionar()">
-          <mat-icon>person_add</mat-icon> Adicionar integrante
-        </button>
-      }
+      </div>
     </div>
-  </div>
 
-  @if (c.descricao) {
-    <p class="descricao">{{ c.descricao }}</p>
-  }
+    @if (c.descricao) {
+      <p class="descricao">{{ c.descricao }}</p>
+    }
 
-  <div class="resumo">
-    <div>
-      <strong>{{ c.contagem.totalAdvogados }}</strong> advogados
+    <div class="resumo">
+      <div>
+        <strong>{{ c.contagem.totalAdvogados }}</strong> advogados
+      </div>
+      <div>
+        <strong>{{ c.contagem.cargosDiretoriaPreenchidos }}/4</strong> cargos de diretoria
+      </div>
+      <div>
+        <strong>{{ c.contagem.membrosSemCargo }}</strong> membros
+      </div>
+      <div>
+        <strong>{{ c.contagem.estudantesEOuvintes }}</strong> estudantes e ouvintes
+      </div>
+      <div>
+        <strong>{{ c.contagem.totalGeral }}</strong> no total
+      </div>
     </div>
-    <div>
-      <strong>{{ c.contagem.cargosDiretoriaPreenchidos }}/4</strong> cargos de diretoria
-    </div>
-    <div>
-      <strong>{{ c.contagem.membrosSemCargo }}</strong> membros
-    </div>
-    <div>
-      <strong>{{ c.contagem.estudantesEOuvintes }}</strong> estudantes e ouvintes
-    </div>
-    <div>
-      <strong>{{ c.contagem.totalGeral }}</strong> no total
-    </div>
-  </div>
+  </header>
 
   <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
     <mat-tab label="Diretoria">

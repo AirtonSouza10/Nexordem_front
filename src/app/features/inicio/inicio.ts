@@ -49,8 +49,11 @@ interface Unidade {
   `,
   styles: `
     h1 {
-      font: var(--mat-sys-headline-small);
-      margin: 0 0 16px;
+      margin: 0 0 var(--nx-space-4);
+      font-family: var(--nx-font-display);
+      font-size: var(--nx-text-3xl);
+      font-weight: var(--nx-weight-semibold);
+      color: var(--nx-primary);
     }
   `,
 })

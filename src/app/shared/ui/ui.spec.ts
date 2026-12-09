@@ -1,7 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DataTable } from './data-table';
+import { FiltroChips } from './filtro-chips';
+import { GraficoBarras } from './grafico-barras';
+import { GraficoColunas } from './grafico-colunas';
 import { FileUpload, formatarTamanho, validarArquivo } from './file-upload';
 import { StatCard } from './stat-card';
 import { StatusBadge, rotuloStatus } from './status-badge';
@@ -132,5 +136,66 @@ describe('DataTable', () => {
     expect(termos).toEqual([]);
     await new Promise((r) => setTimeout(r, 350));
     expect(termos).toEqual(['maria']);
+  });
+});
+
+describe('FiltroChips', () => {
+  @Component({
+    imports: [FiltroChips, ReactiveFormsModule],
+    template: `<app-filtro-chips
+      [formControl]="ctrl"
+      rotulo="Situação"
+      [opcoes]="[
+        { valor: true, rotulo: 'Ativas' },
+        { valor: false, rotulo: 'Inativas' },
+      ]"
+    />`,
+  })
+  class Hospedeiro {
+    readonly ctrl = new FormControl<boolean | null>(true);
+  }
+
+  it('funciona como um select: marca o valor atual e o chip Todos vale null', () => {
+    const f = TestBed.createComponent(Hospedeiro);
+    f.detectChanges();
+    const botoes = [...(f.nativeElement as HTMLElement).querySelectorAll('button')];
+    expect(botoes.map((b) => b.textContent?.trim())).toEqual(['Todos', 'Ativas', 'Inativas']);
+    expect(botoes[1].getAttribute('aria-pressed')).toBe('true');
+    botoes[2].click();
+    expect(f.componentInstance.ctrl.value).toBe(false);
+    botoes[0].click();
+    expect(f.componentInstance.ctrl.value).toBeNull();
+  });
+});
+
+describe('Graficos', () => {
+  it('barras: largura proporcional ao maior valor e numero em texto', () => {
+    const f = TestBed.createComponent(GraficoBarras);
+    f.componentRef.setInput('itens', [
+      { rotulo: 'A', valor: 10, valor2: 5 },
+      { rotulo: 'B', valor: 5, valor2: 0 },
+    ]);
+    f.componentRef.setInput('serie2', 'Confirmados');
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const barras = [...el.querySelectorAll<HTMLElement>('.barra.s1')].map((b) => b.style.width);
+    expect(barras).toEqual(['100%', '50%']);
+    expect(el.querySelector('li')?.getAttribute('aria-label')).toBe('A: Total 10, Confirmados 5');
+    expect(el.querySelector('.legenda')).not.toBeNull();
+  });
+
+  it('colunas: tabela oculta com os valores para leitores de tela', () => {
+    const f = TestBed.createComponent(GraficoColunas);
+    f.componentRef.setInput('itens', [
+      { rotulo: '01/12', valor: 2, dica: '01/12/2026: 2 inscrições' },
+      { rotulo: '02/12', valor: 4, dica: '02/12/2026: 4 inscrições' },
+    ]);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect([...el.querySelectorAll('td')].map((t) => t.textContent?.trim())).toEqual([
+      '01/12/2026: 2 inscrições',
+      '02/12/2026: 4 inscrições',
+    ]);
+    expect(el.querySelectorAll<HTMLElement>('.barra')[0].style.height).toBe('50%');
   });
 });

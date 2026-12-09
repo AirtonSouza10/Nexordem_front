@@ -21,6 +21,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadesService } from '../unidades/unidades.service';
 import { GestorFormDialog } from './gestor-form-dialog';
 import { GestoresService } from './gestores.service';
+import { EmptyState, FiltroChips, PageHeader, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-gestores-lista',
@@ -36,6 +37,10 @@ import { GestoresService } from './gestores.service';
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    EmptyState,
   ],
   templateUrl: './gestores-lista.html',
   styleUrl: '../../shared/lista.scss',

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 /**
@@ -92,5 +92,5 @@ export class EmptyState {
   readonly descricao = input<string | null>(null);
   /** Icone no lugar do simbolo da marca (ex.: 'search_off' para busca sem resultado). */
   readonly icone = input<string | null>(null);
-  readonly compacto = input(false);
+  readonly compacto = input(false, { transform: booleanAttribute });
 }

@@ -20,6 +20,7 @@ import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissaoFormDialog } from './comissao-form-dialog';
 import { ComissoesService } from './comissoes.service';
+import { EmptyState, FiltroChips, PageHeader, Skeleton, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-comissoes-lista',
@@ -34,6 +35,11 @@ import { ComissoesService } from './comissoes.service';
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    Skeleton,
+    EmptyState,
   ],
   templateUrl: './comissoes-lista.html',
   styleUrls: ['../../shared/lista.scss'],

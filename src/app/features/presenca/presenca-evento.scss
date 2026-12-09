@@ -1,3 +1,5 @@
+@use 'telas';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -19,7 +21,7 @@
   }
 
   h1 {
-    font: var(--mat-sys-headline-small);
+    @include telas.titulo-pagina;
     margin: 0;
   }
 }

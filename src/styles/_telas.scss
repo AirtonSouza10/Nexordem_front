@@ -1,0 +1,24 @@
+// Padroes de tela do Nexordem para usar nos estilos dos componentes: @use 'telas';
+
+// Titulo da pagina (h1): fonte display, navy, mesmo tamanho do PageHeader.
+@mixin titulo-pagina {
+  margin: 0;
+  font-family: var(--nx-font-display);
+  font-size: var(--nx-text-3xl);
+  font-weight: var(--nx-weight-semibold);
+  line-height: var(--nx-leading-tight);
+  letter-spacing: var(--nx-tracking-tight);
+  color: var(--nx-primary);
+
+  @media (max-width: 599.98px) {
+    font-size: var(--nx-text-2xl);
+  }
+}
+
+// Cartao de conteudo (secoes, blocos de relatorio, tabelas).
+@mixin cartao {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-xs);
+}

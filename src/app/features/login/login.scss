@@ -1,35 +1,140 @@
 .login-pagina {
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 16px;
-  box-sizing: border-box;
-  background: var(--mat-sys-surface-container);
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  background: var(--nx-surface);
 }
 
-.login-card {
+.painel-marca {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--nx-space-8);
+  padding: var(--nx-space-16) clamp(32px, 6vw, 96px);
+  background: var(--nx-navy);
+  color: var(--nx-text-on-dark);
+
+  // Arco suave em teal, eco do simbolo, sem alterar o desenho da marca.
+  &::after {
+    content: '';
+    position: absolute;
+    right: -180px;
+    bottom: -180px;
+    width: 460px;
+    height: 460px;
+    border-radius: 50%;
+    border: 56px solid var(--nx-teal);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+}
+
+.logo-vertical {
+  width: 200px;
+  height: auto;
+}
+
+.frase {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--nx-text-3xl);
+  line-height: var(--nx-leading-tight);
+  font-weight: var(--nx-weight-semibold);
+}
+
+.rodape-marca {
+  margin: 0;
+  max-width: 380px;
+  color: var(--nx-text-on-dark-muted);
+  font-size: var(--nx-text-md);
+}
+
+.lado-formulario {
+  display: grid;
+  place-items: center;
+  padding: var(--nx-space-8) var(--nx-space-6);
+}
+
+.formulario {
   width: 100%;
   max-width: 400px;
-  overflow: hidden;
 }
 
-mat-card-header {
-  margin-bottom: 16px;
+.logo-horizontal {
+  display: none;
+  height: 44px;
+  width: auto;
+  margin-bottom: var(--nx-space-8);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--nx-text-3xl);
+  color: var(--nx-primary);
+}
+
+.subtitulo {
+  margin: var(--nx-space-2) 0 var(--nx-space-8);
+  color: var(--nx-text-muted);
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--nx-space-1);
 }
 
 .erro {
-  color: var(--mat-sys-error);
-  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  margin: 0 0 var(--nx-space-3);
+  padding: var(--nx-space-3);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-error-bg);
+  color: var(--nx-error-text);
+  font-size: var(--nx-text-sm);
 }
 
-.link-inscricao {
-  margin-top: 16px;
-  color: var(--mat-sys-primary);
-  font: var(--mat-sys-body-medium);
+.botao-entrar {
+  height: 48px;
+  font-size: var(--nx-text-md);
+
+  mat-progress-spinner {
+    --mat-progress-spinner-active-indicator-color: currentColor;
+    margin: 0 auto;
+  }
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-space-2);
+  margin-top: var(--nx-space-8);
+  padding-top: var(--nx-space-6);
+  border-top: 1px solid var(--nx-border);
+  font-size: var(--nx-text-sm);
+
+  a {
+    color: var(--nx-accent-text);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .login-pagina {
+    grid-template-columns: 1fr;
+  }
+  .painel-marca {
+    display: none;
+  }
+  .logo-horizontal {
+    display: block;
+  }
+  .lado-formulario {
+    align-items: start;
+    padding-top: var(--nx-space-12);
+  }
 }

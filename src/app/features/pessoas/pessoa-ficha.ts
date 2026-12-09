@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, input, signal, effect } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -22,20 +21,21 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { PessoaFormDialog } from './pessoa-form-dialog';
 import { PessoasService } from './pessoas.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+import { StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-pessoa-ficha',
   imports: [
     RouterLink,
     DatePipe,
-    MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatTableModule,
     MatTooltipModule,
+    StatusBadge,
   ],
   templateUrl: './pessoa-ficha.html',
-  styleUrls: ['../../shared/lista.scss', './pessoa-ficha.scss'],
+  styleUrls: ['../../shared/lista.scss', '../../shared/detalhe.scss', './pessoa-ficha.scss'],
 })
 export class PessoaFicha {
   readonly id = input.required<string>();

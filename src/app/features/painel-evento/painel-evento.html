@@ -1,20 +1,16 @@
-<div class="cabecalho">
-  <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"
-    ><mat-icon>arrow_back</mat-icon></a
-  >
-  <div class="titulos">
-    <h1>Painel do evento</h1>
-    <span class="secundario">{{ evento()?.titulo }}</span>
-  </div>
-  <div class="botoes">
-    <button mat-stroked-button (click)="carregar()" [disabled]="carregando()">
-      <mat-icon>refresh</mat-icon> Atualizar
-    </button>
-    <button mat-flat-button (click)="exportar()" [disabled]="!dados()">
-      <mat-icon>download</mat-icon> Exportar .xlsx
-    </button>
-  </div>
-</div>
+<app-page-header
+  titulo="Painel do evento"
+  [subtitulo]="evento()?.titulo ?? null"
+  [voltar]="'/eventos/' + eventoId"
+  rotuloVoltar="Voltar para o evento"
+>
+  <button mat-stroked-button acoes (click)="carregar()" [disabled]="carregando()">
+    <mat-icon>refresh</mat-icon> Atualizar
+  </button>
+  <button mat-flat-button acoes (click)="exportar()" [disabled]="!dados()">
+    <mat-icon>download</mat-icon> Exportar .xlsx
+  </button>
+</app-page-header>
 
 <nav class="atalhos" aria-label="Atalhos do evento">
   <a mat-stroked-button [routerLink]="['/eventos', eventoId, 'inscricoes']"
@@ -41,23 +37,17 @@
 }
 
 @if (dados(); as d) {
-  <ul class="indicadores">
+  <section class="indicadores" aria-label="Indicadores do evento">
     @for (i of indicadores(); track i.rotulo) {
-      <li class="indicador">
-        <span class="rotulo"
-          ><mat-icon>{{ i.icone }}</mat-icon
-          >{{ i.rotulo }}</span
-        >
-        <strong class="valor">{{ i.valor | number }}</strong>
-        @if (i.detalhe) {
-          <span class="secundario">{{ i.detalhe }}</span>
-        }
-        @if (i.barra !== undefined && i.barra !== null) {
-          <mat-progress-bar mode="determinate" [value]="i.barra" />
-        }
-      </li>
+      <app-stat-card
+        [rotulo]="i.rotulo"
+        [valor]="i.valor"
+        [icone]="i.icone"
+        [legenda]="i.detalhe ?? null"
+        [tom]="i.tom ?? 'teal'"
+      />
     }
-  </ul>
+  </section>
 
   @if (!d.financeiro.gratuito) {
     <section class="bloco financeiro">
@@ -91,41 +81,44 @@
   <div class="relatorios">
     <section class="bloco">
       <h2>Inscrições por situação</h2>
-      <ul class="linhas">
-        @for (s of situacoes(); track s.status) {
-          <li>
-            <span class="chip" [class]="'chip st-' + s.status">{{ s.nome }}</span
-            ><strong>{{ s.quantidade }}</strong>
-          </li>
-        } @empty {
-          <li class="vazio">Nenhuma inscrição ainda.</li>
-        }
-      </ul>
+      <app-grafico-barras
+        [itens]="graficoSituacoes()"
+        serie="Inscrições"
+        vazio="Nenhuma inscrição ainda."
+      />
     </section>
 
     <section class="bloco">
       <h2>Por categoria</h2>
-      <ul class="cartoes">
-        @for (c of d.porCategoria; track c.categoria) {
-          <li>
-            <strong>{{ c.categoria }}</strong>
-            <span class="secundario"
-              >{{ c.inscritos }} inscritos · {{ c.confirmados }} confirmados</span
-            >
-            @if (!d.financeiro.gratuito) {
-              <span class="secundario">
-                Previsto {{ c.previsto | currency: 'BRL' }} · confirmado
-                {{ c.confirmado | currency: 'BRL' }}
-                @if (c.descontos) {
-                  · descontos {{ c.descontos | currency: 'BRL' }}
-                }
-              </span>
-            }
-          </li>
-        } @empty {
-          <li class="vazio">Nenhuma inscrição ainda.</li>
-        }
-      </ul>
+      <app-grafico-barras
+        [itens]="graficoCategorias()"
+        serie="Inscritos"
+        serie2="Confirmados"
+        vazio="Nenhuma inscrição ainda."
+      />
+      @if (!d.financeiro.gratuito && d.porCategoria.length) {
+        <ul class="cartoes">
+          @for (c of d.porCategoria; track c.categoria) {
+            <li>
+              <strong>{{ c.categoria }}</strong>
+              <span class="secundario"
+                >{{ c.inscritos }} inscritos · {{ c.confirmados }} confirmados</span
+              >
+              @if (!d.financeiro.gratuito) {
+                <span class="secundario">
+                  Previsto {{ c.previsto | currency: 'BRL' }} · confirmado
+                  {{ c.confirmado | currency: 'BRL' }}
+                  @if (c.descontos) {
+                    · descontos {{ c.descontos | currency: 'BRL' }}
+                  }
+                </span>
+              }
+            </li>
+          } @empty {
+            <li class="vazio">Nenhuma inscrição ainda.</li>
+          }
+        </ul>
+      }
     </section>
 
     @if (!d.financeiro.gratuito) {
@@ -187,14 +180,7 @@
     @if (dias().length) {
       <section class="bloco">
         <h2>Inscrições por dia</h2>
-        <ul class="dias" role="list">
-          @for (dia of dias(); track dia.dia) {
-            <li [title]="(dia.dia | date: 'dd/MM/yyyy') + ': ' + dia.quantidade">
-              <span class="barra" [style.height.%]="percentual(dia.quantidade, maiorDia())"></span>
-              <span class="rotulo-dia">{{ dia.dia | date: 'dd/MM' }}</span>
-            </li>
-          }
-        </ul>
+        <app-grafico-colunas [itens]="graficoDias()" titulo="Inscrições por dia" />
       </section>
     }
   </div>

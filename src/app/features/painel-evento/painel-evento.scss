@@ -2,27 +2,8 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 1100px;
-}
-
-.cabecalho {
-  display: flex;
-  align-items: center;
-  gap: 8px 12px;
-  flex-wrap: wrap;
-
-  .titulos {
-    flex: 1;
-    min-width: 200px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  h1 {
-    font: var(--mat-sys-headline-small);
-    margin: 0;
-  }
+  gap: var(--nx-space-5);
+  max-width: 1280px;
 }
 
 .botoes,
@@ -39,43 +20,15 @@
 }
 
 .indicadores {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: var(--nx-space-4);
 }
 
-.indicador {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
-  background: var(--mat-sys-surface);
-  overflow-wrap: anywhere;
-
-  .rotulo {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font: var(--mat-sys-label-large);
-    color: var(--mat-sys-on-surface-variant);
-
-    mat-icon {
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  .valor {
-    font: var(--mat-sys-headline-medium);
-  }
-
-  mat-progress-bar {
-    margin-top: 4px;
+// No celular, dois indicadores por linha
+@media (max-width: 599.98px) {
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nx-space-3);
   }
 }

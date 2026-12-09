@@ -157,6 +157,15 @@ h3 {
   letter-spacing: var(--nx-tracking-tight);
 }
 
+// Titulo de pagina padrao (telas que nao usam o PageHeader herdam o mesmo desenho)
+h1 {
+  font-family: var(--nx-font-display);
+  font-size: var(--nx-text-3xl);
+  font-weight: var(--nx-weight-semibold);
+  line-height: var(--nx-leading-tight);
+  color: var(--nx-primary);
+}
+
 a {
   color: var(--nx-accent-text);
 }
@@ -238,5 +247,25 @@ table,
 
   .mdc-snackbar__surface {
     border-left-color: var(--nx-error);
+  }
+}
+
+// ---------- Cabecalho padrao de subtelas (voltar + titulo + botoes) ----------
+// Os componentes podem refinar; isto garante o mesmo desenho onde nao ha estilo proprio.
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2) var(--nx-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--nx-space-5);
+
+  > .titulos {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 }

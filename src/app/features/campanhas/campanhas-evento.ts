@@ -13,11 +13,12 @@ import {
 } from '../../core/models/campanhas.models';
 import { EventosService } from '../eventos/eventos.service';
 import { CampanhasService } from './campanhas.service';
+import { EmptyState } from '../../shared/ui';
 
 /** Campanhas de e-mail do evento, da mais recente para a mais antiga. */
 @Component({
   selector: 'app-campanhas-evento',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, EmptyState],
   template: `
     <div class="cabecalho">
       <a mat-icon-button [routerLink]="['/eventos', eventoId]" aria-label="Voltar para o evento"
@@ -78,7 +79,13 @@ import { CampanhasService } from './campanhas.service';
         </li>
       } @empty {
         @if (!carregando()) {
-          <li class="vazio">Nenhuma campanha ainda.</li>
+          <li>
+            <app-empty-state
+              icone="campaign"
+              titulo="Nenhuma campanha ainda"
+              descricao="Crie a primeira para avisar os inscritos ou enviar os certificados."
+            />
+          </li>
         }
       }
     </ul>
