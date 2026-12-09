@@ -50,6 +50,8 @@ export class EmailsService {
     assunto: string;
     corpoHtml: string;
     codigoInscricao: string | null;
+    /** Logotipo de qual unidade na previa de exemplo (nulo = o geral do cliente). */
+    unidadeId: number | null;
   }): Observable<PreviaEmail> {
     return this.http.post<PreviaEmail>(`${this.api}/modelos-email/pre-visualizar`, dados);
   }

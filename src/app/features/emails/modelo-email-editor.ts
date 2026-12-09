@@ -176,6 +176,7 @@ export class ModeloEmailEditor {
         assunto: v.assunto,
         corpoHtml: v.corpoHtml,
         codigoInscricao: this.codigoInscricao.trim() || null,
+        unidadeId: v.unidadeId ?? this.unidadeAtual.id() ?? null,
       })
       .subscribe({
         next: (p) => {
