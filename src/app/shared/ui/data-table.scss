@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--nx-space-4);
+}
+
+.busca {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  flex: 1 1 280px;
+  max-width: 420px;
+  height: 40px;
+  padding: 0 var(--nx-space-3);
+  border: 1px solid var(--nx-border-strong);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-surface);
+  color: var(--nx-text-muted);
+  transition: border-color var(--nx-duration-fast) var(--nx-ease);
+
+  &:focus-within {
+    border-color: var(--nx-focus-ring);
+    box-shadow: 0 0 0 3px rgb(14 124 112 / 0.15);
+  }
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: var(--nx-text-sm);
+    color: var(--nx-text);
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .limpar {
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    border: 0;
+    border-radius: var(--nx-radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  flex-wrap: wrap;
+}
+
+.acoes {
+  display: flex;
+  gap: var(--nx-space-2);
+  margin-left: auto;
+}
+
+.filtros:empty,
+.acoes:empty {
+  display: none;
+}
+
+.lote {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-3);
+  margin-bottom: var(--nx-space-3);
+  padding: var(--nx-space-2) var(--nx-space-4);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-navy);
+  color: var(--nx-text-on-dark);
+  animation: entrar var(--nx-duration-base) var(--nx-ease);
+
+  .contagem {
+    font-weight: var(--nx-weight-semibold);
+    font-size: var(--nx-text-sm);
+  }
+
+  .espaco {
+    flex: 1;
+  }
+
+  --mat-button-text-label-text-color: var(--nx-text-on-dark);
+  --mat-button-filled-container-color: var(--nx-teal-bright);
+  --mat-button-filled-label-text-color: var(--nx-navy);
+}
+
+.moldura {
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-xs);
+  overflow: hidden;
+}
+
+.rolagem {
+  overflow-x: auto;
+  transition: opacity var(--nx-duration-base) var(--nx-ease);
+
+  &.atualizando {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+mat-paginator {
+  border-top: 1px solid var(--nx-border);
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

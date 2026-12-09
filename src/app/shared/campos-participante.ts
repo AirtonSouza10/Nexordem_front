@@ -14,15 +14,27 @@ const PADRAO_OAB = /^[0-9]{1,8}[A-Za-z]?$/;
 
 export function grupoParticipante() {
   return new FormGroup({
-    nomeCompleto: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
-    cpf: new FormControl('', { nonNullable: true, validators: [Validators.required, validadorCpf] }),
+    nomeCompleto: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(200)],
+    }),
+    cpf: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, validadorCpf],
+    }),
     email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email, Validators.maxLength(150)],
     }),
     telefone: new FormControl('', { nonNullable: true }),
-    oabNumero: new FormControl('', { nonNullable: true, validators: Validators.pattern(PADRAO_OAB) }),
-    oabUf: new FormControl('DF', { nonNullable: true, validators: Validators.pattern(/^[A-Za-z]{2}$/) }),
+    oabNumero: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.pattern(PADRAO_OAB),
+    }),
+    oabUf: new FormControl('DF', {
+      nonNullable: true,
+      validators: Validators.pattern(/^[A-Za-z]{2}$/),
+    }),
   });
 }
 
@@ -31,7 +43,9 @@ export type GrupoParticipante = ReturnType<typeof grupoParticipante>;
 /** Liga ou desliga a obrigatoriedade da OAB conforme a categoria escolhida. */
 export function exigirOab(grupo: GrupoParticipante, exige: boolean): void {
   const c = grupo.controls.oabNumero;
-  c.setValidators(exige ? [Validators.required, Validators.pattern(PADRAO_OAB)] : Validators.pattern(PADRAO_OAB));
+  c.setValidators(
+    exige ? [Validators.required, Validators.pattern(PADRAO_OAB)] : Validators.pattern(PADRAO_OAB),
+  );
   c.updateValueAndValidity();
 }
 
@@ -62,7 +76,13 @@ export function dadosDoParticipante(grupo: GrupoParticipante): DadosParticipante
       <div class="linha">
         <mat-form-field appearance="outline">
           <mat-label>CPF</mat-label>
-          <input matInput formControlName="cpf" appMascara="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+          <input
+            matInput
+            formControlName="cpf"
+            appMascara="cpf"
+            inputmode="numeric"
+            placeholder="000.000.000-00"
+          />
           @if (grupo().controls.cpf.hasError('cpf')) {
             <mat-error>CPF inválido</mat-error>
           } @else {
@@ -71,8 +91,14 @@ export function dadosDoParticipante(grupo: GrupoParticipante): DadosParticipante
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Telefone</mat-label>
-          <input matInput formControlName="telefone" appMascara="telefone" inputmode="tel" autocomplete="tel"
-                 placeholder="(61) 90000-0000" />
+          <input
+            matInput
+            formControlName="telefone"
+            appMascara="telefone"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="(61) 90000-0000"
+          />
         </mat-form-field>
       </div>
       <mat-form-field appearance="outline" class="inteiro">
@@ -99,10 +125,22 @@ export function dadosDoParticipante(grupo: GrupoParticipante): DadosParticipante
     </div>
   `,
   styles: `
-    .campos { display: flex; flex-direction: column; gap: 4px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > mat-form-field { flex: 1 1 200px; }
-    .linha > .uf { flex: 0 0 90px; }
+    .campos {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > mat-form-field {
+      flex: 1 1 200px;
+    }
+    .linha > .uf {
+      flex: 0 0 90px;
+    }
   `,
 })
 export class CamposParticipante {

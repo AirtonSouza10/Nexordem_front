@@ -1,0 +1,59 @@
+<div
+  class="zona"
+  [class.arrastando]="arrastando()"
+  [class.desabilitado]="desabilitado()"
+  [class.com-preview]="preview() && ehImagem()"
+  (dragover)="aoArrastar($event, true)"
+  (dragleave)="aoArrastar($event, false)"
+  (drop)="aoSoltar($event)"
+>
+  @if (preview() && ehImagem()) {
+    <div class="previews" [class.duplo]="previewFundos()">
+      <div class="preview claro">
+        <img [src]="preview()" alt="Pré-visualização em fundo claro" />
+      </div>
+      @if (previewFundos()) {
+        <div class="preview escuro">
+          <img [src]="preview()" alt="Pré-visualização em fundo escuro" />
+        </div>
+      }
+    </div>
+  } @else {
+    <span class="icone" aria-hidden="true"><mat-icon>upload</mat-icon></span>
+    <span class="rotulo">{{ rotulo() }}</span>
+    @if (dica()) {
+      <span class="dica">{{ dica() }}</span>
+    }
+  }
+
+  <div class="botoes">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="desabilitado() || enviando()"
+      (click)="seletor.click()"
+    >
+      <mat-icon>{{ preview() ? 'swap_horiz' : 'folder_open' }}</mat-icon>
+      {{ enviando() ? 'Enviando…' : preview() ? 'Trocar arquivo' : 'Escolher arquivo' }}
+    </button>
+    @if (preview() || arquivo()) {
+      <button
+        mat-button
+        type="button"
+        class="remover"
+        [disabled]="desabilitado() || enviando()"
+        (click)="remover()"
+      >
+        <mat-icon>delete</mat-icon> Remover
+      </button>
+    }
+  </div>
+
+  @if (arquivo(); as a) {
+    <span class="nome-arquivo">{{ a.name }} · {{ formatarTamanho(a.size) }}</span>
+  }
+  <input #seletor type="file" hidden [accept]="aceitar()" (change)="aoEscolher(seletor)" />
+</div>
+@if (erro()) {
+  <p class="erro" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ erro() }}</p>
+}

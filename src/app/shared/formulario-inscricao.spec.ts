@@ -3,7 +3,11 @@ import { PerguntaFormulario } from '../core/models/inscricoes-evento.models';
 import { dadosDoParticipante, exigirOab, grupoParticipante } from './campos-participante';
 import { grupoPerguntas, respostasDo } from './campos-perguntas';
 
-const pergunta = (id: number, tipo: PerguntaFormulario['tipo'], obrigatoria: boolean): PerguntaFormulario => ({
+const pergunta = (
+  id: number,
+  tipo: PerguntaFormulario['tipo'],
+  obrigatoria: boolean,
+): PerguntaFormulario => ({
   id,
   rotulo: 'P' + id,
   tipo,
@@ -14,7 +18,11 @@ const pergunta = (id: number, tipo: PerguntaFormulario['tipo'], obrigatoria: boo
 
 describe('formulário de inscrição', () => {
   it('exige as perguntas obrigatórias e envia só o que foi respondido', () => {
-    const g = grupoPerguntas([pergunta(1, 'SELECAO', true), pergunta(2, 'MULTIPLA', true), pergunta(3, 'TEXTO', false)]);
+    const g = grupoPerguntas([
+      pergunta(1, 'SELECAO', true),
+      pergunta(2, 'MULTIPLA', true),
+      pergunta(3, 'TEXTO', false),
+    ]);
     expect(g.valid).toBe(false);
     g.patchValue({ '1': 'A', '2': ['A', 'B'] });
     expect(g.valid).toBe(true);

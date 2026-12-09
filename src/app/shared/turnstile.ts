@@ -1,4 +1,13 @@
-import { Component, DestroyRef, ElementRef, inject, input, output, viewChild, afterNextRender } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+  afterNextRender,
+} from '@angular/core';
 
 interface Turnstile {
   render(el: HTMLElement, opcoes: Record<string, unknown>): string;

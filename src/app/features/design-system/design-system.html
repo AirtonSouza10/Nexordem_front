@@ -1,0 +1,225 @@
+<app-page-header titulo="Design system" subtitulo="Tokens e componentes padrão do Nexordem">
+  <button mat-stroked-button acoes (click)="simularCarregamento()">
+    <mat-icon>hourglass_empty</mat-icon> Simular carregamento
+  </button>
+  <button mat-flat-button acoes><mat-icon>add</mat-icon> Ação primária</button>
+</app-page-header>
+
+<section>
+  <h2>Cores da marca</h2>
+  <div class="cores">
+    @for (c of cores; track c[0]) {
+      <div class="cor">
+        <span class="amostra" [style.background]="'var(' + c[0] + ')'"></span>
+        <code>{{ c[0] }}</code><small>{{ c[1] }}</small>
+      </div>
+    }
+  </div>
+  <div class="escalas">
+    @for (nome of ['navy', 'teal']; track nome) {
+      <div class="escala">
+        @for (n of escala; track n) {
+          <span
+            [style.background]="'var(--nx-' + nome + '-' + n + ')'"
+            [class.escura]="n >= 500"
+            [title]="'--nx-' + nome + '-' + n"
+            >{{ n }}</span
+          >
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section>
+  <h2>Botões</h2>
+  <div class="linha">
+    <button mat-flat-button>Primário (navy)</button>
+    <button mat-flat-button class="teal">Teal</button>
+    <button mat-stroked-button>Secundário</button>
+    <button mat-button>Texto</button>
+    <button mat-flat-button disabled>Desabilitado</button>
+    <button mat-icon-button aria-label="Editar"><mat-icon>edit</mat-icon></button>
+  </div>
+</section>
+
+<section>
+  <h2>StatCard</h2>
+  <div class="grade-stats">
+    <app-stat-card
+      rotulo="Inscrições"
+      [valor]="1284"
+      icone="how_to_reg"
+      [variacao]="12.5"
+      legenda="vs. mês anterior"
+    />
+    <app-stat-card
+      rotulo="Confirmadas"
+      [valor]="1102"
+      icone="check_circle"
+      tom="sucesso"
+      [variacao]="4"
+    />
+    <app-stat-card
+      rotulo="Pendentes"
+      [valor]="47"
+      icone="schedule"
+      tom="alerta"
+      [variacao]="-8.3"
+    />
+    <app-stat-card
+      rotulo="Cargos preenchidos"
+      [valor]="40"
+      complemento="/ 46"
+      icone="badge"
+      tom="navy"
+    />
+  </div>
+</section>
+
+<section>
+  <h2>StatusBadge</h2>
+  <div class="linha">
+    @for (s of status; track s) {
+      <app-status-badge [status]="s" />
+    }
+  </div>
+</section>
+
+<section>
+  <h2>DataTable</h2>
+  <app-data-table
+    placeholderBusca="Buscar por nome"
+    [total]="linhas().length"
+    [carregando]="carregando()"
+    [tamanho]="10"
+    [selecionados]="selecionados().length"
+    tituloVazio="Nenhuma inscrição"
+    descricaoVazio="As inscrições do evento aparecem aqui."
+    (busca)="termo.set($event)"
+    (paginar)="paginar($event)"
+    (limparSelecao)="selecionados.set([])"
+  >
+    <mat-chip-listbox filtros aria-label="Filtros" [multiple]="true">
+      <mat-chip-option selected>Confirmadas</mat-chip-option>
+      <mat-chip-option>Pendentes</mat-chip-option>
+      <mat-chip-option>Canceladas</mat-chip-option>
+    </mat-chip-listbox>
+    <button mat-stroked-button acoes><mat-icon>download</mat-icon> Exportar</button>
+    <button mat-flat-button lote><mat-icon>check</mat-icon> Aprovar</button>
+
+    <table mat-table [dataSource]="linhas()">
+      <ng-container matColumnDef="sel">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let l">
+          <mat-checkbox
+            [checked]="selecionados().includes(l.id)"
+            (change)="alternar(l.id)"
+            [aria-label]="'Selecionar ' + l.nome"
+          />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef>Nome</th>
+        <td mat-cell *matCellDef="let l">{{ l.nome }}</td>
+      </ng-container>
+      <ng-container matColumnDef="unidade">
+        <th mat-header-cell *matHeaderCellDef>Unidade</th>
+        <td mat-cell *matCellDef="let l">{{ l.unidade }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Situação</th>
+        <td mat-cell *matCellDef="let l"><app-status-badge [status]="l.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef><span class="sr-only">Ações</span></th>
+        <td mat-cell *matCellDef="let l" class="acoes">
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="menu"
+            [attr.aria-label]="'Ações de ' + l.nome"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item><mat-icon>edit</mat-icon>Editar</button>
+            <button mat-menu-item (click)="confirmarExclusao()">
+              <mat-icon>delete</mat-icon>Excluir
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+    </table>
+  </app-data-table>
+</section>
+
+<section class="duas">
+  <div>
+    <h2>EmptyState</h2>
+    <div class="caixa">
+      <app-empty-state
+        titulo="Nenhum evento ainda"
+        descricao="Crie o primeiro evento da unidade para abrir as inscrições."
+      >
+        <button mat-flat-button><mat-icon>add</mat-icon> Novo evento</button>
+      </app-empty-state>
+    </div>
+  </div>
+  <div>
+    <h2>Skeleton</h2>
+    <div class="caixa padding">
+      <app-skeleton tipo="cards" [linhas]="2" />
+      <br />
+      <app-skeleton [linhas]="3" />
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>FormSection e FileUpload</h2>
+  <app-form-section titulo="Dados do evento" descricao="Como o evento aparece na página pública.">
+    <mat-form-field appearance="outline" class="largo">
+      <mat-label>Título</mat-label>
+      <input matInput value="Seminário de Direito Digital" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Local</mat-label>
+      <input matInput />
+      <mat-hint>Ex.: Auditório da Subseção</mat-hint>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Vagas</mat-label>
+      <input matInput type="number" value="120" />
+    </mat-form-field>
+  </app-form-section>
+  <app-form-section
+    titulo="Logotipo"
+    descricao="SVG, PNG, JPG ou WEBP até 2 MB. Prefira SVG."
+    [colunas]="1"
+  >
+    <app-file-upload
+      aceitar=".svg,.png,.jpg,.jpeg,.webp"
+      [maxBytes]="2 * 1024 * 1024"
+      [previewFundos]="true"
+      urlAtual="assets/brand/nexordem-horizontal-colorido.svg"
+      dica="Proporção horizontal, fundo transparente"
+    />
+  </app-form-section>
+</section>
+
+<section>
+  <h2>Diálogo e avisos</h2>
+  <div class="linha">
+    <button mat-stroked-button (click)="confirmarExclusao()">Abrir confirmação</button>
+    <button mat-stroked-button (click)="notificacao.sucesso('Inscrição confirmada.')">
+      Sucesso
+    </button>
+    <button mat-stroked-button (click)="notificacao.aviso('Preencha o CPF ou a OAB.')">
+      Aviso
+    </button>
+    <button mat-stroked-button (click)="notificacao.erro('Não foi possível salvar.')">Erro</button>
+    <button mat-stroked-button (click)="notificacao.info('Exportação iniciada.')">Info</button>
+  </div>
+</section>

@@ -104,6 +104,22 @@ html {
       tonal-container-shape: var(--nx-radius-md),
     )
   );
+  @include mat.table-overrides(
+    (
+      header-headline-color: var(--nx-text-muted),
+      header-headline-weight: 600,
+      header-headline-size: var(--nx-text-xs),
+      header-container-height: 44px,
+      row-item-container-height: 52px,
+      row-item-outline-color: var(--nx-border),
+      background-color: var(--nx-surface),
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--nx-surface),
+    )
+  );
   @include mat.dialog-overrides(
     (
       container-shape: var(--nx-radius-xl),
@@ -151,6 +167,20 @@ a {
   outline-offset: 2px;
 }
 
+// Cabecalho das tabelas em caixa alta discreta
+.mat-mdc-header-cell {
+  text-transform: uppercase;
+  letter-spacing: var(--nx-tracking-wide);
+}
+
+.mat-mdc-row {
+  transition: background-color var(--nx-duration-fast) var(--nx-ease);
+
+  &:hover {
+    background: var(--nx-surface-muted);
+  }
+}
+
 // Numeros tabulares em tabelas e indicadores
 table,
 .num,
@@ -176,8 +206,37 @@ table,
   }
 }
 
-// ---------- Snackbars padronizados ----------
-.snack-erro {
+// ---------- Snackbars padronizados (NotificacaoService) ----------
+.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--nx-navy);
+  --mat-snack-bar-supporting-text-color: var(--nx-text-on-dark);
+  --mat-snack-bar-button-color: var(--nx-teal-bright);
+  --mat-snack-bar-container-shape: var(--nx-radius-md);
+
+  .mdc-snackbar__surface {
+    border-left: 4px solid var(--nx-teal-bright);
+    box-shadow: var(--nx-shadow-lg);
+  }
+}
+
+.snack-sucesso .mdc-snackbar__surface {
+  border-left-color: var(--nx-success);
+}
+
+.snack-aviso .mdc-snackbar__surface {
+  border-left-color: var(--nx-warning);
+}
+
+.snack-info .mdc-snackbar__surface {
+  border-left-color: var(--nx-info);
+}
+
+.mat-mdc-snack-bar-container.snack-erro {
   --mat-snack-bar-container-color: var(--nx-error-bg);
   --mat-snack-bar-supporting-text-color: var(--nx-error-text);
+  --mat-snack-bar-button-color: var(--nx-error-text);
+
+  .mdc-snackbar__surface {
+    border-left-color: var(--nx-error);
+  }
 }
