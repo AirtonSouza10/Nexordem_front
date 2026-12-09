@@ -56,6 +56,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
+    // o mesmo editor, com o conteudo de uma campanha
+    path: 'mailing/campanhas/:campanhaId/conteudo',
+    title: 'Conteúdo da campanha',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
     // o mesmo editor, criando ou alterando um template (gestores)
     path: 'mailing/templates/novo',
     title: 'Novo template',
@@ -224,7 +231,25 @@ export const routes: Routes = [
         path: 'mailing',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'contatos' },
+          { path: '', pathMatch: 'full', redirectTo: 'campanhas' },
+          {
+            path: 'campanhas',
+            title: 'Campanhas',
+            loadComponent: () =>
+              import('./features/mailing/campanhas-lista').then((m) => m.CampanhasLista),
+          },
+          {
+            path: 'campanhas/nova',
+            title: 'Nova campanha',
+            loadComponent: () =>
+              import('./features/mailing/campanha-pagina').then((m) => m.CampanhaPagina),
+          },
+          {
+            path: 'campanhas/:campanhaId',
+            title: 'Campanha',
+            loadComponent: () =>
+              import('./features/mailing/campanha-pagina').then((m) => m.CampanhaPagina),
+          },
           {
             path: 'contatos',
             title: 'Contatos',

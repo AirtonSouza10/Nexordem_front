@@ -57,6 +57,7 @@ export const MENU: SecaoMenu[] = [
   {
     titulo: 'Mailing',
     itens: [
+      { rota: '/mailing/campanhas', rotulo: 'Campanhas', icone: 'campaign', perfis: MAILING },
       { rota: '/mailing/contatos', rotulo: 'Contatos', icone: 'contact_mail', perfis: MAILING },
       { rota: '/mailing/categorias', rotulo: 'Categorias', icone: 'sell', perfis: MAILING },
       {

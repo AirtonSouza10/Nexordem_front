@@ -5,6 +5,15 @@ import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
 import { Pagina } from '../../core/models/auth.models';
 import {
+  Campanha,
+  CampanhaEnvio,
+  CampanhaRequest,
+  CampanhaResumo,
+  ConfiguracaoMailing,
+  ContagemDestinatarios,
+  DestinatariosRequest,
+  StatusCampanha,
+  StatusEnvioCampanha,
   CategoriaTemplate,
   TemplateMailing,
   TemplateRequest,
@@ -349,5 +358,93 @@ export class MailingService {
       `${this.url}/templates/${id}/versoes/${versao}/restaurar`,
       {},
     );
+  }
+
+  // ------------------------------ campanhas ------------------------------
+
+  campanhas(filtro: {
+    unidadeId: number;
+    status?: StatusCampanha | null;
+    termo?: string;
+    page?: number;
+    size?: number;
+  }): Observable<Pagina<CampanhaResumo>> {
+    return this.http.get<Pagina<CampanhaResumo>>(`${this.url}/campanhas`, {
+      params: montarParams({ ...filtro, sort: 'atualizadoEm,desc' }),
+    });
+  }
+
+  campanha(id: number): Observable<Campanha> {
+    return this.http.get<Campanha>(`${this.url}/campanhas/${id}`);
+  }
+
+  criarCampanha(dados: CampanhaRequest): Observable<Campanha> {
+    return this.http.post<Campanha>(`${this.url}/campanhas`, dados);
+  }
+
+  campanhaDeTemplate(templateId: number, unidadeId: number): Observable<Campanha> {
+    return this.http.post<Campanha>(`${this.url}/campanhas/de-template/${templateId}`, null, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  atualizarCampanha(id: number, dados: CampanhaRequest): Observable<Campanha> {
+    return this.http.put<Campanha>(`${this.url}/campanhas/${id}`, dados);
+  }
+
+  salvarConteudoCampanha(
+    id: number,
+    dados: { conteudoJson: unknown; html: string; assunto?: string; preHeader?: string },
+  ): Observable<Campanha> {
+    return this.http.put<Campanha>(`${this.url}/campanhas/${id}/conteudo`, dados);
+  }
+
+  excluirCampanha(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/campanhas/${id}`);
+  }
+
+  contarDestinatarios(dados: DestinatariosRequest): Observable<ContagemDestinatarios> {
+    return this.http.post<ContagemDestinatarios>(
+      `${this.url}/campanhas/destinatarios/contagem`,
+      dados,
+    );
+  }
+
+  verificarCampanha(id: number): Observable<VerificacaoEmail> {
+    return this.http.get<VerificacaoEmail>(`${this.url}/campanhas/${id}/verificacao`);
+  }
+
+  destinatariosCampanha(
+    id: number,
+    filtro: { status?: StatusEnvioCampanha | null; termo?: string; page?: number; size?: number },
+  ): Observable<Pagina<CampanhaEnvio>> {
+    return this.http.get<Pagina<CampanhaEnvio>>(`${this.url}/campanhas/${id}/destinatarios`, {
+      params: montarParams(filtro),
+    });
+  }
+
+  /** enviar, desagendar, pausar, retomar, cancelar ou duplicar. */
+  acaoCampanha(
+    id: number,
+    acao: 'enviar' | 'desagendar' | 'pausar' | 'retomar' | 'cancelar' | 'duplicar',
+  ): Observable<Campanha> {
+    return this.http.post<Campanha>(`${this.url}/campanhas/${id}/${acao}`, {});
+  }
+
+  /** agendadaPara: data e hora de Brasilia, "2026-12-20T09:00:00". */
+  agendarCampanha(id: number, agendadaPara: string): Observable<Campanha> {
+    return this.http.post<Campanha>(`${this.url}/campanhas/${id}/agendar`, { agendadaPara });
+  }
+
+  configuracao(unidadeId: number): Observable<ConfiguracaoMailing> {
+    return this.http.get<ConfiguracaoMailing>(`${this.url}/configuracao`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  salvarConfiguracao(dados: ConfiguracaoMailing): Observable<ConfiguracaoMailing> {
+    return this.http.put<ConfiguracaoMailing>(`${this.url}/configuracao`, dados, {
+      params: montarParams({ unidadeId: dados.unidadeId }),
+    });
   }
 }

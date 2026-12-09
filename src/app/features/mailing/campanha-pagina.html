@@ -1,0 +1,345 @@
+@if (carregando()) {
+  <div style="display: flex; justify-content: center; padding: 64px 0">
+    <mat-spinner diameter="40" />
+  </div>
+} @else if (disparada()) {
+  <app-campanha-acompanhamento [campanha]="campanha()!" (atualizada)="atualizada($event)" />
+} @else {
+  <app-page-header
+    [titulo]="campanha()?.nome || 'Nova campanha'"
+    subtitulo="Configure, escolha os destinatários e o conteúdo, revise e envie."
+    voltar="/mailing/campanhas"
+    rotuloVoltar="Campanhas"
+  >
+    @if (campanha(); as c) {
+      <app-status-badge acoes [status]="c.status" [rotulo]="rotuloStatus[c.status]" />
+    }
+  </app-page-header>
+
+  <nav class="passos" aria-label="Passos da campanha">
+    <ol>
+      @for (p of passos; track p; let i = $index) {
+        <li>
+          <button
+            type="button"
+            [class.atual]="passo() === i"
+            [class.feito]="passo() > i"
+            [attr.aria-current]="passo() === i ? 'step' : null"
+            [disabled]="salvando() || (i > 0 && !campanha() && !form.controls.nome.value.trim())"
+            (click)="irPara(i)"
+          >
+            <span class="numero">
+              @if (passo() > i) {
+                <mat-icon>check</mat-icon>
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="rotulo">{{ p }}</span>
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <section class="cartao" [attr.aria-label]="passos[passo()]">
+    @switch (passo()) {
+      @case (0) {
+        <form class="grade" [formGroup]="form" (ngSubmit)="irPara(1)">
+          <mat-form-field appearance="outline" class="inteiro">
+            <mat-label>Nome interno da campanha</mat-label>
+            <input matInput formControlName="nome" maxlength="150" required />
+            <mat-hint>Só a equipe vê. Ex.: Newsletter de dezembro</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="inteiro">
+            <mat-label>Assunto</mat-label>
+            <input matInput #assuntoInput formControlName="assunto" maxlength="250" />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="variavelNoAssunto(assuntoInput)"
+              matTooltip="Inserir variável"
+              aria-label="Inserir variável no assunto"
+            >
+              <mat-icon>data_object</mat-icon>
+            </button>
+            <mat-hint align="end" [class.longo]="form.controls.assunto.value.length > 60">
+              {{ form.controls.assunto.value.length }} caracteres
+              @if (form.controls.assunto.value.length > 60) {
+                · acima de 60 costuma ser cortado
+              }
+            </mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="inteiro">
+            <mat-label>Pré-header</mat-label>
+            <input matInput formControlName="preHeader" maxlength="250" />
+            <mat-hint>Texto que aparece ao lado do assunto na caixa de entrada.</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Nome do remetente</mat-label>
+            <input matInput formControlName="remetenteNome" maxlength="120" />
+            <mat-hint>Enviado pelo endereço padrão do sistema.</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Responder para (opcional)</mat-label>
+            <input matInput type="email" formControlName="responderPara" maxlength="150" />
+            <mat-hint>Para onde vão as respostas dos destinatários.</mat-hint>
+            @if (form.controls.responderPara.invalid) {
+              <mat-error>E-mail inválido.</mat-error>
+            }
+          </mat-form-field>
+          <button type="submit" hidden></button>
+        </form>
+      }
+
+      @case (1) {
+        <app-campanha-destinatarios
+          [unidadeId]="unidadeAtual.id()!"
+          [categorias]="categorias()"
+          [contagem]="contagem()"
+          [contando]="contando()"
+          [(tipo)]="tipo"
+          [(categoriaIds)]="categoriaIds"
+          [(contatosEscolhidos)]="contatosEscolhidos"
+          [(individual)]="individual"
+          [(contatoIndividual)]="contatoIndividual"
+          [(emailAvulso)]="emailAvulso"
+          [(nomeAvulso)]="nomeAvulso"
+          (alterou)="alterouDestinos()"
+        />
+      }
+
+      @case (2) {
+        @if (campanha()?.html && !escolhendoTemplate()) {
+          <div class="conteudo">
+            <div class="miniatura-email">
+              <iframe
+                title="Miniatura do e-mail"
+                [attr.srcdoc]="htmlMiniatura()"
+                sandbox=""
+                tabindex="-1"
+              ></iframe>
+            </div>
+            <div class="acoes-conteudo">
+              <h2>Conteúdo pronto</h2>
+              <p>
+                Atualizado em {{ campanha()!.atualizadoEm | date: 'dd/MM/yyyy HH:mm' }}. Abra o
+                editor para ajustar textos, imagens e links.
+              </p>
+              <button mat-flat-button type="button" (click)="abrirEditor()">
+                <mat-icon>edit</mat-icon> Abrir no editor
+              </button>
+              <button mat-stroked-button type="button" (click)="trocarTemplate()">
+                <mat-icon>dashboard_customize</mat-icon> Trocar por um template
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="topo-templates">
+            <div>
+              <h2>Escolha um template</h2>
+              <p>Ou comece com um e-mail em branco, já com o logo e o rodapé da unidade.</p>
+            </div>
+            @if (escolhendoTemplate()) {
+              <button mat-button type="button" (click)="escolhendoTemplate.set(false)">
+                Manter o conteúdo atual
+              </button>
+            }
+            <button mat-stroked-button type="button" (click)="abrirEditor(undefined, true)">
+              <mat-icon>note_add</mat-icon> Começar em branco
+            </button>
+          </div>
+          <ul class="galeria">
+            @for (t of templates(); track t.id) {
+              <li>
+                <button
+                  type="button"
+                  (click)="abrirEditor(t.id)"
+                  [attr.aria-label]="'Usar ' + t.nome"
+                >
+                  @if (t.thumbnailUrl) {
+                    <img [src]="t.thumbnailUrl" alt="" loading="lazy" />
+                  } @else {
+                    <span class="sem-miniatura"><mat-icon>mail</mat-icon></span>
+                  }
+                  <span class="nome">{{ t.nome }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      @case (3) {
+        @if (campanha(); as c) {
+          <div class="revisao">
+            <dl class="resumo">
+              <dt>Campanha</dt>
+              <dd>{{ c.nome }}</dd>
+              <dt>Assunto</dt>
+              <dd>{{ c.assunto || '—' }}</dd>
+              <dt>Pré-header</dt>
+              <dd>{{ c.preHeader || '—' }}</dd>
+              <dt>Remetente</dt>
+              <dd>
+                {{ c.remetenteNome || '—' }}
+                @if (c.responderPara) {
+                  <span class="secundario">· respostas para {{ c.responderPara }}</span>
+                }
+              </dd>
+              <dt>Destinatários</dt>
+              <dd>
+                {{ contagem()?.total ?? 0 | number }} ·
+                <span class="secundario">{{ rotuloDestinos() }}</span>
+              </dd>
+            </dl>
+            <div class="botoes-revisao">
+              <button mat-stroked-button type="button" (click)="previa()">
+                <mat-icon>visibility</mat-icon> Prévia
+              </button>
+              <button mat-stroked-button type="button" (click)="testar()">
+                <mat-icon>send</mat-icon> Enviar teste
+              </button>
+            </div>
+            <h2>Checagens</h2>
+            @if (verificacao(); as v) {
+              @if (v.itens.length) {
+                <app-checagens-lista [itens]="v.itens" />
+              } @else {
+                <p class="tudo-certo"><mat-icon>check_circle</mat-icon> Tudo certo para enviar.</p>
+              }
+            } @else {
+              <mat-spinner diameter="28" />
+            }
+          </div>
+        }
+      }
+
+      @case (4) {
+        @if (campanha(); as c) {
+          @if (verificacao() && !verificacao()!.podeEnviar) {
+            <div class="bloqueio" role="alert">
+              <mat-icon>block</mat-icon>
+              <div>
+                <strong>A campanha ainda não pode ser enviada.</strong>
+                <app-checagens-lista [itens]="verificacao()!.itens" />
+                <button mat-button type="button" (click)="irPara(3)">Ver a revisão</button>
+              </div>
+            </div>
+          }
+          @if (c.status === 'AGENDADA' && !reagendando()) {
+            <div class="agendada">
+              <mat-icon>schedule_send</mat-icon>
+              <div>
+                <strong
+                  >Agendada para {{ c.agendadaPara | date: "dd/MM/yyyy 'às' HH:mm" }} (horário de
+                  Brasília)</strong
+                >
+                <p>
+                  A lista de destinatários é montada nesse horário. Até lá você pode editar a
+                  campanha.
+                </p>
+                <div class="linha-botoes">
+                  <button mat-stroked-button type="button" (click)="reagendando.set(true)">
+                    <mat-icon>edit_calendar</mat-icon> Reagendar
+                  </button>
+                  <button mat-stroked-button type="button" (click)="desagendar()">
+                    <mat-icon>undo</mat-icon> Voltar para rascunho
+                  </button>
+                  <button mat-button type="button" class="perigo" (click)="cancelarAgendada()">
+                    Cancelar campanha
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <mat-radio-group
+              class="modos"
+              aria-label="Quando enviar"
+              [ngModel]="modoEnvio()"
+              (ngModelChange)="modoEnvio.set($event)"
+            >
+              <mat-radio-button value="agora">
+                <strong>Enviar agora</strong>
+                <span
+                  >Começa em instantes, em lotes, respeitando o limite de envio da unidade.</span
+                >
+              </mat-radio-button>
+              <mat-radio-button value="agendar">
+                <strong>Agendar</strong>
+                <span>Escolha a data e a hora (horário de Brasília).</span>
+              </mat-radio-button>
+            </mat-radio-group>
+            @if (modoEnvio() === 'agendar') {
+              <div class="grade" style="max-width: 560px">
+                <mat-form-field appearance="outline">
+                  <mat-label>Data</mat-label>
+                  <input
+                    matInput
+                    type="date"
+                    [ngModel]="dataAgenda()"
+                    (ngModelChange)="dataAgenda.set($event)"
+                  />
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Hora (Brasília)</mat-label>
+                  <input
+                    matInput
+                    type="time"
+                    [ngModel]="horaAgenda()"
+                    (ngModelChange)="horaAgenda.set($event)"
+                  />
+                </mat-form-field>
+              </div>
+            }
+            <div class="linha-botoes final">
+              @if (reagendando()) {
+                <button mat-button type="button" (click)="reagendando.set(false)">Voltar</button>
+              }
+              @if (modoEnvio() === 'agora') {
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="!verificacao()?.podeEnviar"
+                  (click)="enviarAgora()"
+                >
+                  <mat-icon>send</mat-icon> Enviar para {{ contagem()?.total ?? 0 | number }}
+                  destinatário(s)
+                </button>
+              } @else {
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="!verificacao()?.podeEnviar"
+                  (click)="agendar()"
+                >
+                  <mat-icon>schedule_send</mat-icon> Agendar envio
+                </button>
+              }
+            </div>
+          }
+        }
+      }
+    }
+  </section>
+
+  <footer class="rodape">
+    @if (passo() > 0) {
+      <button mat-button type="button" (click)="irPara(passo() - 1)" [disabled]="salvando()">
+        <mat-icon>arrow_back</mat-icon> Voltar
+      </button>
+    }
+    <span class="espaco"></span>
+    @if (passo() < 2) {
+      <button mat-stroked-button type="button" (click)="salvar(true)" [disabled]="salvando()">
+        Salvar rascunho
+      </button>
+    }
+    @if (passo() < passos.length - 1) {
+      <button mat-flat-button type="button" (click)="irPara(passo() + 1)" [disabled]="salvando()">
+        Próximo: {{ passos[passo() + 1] }} <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    }
+  </footer>
+}

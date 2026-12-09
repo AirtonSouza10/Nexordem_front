@@ -26,6 +26,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { VariavelEmail } from '../../core/models/emails.models';
 import {
   Assinatura,
+  Campanha,
+  campanhaEditavel,
   EmailEditorRequest,
   MarcaUnidade,
   TemplateMailing,
@@ -102,14 +104,26 @@ const ESPERA_SALVAR_MS = 1500;
         <header class="barra">
           <a
             mat-icon-button
-            routerLink="/mailing/templates"
+            [routerLink]="voltarPara()"
+            [queryParams]="emCampanha ? { passo: 2 } : null"
             matTooltip="Voltar"
-            aria-label="Voltar ao Mailing"
+            aria-label="Voltar"
           >
             <mat-icon>arrow_back</mat-icon>
           </a>
           <div class="titulo">
-            @if (emTemplate) {
+            @if (emCampanha) {
+              <span class="nome">Campanha · {{ campanhaAtual()?.nome ?? '…' }}</span>
+              <span class="status" aria-live="polite">
+                @if (salvandoCampanha()) {
+                  Salvando…
+                } @else if (salvoEm(); as s) {
+                  Salvo às {{ s | date: 'HH:mm' }}
+                } @else {
+                  Conteúdo da campanha
+                }
+              </span>
+            } @else if (emTemplate) {
               <span class="nome">Template · {{ templateAtual()?.nome ?? 'novo' }}</span>
               <span class="status" aria-live="polite">
                 @if (templateAtual(); as t) {
@@ -199,9 +213,11 @@ const ESPERA_SALVAR_MS = 1500;
                 <mat-icon>history</mat-icon> Versões anteriores
               </button>
             } @else {
-              <a mat-menu-item routerLink="/mailing/templates">
-                <mat-icon>dashboard_customize</mat-icon> Usar um template
-              </a>
+              @if (!emCampanha) {
+                <a mat-menu-item routerLink="/mailing/templates">
+                  <mat-icon>dashboard_customize</mat-icon> Usar um template
+                </a>
+              }
               @if (gestao) {
                 <button mat-menu-item type="button" (click)="salvarComoTemplate()">
                   <mat-icon>bookmark_add</mat-icon> Salvar como template
@@ -233,6 +249,15 @@ const ESPERA_SALVAR_MS = 1500;
               [disabled]="!pronto() || salvandoTemplate()"
             >
               <mat-icon>save</mat-icon> Salvar template
+            </button>
+          } @else if (emCampanha) {
+            <button
+              mat-flat-button
+              type="button"
+              (click)="concluirCampanha()"
+              [disabled]="!pronto() || salvandoCampanha()"
+            >
+              <mat-icon>check</mat-icon> Salvar e voltar
             </button>
           } @else {
             <button mat-flat-button type="button" (click)="salvar(true)" [disabled]="!pronto()">
@@ -456,6 +481,16 @@ export class EditorEmail implements OnDestroy {
   readonly templateId = input<string>();
   /** ?template=id: abre o editor com uma copia do template ("Usar"). */
   readonly template = input<string>();
+  /** /mailing/campanhas/:campanhaId/conteudo (conteudo de uma campanha). */
+  readonly campanhaId = input<string>();
+  /** ?branco=1: a campanha recomeca do documento inicial. */
+  readonly branco = input<string>();
+  protected readonly emCampanha = /^\/mailing\/campanhas\/\d+\/conteudo/.test(this.router.url);
+  protected readonly campanhaAtual = signal<Campanha | null>(null);
+  protected readonly salvandoCampanha = signal(false);
+  protected readonly voltarPara = computed(() =>
+    this.emCampanha ? ['/mailing/campanhas', this.campanhaId()] : ['/mailing/templates'],
+  );
   /** Editando um template (novo ou existente) em vez do rascunho. */
   protected readonly emTemplate = this.router.url.startsWith('/mailing/templates/');
   protected readonly templateAtual = signal<TemplateMailing | null>(null);
@@ -525,7 +560,9 @@ export class EditorEmail implements OnDestroy {
     await this.carregarAssinaturasEMarca();
     const ed = this.editor();
     try {
-      if (this.emTemplate) {
+      if (this.emCampanha) {
+        await this.carregarCampanha();
+      } else if (this.emTemplate) {
         const id = Number(this.templateId());
         if (id) {
           const t = await firstValueFrom(this.service.template(id));
@@ -553,6 +590,74 @@ export class EditorEmail implements OnDestroy {
     this.pronto.set(true);
   }
 
+  /** Conteudo da campanha (ou de um template escolhido no assistente, ou em branco). */
+  private async carregarCampanha(): Promise<void> {
+    const c = await firstValueFrom(this.service.campanha(Number(this.campanhaId())));
+    this.campanhaAtual.set(c);
+    if (!campanhaEditavel(c.status)) {
+      this.notificacao.aviso('Esta campanha já foi disparada; o conteúdo não pode mais mudar.');
+      this.router.navigate(['/mailing/campanhas', c.id]);
+      return;
+    }
+    const ed = this.editor();
+    this.assunto.set(c.assunto ?? '');
+    this.preHeader.set(c.preHeader ?? '');
+    if (this.template()) {
+      const t = await firstValueFrom(this.service.template(Number(this.template())));
+      ed?.load(this.conteudoDe(t), t.modoEdicao === 'CONTEUDO_APENAS');
+      if (!c.assunto) this.assunto.set(t.assunto ?? '');
+      if (!c.preHeader) this.preHeader.set(t.preHeader ?? '');
+      await this.salvarCampanha(false);
+      this.notificacao.sucesso(`Template “${t.nome}” aplicado à campanha.`);
+    } else if (this.branco()) {
+      ed?.load(null);
+      await this.salvarCampanha(false);
+    } else if (c.conteudoJson || c.mjml) {
+      ed?.load(this.conteudoDe(c));
+    } else {
+      ed?.load(null);
+    }
+    this.router.navigate([], { queryParams: {}, replaceUrl: true });
+  }
+
+  /** Grava conteudo, assunto e pre-header na campanha. */
+  private async salvarCampanha(avisar: boolean): Promise<boolean> {
+    const ed = this.editor();
+    const c = this.campanhaAtual();
+    if (!ed || !c) return false;
+    const html = this.compilar();
+    if (!html) return false;
+    this.salvandoCampanha.set(true);
+    try {
+      const salva = await firstValueFrom(
+        this.service.salvarConteudoCampanha(c.id, {
+          conteudoJson: ed.getJson(),
+          html,
+          assunto: this.assunto(),
+          preHeader: this.preHeader(),
+        }),
+      );
+      this.campanhaAtual.set(salva);
+      this.salvoEm.set(new Date());
+      if (avisar) this.notificacao.sucesso('Conteúdo da campanha salvo.');
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this.salvandoCampanha.set(false);
+    }
+  }
+
+  protected async concluirCampanha(): Promise<void> {
+    clearTimeout(this.espera);
+    this.espera = undefined;
+    if (await this.salvarCampanha(false)) {
+      this.router.navigate(['/mailing/campanhas', this.campanhaId()], {
+        queryParams: { passo: 3 },
+      });
+    }
+  }
+
   /** Conteudo do template para o editor: o estado salvo ou, nos de fabrica, o MJML com o logo da unidade. */
   private conteudoDe(t: { conteudoJson: unknown | null; mjml: string | null }) {
     return (t.conteudoJson as ConteudoEditor | null) ?? prepararMjml(t.mjml ?? '', this.marca());
@@ -576,12 +681,16 @@ export class EditorEmail implements OnDestroy {
       return;
     }
     clearTimeout(this.espera);
-    this.espera = setTimeout(() => this.salvar(false), ESPERA_SALVAR_MS);
+    this.espera = setTimeout(() => this.salvar(false), this.emCampanha ? 4000 : ESPERA_SALVAR_MS);
   }
 
   protected salvar(avisar: boolean): void {
     clearTimeout(this.espera);
     this.espera = undefined;
+    if (this.emCampanha) {
+      void this.salvarCampanha(avisar);
+      return;
+    }
     const ed = this.editor();
     const id = this.unidadeId();
     if (!ed || !id || this.emTemplate) return;

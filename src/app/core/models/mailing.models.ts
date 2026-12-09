@@ -436,3 +436,130 @@ export interface TemplateVersao {
   mjml: string | null;
   htmlCompilado: string | null;
 }
+
+// ------------------------------ campanhas ------------------------------
+
+export type StatusCampanha =
+  | 'RASCUNHO'
+  | 'AGENDADA'
+  | 'ENVIANDO'
+  | 'PAUSADA'
+  | 'CONCLUIDA'
+  | 'CONCLUIDA_COM_FALHAS'
+  | 'CANCELADA';
+
+export const ROTULO_STATUS_CAMPANHA: Record<StatusCampanha, string> = {
+  RASCUNHO: 'Rascunho',
+  AGENDADA: 'Agendada',
+  ENVIANDO: 'Enviando',
+  PAUSADA: 'Pausada',
+  CONCLUIDA: 'Concluída',
+  CONCLUIDA_COM_FALHAS: 'Concluída com falhas',
+  CANCELADA: 'Cancelada',
+};
+
+/** Ainda pode mudar configuracao, destinatarios e conteudo. */
+export function campanhaEditavel(s: StatusCampanha): boolean {
+  return s === 'RASCUNHO' || s === 'AGENDADA';
+}
+
+export type TipoDestinatario = 'CATEGORIAS' | 'CONTATOS' | 'INDIVIDUAL';
+
+export type StatusEnvioCampanha =
+  'PENDENTE' | 'ENVIADO' | 'FALHA' | 'IGNORADO_SUPRESSAO' | 'IGNORADO_DUPLICADO' | 'CANCELADO';
+
+export const ROTULO_STATUS_ENVIO: Record<StatusEnvioCampanha, string> = {
+  PENDENTE: 'Na fila',
+  ENVIADO: 'Enviado',
+  FALHA: 'Falha',
+  IGNORADO_SUPRESSAO: 'Fora da lista',
+  IGNORADO_DUPLICADO: 'Repetido',
+  CANCELADO: 'Cancelado',
+};
+
+export interface CampanhaResumo {
+  id: number;
+  unidadeId: number;
+  nome: string;
+  assunto: string | null;
+  status: StatusCampanha;
+  tipoDestinatario: TipoDestinatario;
+  agendadaPara: string | null;
+  iniciadaEm: string | null;
+  concluidaEm: string | null;
+  totalDestinatarios: number;
+  totalEnviados: number;
+  totalFalhas: number;
+  totalIgnorados: number;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface Campanha extends CampanhaResumo {
+  preHeader: string | null;
+  remetenteNome: string | null;
+  remetenteEmail: string | null;
+  responderPara: string | null;
+  templateOrigemId: number | null;
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  html: string | null;
+  categorias: { id: number; nome: string; cor: string }[];
+  contatos: { id: number; nome: string; email: string }[];
+  emailAvulso: string | null;
+  nomeAvulso: string | null;
+  rastrearAberturas: boolean;
+  rastrearCliques: boolean;
+  /** Destinatarios que ainda nao foram enviados (campanha disparada). */
+  pendentes: number;
+  pausadaEm: string | null;
+}
+
+export interface DestinatariosRequest {
+  unidadeId: number;
+  tipoDestinatario: TipoDestinatario;
+  categoriaIds?: number[];
+  contatoIds?: number[];
+  emailAvulso?: string | null;
+  nomeAvulso?: string | null;
+}
+
+export interface CampanhaRequest extends DestinatariosRequest {
+  nome: string;
+  assunto?: string | null;
+  preHeader?: string | null;
+  remetenteNome?: string | null;
+  responderPara?: string | null;
+  rastrearAberturas?: boolean;
+  rastrearCliques?: boolean;
+  templateOrigemId?: number | null;
+}
+
+export interface ContagemDestinatarios {
+  total: number;
+  selecionados: number;
+  descadastrados: number;
+  bounces: number;
+  invalidos: number;
+  suprimidos: number;
+  duplicados: number;
+  porCategoria: { categoriaId: number; nome: string; cor: string; total: number }[];
+}
+
+export interface CampanhaEnvio {
+  id: number;
+  contatoId: number | null;
+  email: string;
+  nome: string | null;
+  status: StatusEnvioCampanha;
+  tentativas: number;
+  erro: string | null;
+  enviadoEm: string | null;
+}
+
+export interface ConfiguracaoMailing {
+  unidadeId: number;
+  limitePorMinuto: number;
+  limitePorHora: number;
+  padrao: boolean;
+}

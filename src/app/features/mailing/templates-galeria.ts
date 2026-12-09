@@ -287,8 +287,14 @@ export class TemplatesGaleria {
   }
 
   /** Abre o editor com uma copia do template (o template em si nao muda). */
+  /** "Usar": cria um rascunho de campanha com o conteudo do template e abre o assistente. */
   protected usar(t: TemplateResumo): void {
-    this.router.navigate(['/mailing/editor'], { queryParams: { template: t.id } });
+    const unidadeId = this.unidadeAtual.id();
+    if (!unidadeId) return;
+    this.service.campanhaDeTemplate(t.id, unidadeId).subscribe((c) => {
+      this.notificacao.sucesso(`Campanha criada com o template “${t.nome}”.`);
+      this.router.navigate(['/mailing/campanhas', c.id]);
+    });
   }
 
   protected visualizar(t: TemplateResumo): void {

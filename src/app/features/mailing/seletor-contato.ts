@@ -22,29 +22,18 @@ import { MailingService } from './mailing.service';
   ],
   template: `
     <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo">
-      <mat-label>Dados de um contato</mat-label>
+      <mat-label>{{ rotulo() }}</mat-label>
       <mat-icon matPrefix>person_search</mat-icon>
-      <input
-        matInput
-        [formControl]="busca"
-        [matAutocomplete]="auto"
-        placeholder="Dados de exemplo (busque por nome ou e-mail)"
-      />
+      <input matInput [formControl]="busca" [matAutocomplete]="auto" [placeholder]="dica()" />
       @if (contato()) {
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="limpar()"
-          aria-label="Usar dados de exemplo"
-        >
+        <button mat-icon-button matSuffix type="button" (click)="limpar()" aria-label="Limpar">
           <mat-icon>close</mat-icon>
         </button>
       }
       <mat-autocomplete
         #auto="matAutocomplete"
         [displayWith]="exibir"
-        (optionSelected)="contato.set($event.option.value)"
+        (optionSelected)="escolher($event.option.value)"
       >
         @for (c of opcoes(); track c.id) {
           <mat-option [value]="c">
@@ -72,6 +61,10 @@ import { MailingService } from './mailing.service';
 export class SeletorContato {
   private readonly service = inject(MailingService);
   readonly unidadeId = input.required<number>();
+  readonly rotulo = input('Dados de um contato');
+  readonly dica = input('Dados de exemplo (busque por nome ou e-mail)');
+  /** Limpa a busca depois de escolher (para escolher varios em seguida). */
+  readonly limparAoEscolher = input(false);
   readonly contato = model<Contato | null>(null);
   protected readonly busca = new FormControl<string | Contato>('', { nonNullable: true });
   protected readonly opcoes = signal<Contato[]>([]);
@@ -91,6 +84,15 @@ export class SeletorContato {
 
   protected exibir = (c: Contato | string | null): string =>
     !c ? '' : typeof c === 'string' ? c : `${c.nome || c.email} · ${c.email}`;
+
+  protected escolher(c: Contato): void {
+    this.contato.set(c);
+    if (this.limparAoEscolher()) {
+      this.contato.set(null);
+      this.busca.setValue('');
+      this.opcoes.set([]);
+    }
+  }
 
   protected limpar(): void {
     this.busca.setValue('');
