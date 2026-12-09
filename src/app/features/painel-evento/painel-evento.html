@@ -33,7 +33,7 @@
 </nav>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando o painel" />
 }
 
 @if (dados(); as d) {
@@ -73,7 +73,11 @@
           <span class="secundario">Isentos</span><strong>{{ d.financeiro.isentos }}</strong>
         </div>
       </div>
-      <mat-progress-bar mode="determinate" [value]="recebido(d.financeiro)" />
+      <mat-progress-bar
+        mode="determinate"
+        [value]="recebido(d.financeiro)"
+        aria-label="Arrecadação confirmada"
+      />
       <span class="secundario">{{ recebido(d.financeiro) }}% do previsto já confirmado</span>
     </section>
   }
@@ -152,7 +156,11 @@
               }
               {{ s.presentes }} de {{ s.confirmados }} confirmados ({{ s.percentual }}%)
             </span>
-            <mat-progress-bar mode="determinate" [value]="s.percentual" />
+            <mat-progress-bar
+              mode="determinate"
+              [value]="s.percentual"
+              [attr.aria-label]="'Presença em ' + s.titulo"
+            />
           </li>
         }
       </ul>

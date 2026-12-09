@@ -141,7 +141,7 @@ export function respostasDo(grupo: FormGroup): Respostas | null {
       gap: 16px;
     }
     .erro {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
       font: var(--mat-sys-body-small);
     }
   `,

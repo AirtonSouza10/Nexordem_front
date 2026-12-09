@@ -34,7 +34,7 @@ export interface DadosPergunta {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ p ? 'Editar pergunta' : 'Nova pergunta' }}</h2>
     <mat-dialog-content>

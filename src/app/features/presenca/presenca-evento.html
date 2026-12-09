@@ -98,7 +98,7 @@
 }
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 <ul class="pessoas">
@@ -109,7 +109,7 @@
           [checked]="selecionados().has(pt.inscricaoId)"
           (change)="alternar(pt.inscricaoId, $event.checked)"
           [disabled]="pt.status !== 'CONFIRMADA'"
-          [attr.aria-label]="'Selecionar ' + pt.nome"
+          [aria-label]="'Selecionar ' + pt.nome"
         />
       }
       <div class="corpo">

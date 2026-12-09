@@ -50,7 +50,7 @@ describe('LogoPublico', () => {
     await f.whenStable();
     const img = f.nativeElement.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toContain('/publico/arquivos/1');
-    expect(img.alt).toBe('Subseção X');
+    expect(img.alt).toBe('Logotipo da Subseção X');
   });
 
   it('sem unidade usa o logo geral; sem logo do cliente, o Nexordem colorido', async () => {

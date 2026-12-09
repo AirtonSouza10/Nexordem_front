@@ -44,6 +44,7 @@ import { AbaCertificados } from '../certificados/aba-certificados';
 import { EventosService } from './eventos.service';
 import { MotivoDialog } from './motivo-dialog';
 import { StatusBadge } from '../../shared/ui';
+import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
 const BARRA_QUILL = [
   ['bold', 'italic', 'underline'],
@@ -107,6 +108,7 @@ export class EventoEditor {
   protected readonly tipos = Object.keys(NOME_TIPO_EVENTO) as TipoEvento[];
   protected readonly modalidades = Object.keys(NOME_MODALIDADE) as ModalidadeEvento[];
   protected readonly barraQuill = BARRA_QUILL;
+  protected readonly rotularBarra = rotularBarraQuill;
   protected readonly carga = formatarCargaHoraria;
   protected readonly url = urlArquivo;
 

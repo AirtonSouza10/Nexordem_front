@@ -27,7 +27,7 @@ import { UnidadesService } from './unidades.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ unidade ? 'Editar unidade' : 'Nova unidade' }}</h2>
     <mat-dialog-content>

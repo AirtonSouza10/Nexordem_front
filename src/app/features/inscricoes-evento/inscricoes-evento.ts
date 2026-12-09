@@ -72,8 +72,8 @@ import { LoteInscricoesDialog } from './lote-inscricoes-dialog';
       padding: 8px 14px;
       border-radius: 12px;
       cursor: pointer;
-      border: 1px solid var(--mat-sys-outline-variant);
-      background: var(--mat-sys-surface);
+      border: 1px solid var(--nx-border);
+      background: var(--nx-surface);
       font: inherit;
       color: inherit;
       text-align: left;
@@ -83,8 +83,8 @@ import { LoteInscricoesDialog } from './lote-inscricoes-dialog';
       font: var(--mat-sys-title-large);
     }
     .contador.ativo {
-      border-color: var(--mat-sys-primary);
-      box-shadow: inset 0 0 0 1px var(--mat-sys-primary);
+      border-color: var(--nx-primary);
+      box-shadow: inset 0 0 0 1px var(--nx-primary);
     }
     .grade {
       list-style: none;
@@ -100,8 +100,8 @@ import { LoteInscricoesDialog } from './lote-inscricoes-dialog';
       gap: 4px;
       padding: 12px 16px;
       border-radius: 12px;
-      border: 1px solid var(--mat-sys-outline-variant);
-      background: var(--mat-sys-surface);
+      border: 1px solid var(--nx-border);
+      background: var(--nx-surface);
       cursor: pointer;
       text-align: left;
       font: inherit;
@@ -129,7 +129,7 @@ import { LoteInscricoesDialog } from './lote-inscricoes-dialog';
     .aviso-fim {
       padding: 8px 12px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container-high);
+      background: var(--nx-surface-muted);
       margin-bottom: 12px;
     }
   `,

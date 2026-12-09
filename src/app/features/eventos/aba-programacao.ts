@@ -28,7 +28,7 @@ import { SessaoDialog } from './sessao-dialog';
       }
     </div>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ol class="sessoes">
       @for (s of sessoes(); track s.id) {

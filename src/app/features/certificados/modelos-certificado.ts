@@ -23,7 +23,7 @@ import { CertificadosService } from './certificados.service';
       aba "Certificados".
     </p>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ul class="cartoes">
       @for (m of modelos(); track m.id) {

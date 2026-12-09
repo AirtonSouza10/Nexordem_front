@@ -55,7 +55,7 @@
     &.chip {
       padding: 2px var(--nx-space-2);
       border-radius: var(--nx-radius-sm);
-      background: #fff;
+      background: var(--nx-neutral-0);
     }
 
     &.simbolo img {
@@ -99,7 +99,7 @@
   .topo {
     padding: var(--nx-space-3);
     border-bottom: 3px solid var(--nx-teal);
-    background: #fff;
+    background: var(--nx-neutral-0);
 
     img {
       max-height: 28px;
@@ -144,7 +144,7 @@
   border: 6px solid var(--nx-navy);
   outline: 1px solid var(--nx-teal);
   outline-offset: -10px;
-  background: #fff;
+  background: var(--nx-neutral-0);
   text-align: center;
 
   .logo-cert {

@@ -37,6 +37,7 @@ import { PreviaEmail as PreviaEmailComponent } from '../emails/previa-email';
 import { EventosService } from '../eventos/eventos.service';
 import { PrecosService } from '../precos/precos.service';
 import { CampanhasService } from './campanhas.service';
+import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
 const BARRA = [
   ['bold', 'italic', 'underline'],
@@ -232,6 +233,7 @@ export class NovaCampanha {
 
   protected editorCriado(quill: Quill): void {
     this.quill = quill;
+    rotularBarraQuill(quill);
     quill.on('selection-change', (r) => {
       if (r) this.alvo = 'corpo';
     });

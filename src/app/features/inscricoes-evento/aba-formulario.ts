@@ -18,7 +18,7 @@ import { PerguntaDialog } from './pergunta-dialog';
   imports: [MatButtonModule, MatIconModule, MatTooltipModule, MatProgressBarModule],
   template: `
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <div class="topo-secao">
       <div>

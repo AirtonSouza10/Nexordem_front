@@ -30,7 +30,7 @@ import { InscricoesEventoService } from './inscricoes-evento.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Registrar pagamento</h2>
     <mat-dialog-content>
@@ -108,7 +108,7 @@ import { InscricoesEventoService } from './inscricoes-evento.service';
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
       margin: 0 0 8px;
     }
   `,

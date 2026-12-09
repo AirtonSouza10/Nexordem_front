@@ -27,7 +27,7 @@ export interface DadosLote {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ l ? 'Editar lote' : 'Novo lote' }}</h2>
     <mat-dialog-content>

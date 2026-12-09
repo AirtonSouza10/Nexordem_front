@@ -18,7 +18,7 @@
 </div>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 @if (!podeEditar()) {

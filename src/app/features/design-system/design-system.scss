@@ -58,7 +58,7 @@ h2 {
     color: var(--nx-ink);
 
     &.escura {
-      color: #fff;
+      color: var(--nx-text-on-dark);
     }
   }
 }

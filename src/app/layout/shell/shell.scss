@@ -12,7 +12,7 @@
   padding: var(--nx-space-2) var(--nx-space-4);
   border-radius: var(--nx-radius-md);
   background: var(--nx-navy);
-  color: #fff;
+  color: var(--nx-text-on-dark);
   transition: top var(--nx-duration-fast) var(--nx-ease);
 
   &:focus {

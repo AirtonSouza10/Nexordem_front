@@ -39,7 +39,7 @@
 </form>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   @if (!dados().length) {
     <app-skeleton tipo="cards" [linhas]="3" />
   }

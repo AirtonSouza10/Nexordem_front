@@ -49,7 +49,7 @@
       }
     </ul>
   } @else {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 </section>
 
@@ -107,7 +107,7 @@
   }
 
   @if (carregando()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 
   <ul class="mensagens">

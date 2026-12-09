@@ -27,7 +27,7 @@ export interface DadosComissaoForm {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ dados.comissao ? 'Editar comissão' : 'Nova comissão' }}</h2>
     <mat-dialog-content>
@@ -68,7 +68,7 @@ export interface DadosComissaoForm {
     }
     .unidade {
       margin: 0 0 12px;
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
   `,
 })

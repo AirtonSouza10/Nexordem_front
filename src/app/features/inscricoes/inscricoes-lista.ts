@@ -60,8 +60,8 @@ import { EmptyState, PageHeader } from '../../shared/ui';
       padding: 8px 16px;
       margin-bottom: 12px;
       border-radius: 12px;
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
+      background: var(--nx-navy-50);
+      color: var(--nx-navy);
     }
     .barra-lote span {
       flex: 1;

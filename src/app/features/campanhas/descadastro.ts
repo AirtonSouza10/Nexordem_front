@@ -13,7 +13,7 @@ import { CampanhasService } from './campanhas.service';
   template: `
     <app-topo-publico />
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo estreito">
       <h1>Comunicados por e-mail</h1>
@@ -56,7 +56,7 @@ import { CampanhasService } from './campanhas.service';
       align-items: center;
     }
     .ok mat-icon {
-      color: #0b5d1e;
+      color: var(--nx-success-text);
       flex: none;
     }
     p {

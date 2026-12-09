@@ -41,7 +41,7 @@
     </div>
   </div>
   @if (gerandoPrevia()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 
   @if (config(); as c) {
@@ -249,7 +249,7 @@
       </p>
     </div>
   } @else {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 </section>
 
@@ -290,7 +290,7 @@
   </div>
 
   @if (carregando() || ocupado()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 
   @if (painel(); as p) {
@@ -305,6 +305,7 @@
           <mat-progress-bar
             mode="determinate"
             [value]="em.total ? (em.processados * 100) / em.total : 0"
+            aria-label="Progresso da emissão"
           />
           <span class="secundario">Pode sair desta tela; a emissão continua no servidor.</span>
         } @else {

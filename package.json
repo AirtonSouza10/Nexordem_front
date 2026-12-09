@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "icones": "python3 scripts/subset-icones.py",
-    "marca:icones": "node scripts/gerar-icones-marca.mjs"
+    "marca:icones": "node scripts/gerar-icones-marca.mjs",
+    "marca:otimizar": "svgo --config scripts/svgo.config.mjs -f public/assets/brand"
   },
   "private": true,
   "packageManager": "npm@9.2.0",
@@ -36,6 +37,7 @@
     "jsdom": "^31.0.0",
     "material-symbols": "^0.50.0",
     "prettier": "^3.8.1",
+    "svgo": "^4.1.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   }

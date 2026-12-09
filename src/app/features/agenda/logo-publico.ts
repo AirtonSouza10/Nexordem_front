@@ -58,7 +58,7 @@ export class LogoPublico {
   protected readonly logo = computed(() => srcLogotipo(this.principal(), 'PRINCIPAL'));
   readonly nome = computed(() =>
     this.doCliente()
-      ? (this.logotipos.value()?.unidadeNome ?? 'Logotipo da instituição')
+      ? `Logotipo da ${this.logotipos.value()?.unidadeNome ?? 'instituição'}`
       : 'Nexordem',
   );
 }

@@ -23,7 +23,7 @@ import { PrecosService } from './precos.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ c ? 'Editar categoria' : 'Nova categoria' }}</h2>
     <mat-dialog-content>

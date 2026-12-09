@@ -15,7 +15,7 @@ import { urlArquivo } from '../../shared/arquivos';
     <div class="menus">
       <div class="menu expandido">
         <span class="logo" [class.chip]="escuro().emChip">
-          <img [src]="escuro().src" [alt]="'Logotipo de ' + nomeUnidade()" />
+          <img [src]="escuro().src" [alt]="'Logotipo da ' + nomeUnidade()" />
         </span>
         <span class="item ativo"></span><span class="item"></span><span class="item curto"></span>
         @if (escuro().doCliente) {
@@ -32,14 +32,14 @@ import { urlArquivo } from '../../shared/arquivos';
 
     <p class="legenda">Cabeçalho do e-mail</p>
     <div class="email">
-      <div class="topo"><img [src]="principal()" [alt]="'Logotipo de ' + nomeUnidade()" /></div>
+      <div class="topo"><img [src]="principal()" [alt]="'Logotipo da ' + nomeUnidade()" /></div>
       <div class="corpo"><span></span><span></span><span class="curto"></span></div>
       <div class="rodape">{{ nomeUnidade() || 'Unidade' }} · Enviado via Nexordem</div>
     </div>
 
     <p class="legenda">Certificado</p>
     <div class="certificado">
-      <img class="logo-cert" [src]="principal()" [alt]="'Logotipo de ' + nomeUnidade()" />
+      <img class="logo-cert" [src]="principal()" [alt]="'Logotipo da ' + nomeUnidade()" />
       <strong>CERTIFICADO</strong>
       <span class="nome">Maria Aparecida Souza</span>
       <span class="linha"></span><span class="linha curta"></span>

@@ -52,7 +52,7 @@ export interface ResultadoBusca {
       <kbd>Esc</kbd>
     </div>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <div class="resultados">
       @if (resultados().length) {

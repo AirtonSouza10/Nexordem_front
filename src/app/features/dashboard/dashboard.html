@@ -22,7 +22,7 @@
 
 @if (carregando()) {
   @if (dados()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   } @else {
     <app-skeleton tipo="cards" [linhas]="4" />
   }

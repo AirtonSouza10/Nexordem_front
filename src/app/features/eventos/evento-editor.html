@@ -1,5 +1,5 @@
 @if (carregando() || salvando()) {
-  <mat-progress-bar mode="indeterminate" class="barra-topo" />
+  <mat-progress-bar mode="indeterminate" class="barra-topo" aria-label="Carregando" />
 }
 
 <div class="cabecalho-evento">
@@ -152,6 +152,7 @@
           [readOnly]="!podeEditar()"
           placeholder="Apresente o evento: objetivo, público, conteúdo..."
           class="editor-rico"
+          (onEditorCreated)="rotularBarra($event)"
         />
       </section>
 

@@ -40,7 +40,7 @@ import { EmptyState } from '../../shared/ui';
       receber comunicados.
     </p>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ul class="campanhas">
       @for (c of campanhas(); track c.id) {
@@ -73,7 +73,11 @@ import { EmptyState } from '../../shared/ui';
               >
             </div>
             @if (c.status === 'ENVIANDO') {
-              <mat-progress-bar mode="determinate" [value]="progresso(c)" />
+              <mat-progress-bar
+                mode="determinate"
+                [value]="progresso(c)"
+                aria-label="Progresso do envio"
+              />
             }
           </a>
         </li>

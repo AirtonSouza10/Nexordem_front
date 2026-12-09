@@ -44,7 +44,7 @@ import { TopoPublico } from './topo-publico';
   template: `
     <app-topo-publico />
     @if (ocupado()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo estreito">
       <h1>Minha inscrição</h1>
@@ -241,7 +241,7 @@ import { TopoPublico } from './topo-publico';
       flex: 1;
     }
     .perigo {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
     }
     .certificados {
       list-style: none;
@@ -269,21 +269,21 @@ import { TopoPublico } from './topo-publico';
       padding: 2px 10px;
       border-radius: 999px;
       font: var(--mat-sys-label-medium);
-      background: var(--mat-sys-surface-container-highest);
+      background: var(--nx-neutral-bg);
     }
     .st-CONFIRMADA {
-      background: #d7f5dd;
-      color: #0b5d1e;
+      background: var(--nx-success-bg);
+      color: var(--nx-success-text);
     }
     .st-PENDENTE_PAGAMENTO,
     .st-PENDENTE_APROVACAO {
-      background: #fff1cc;
-      color: #6b4a00;
+      background: var(--nx-warning-bg);
+      color: var(--nx-warning-text);
     }
     .st-CANCELADA,
     .st-RECUSADA {
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
+      background: var(--nx-error-bg);
+      color: var(--nx-error-text);
     }
   `,
 })

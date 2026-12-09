@@ -23,6 +23,11 @@ A URL da API fica em `src/environments/environment.ts` (`apiUrl`). A origem do f
 | `npm start` | servidor de desenvolvimento (porta 4200) |
 | `npm test` | testes unitários (Vitest) |
 | `npm run build` | build de produção em `dist/nexordem-front` |
+| `npm run icones` | regenera o subconjunto de ícones (rode ao usar um ícone novo) |
+| `npm run marca:icones` | gera favicon, ícones PWA e imagem de compartilhamento a partir dos SVGs da marca |
+| `npm run marca:otimizar` | otimiza os SVGs da marca com SVGO, sem alterar o desenho |
+
+Identidade visual, tokens, componentes e padrões de tela: [docs/design-system.md](docs/design-system.md).
 
 ## Telas
 

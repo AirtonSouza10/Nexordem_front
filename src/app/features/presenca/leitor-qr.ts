@@ -44,7 +44,7 @@ import type { IScannerControls } from '@zxing/browser';
       max-height: 60vh;
       overflow: hidden;
       border-radius: 16px;
-      background: #111;
+      background: var(--nx-neutral-900);
     }
     video {
       width: 100%;
@@ -61,7 +61,7 @@ import type { IScannerControls } from '@zxing/browser';
       justify-content: center;
       gap: 8px;
       padding: 24px;
-      color: #fff;
+      color: var(--nx-text-on-dark);
       text-align: center;
     }
     .sobre.erro {

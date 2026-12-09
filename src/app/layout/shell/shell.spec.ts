@@ -115,7 +115,7 @@ describe('Shell (menu lateral)', () => {
       await f.whenStable();
       const el = f.nativeElement as HTMLElement;
       expect(marca(el).getAttribute('src')).toContain('/publico/arquivos/abc');
-      expect(marca(el).alt).toBe('Subseção de Ceilândia');
+      expect(marca(el).alt).toBe('Logotipo da Subseção de Ceilândia');
       expect(el.querySelector('app-sidebar .marca .chip')).toBeNull();
       expect(assinatura(el)).toContain('via');
     });

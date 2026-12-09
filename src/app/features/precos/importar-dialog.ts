@@ -13,7 +13,7 @@ import { EventosService } from '../eventos/eventos.service';
   imports: [MatDialogModule, MatCheckboxModule, MatButtonModule, MatProgressBarModule],
   template: `
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Usar descontos padrão</h2>
     <mat-dialog-content>
@@ -60,7 +60,7 @@ import { EventosService } from '../eventos/eventos.service';
     .ajuda,
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .secundario {
       display: block;

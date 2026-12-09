@@ -57,7 +57,7 @@
       }
     </div>
     @if (c.status === 'ENVIANDO') {
-      <mat-progress-bar mode="determinate" [value]="progresso(c)" />
+      <mat-progress-bar mode="determinate" [value]="progresso(c)" aria-label="Progresso do envio" />
       <p class="secundario">
         A fila respeita o limite de e-mails por minuto; esta página se atualiza sozinha.
       </p>
@@ -115,7 +115,7 @@
 }
 
 @if (carregando() && !campanha()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 @if (campanha()?.status !== 'AGENDADO') {

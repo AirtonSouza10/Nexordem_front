@@ -36,7 +36,7 @@ export interface DadosAcesso {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Acesso ao sistema</h2>
     <mat-dialog-content>
@@ -127,17 +127,17 @@ export interface DadosAcesso {
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .espaco {
       flex: 1;
     }
     .remover {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
     }
   `,
 })

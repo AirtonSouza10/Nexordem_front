@@ -30,7 +30,7 @@ import { TopoPublico } from './topo-publico';
   template: `
     <app-topo-publico />
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo">
       <h1>Agenda de eventos</h1>
@@ -95,16 +95,16 @@ import { TopoPublico } from './topo-publico';
       padding: 2px 10px;
       border-radius: 999px;
       font: var(--mat-sys-label-medium);
-      background: var(--mat-sys-surface-container-highest);
+      background: var(--nx-neutral-bg);
     }
     .selo.aberto {
-      background: #d7f5dd;
-      color: #0b5d1e;
+      background: var(--nx-success-bg);
+      color: var(--nx-success-text);
     }
     .preco {
       margin-top: 8px;
       font: var(--mat-sys-label-large);
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
     }
   `,
 })

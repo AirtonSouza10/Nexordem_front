@@ -69,7 +69,7 @@ interface PessoaEscolhida {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ dados.membro ? 'Editar integrante' : 'Adicionar à equipe' }}</h2>
     <mat-dialog-content>
@@ -179,14 +179,14 @@ interface PessoaEscolhida {
       padding: 12px;
       margin-bottom: 12px;
       border-radius: 12px;
-      background: var(--mat-sys-surface-container);
+      background: var(--nx-surface-muted);
     }
     .pessoa div {
       flex: 1;
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .nova {
       align-self: flex-start;

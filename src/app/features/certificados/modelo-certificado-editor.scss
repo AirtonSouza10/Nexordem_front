@@ -9,10 +9,10 @@
   min-height: 360px;
   margin-top: 8px;
   padding: 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--nx-border);
   border-radius: 8px;
-  background: var(--mat-sys-surface-container-lowest);
-  color: var(--mat-sys-on-surface);
+  background: var(--nx-surface);
+  color: var(--nx-text);
   font:
     13px/1.5 ui-monospace,
     'Cascadia Code',
@@ -22,7 +22,7 @@
   tab-size: 2;
 
   &:focus {
-    outline: 2px solid var(--mat-sys-primary);
+    outline: 2px solid var(--nx-primary);
     outline-offset: -1px;
   }
 
@@ -32,8 +32,8 @@
 }
 
 .erro-previa {
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
+  background: var(--nx-error-bg);
+  color: var(--nx-error-text);
 }
 
 code {

@@ -27,7 +27,7 @@ export interface DadosSessao {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ dados.sessao ? 'Editar sessão' : 'Nova sessão' }}</h2>
     <mat-dialog-content>

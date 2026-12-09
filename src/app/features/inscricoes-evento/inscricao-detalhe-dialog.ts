@@ -43,7 +43,7 @@ export interface DadosDetalhe {
   ],
   template: `
     @if (ocupado()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     @if (i(); as i) {
       <h2 mat-dialog-title>{{ i.nome }}</h2>
@@ -245,7 +245,9 @@ export interface DadosDetalhe {
         <button mat-flat-button [mat-dialog-close]="alterado()">Fechar</button>
       </mat-dialog-actions>
     } @else {
-      <mat-dialog-content><mat-progress-bar mode="indeterminate" /></mat-dialog-content>
+      <mat-dialog-content
+        ><mat-progress-bar mode="indeterminate" aria-label="Carregando"
+      /></mat-dialog-content>
     }
   `,
   styleUrl: './inscricoes-evento.scss',
@@ -265,7 +267,7 @@ export interface DadosDetalhe {
     }
     h3 {
       font: var(--mat-sys-title-small);
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
       margin: 0 0 8px;
     }
     dl {
@@ -275,7 +277,7 @@ export interface DadosDetalhe {
       margin: 0;
     }
     dt {
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     dd {
       margin: 0;
@@ -313,7 +315,7 @@ export interface DadosDetalhe {
       gap: 8px;
       align-items: center;
       padding: 8px 12px;
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--nx-border);
       border-radius: 12px;
     }
     .pagamentos .corpo {
@@ -323,14 +325,14 @@ export interface DadosDetalhe {
       min-width: 0;
     }
     .aviso {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
       margin: 8px 0 0;
     }
     .espaco {
       flex: 1;
     }
     .texto-perigo {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
     }
     mat-dialog-actions {
       flex-wrap: wrap;

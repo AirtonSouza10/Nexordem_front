@@ -30,7 +30,7 @@ import { RegraDialog } from './regra-dialog';
       {{ superAdmin ? 'Descontos de "Todas as unidades" aparecem para todos os gestores.' : '' }}
     </p>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ul class="cartoes" style="margin-top: 12px">
       @for (r of regras(); track r.id) {

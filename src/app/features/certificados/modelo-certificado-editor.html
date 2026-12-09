@@ -18,7 +18,7 @@
 </div>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 @if (!podeEditar()) {
@@ -103,7 +103,7 @@
         >
       </div>
       @if (enviandoFundo()) {
-        <mat-progress-bar mode="indeterminate" />
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
       }
       <h3 class="titulo-verso">Verso (opcional, em HTML)</h3>
       <textarea
@@ -209,7 +209,7 @@
     Com dados de exemplo. A prévia é refeita sozinha quando você para de digitar.
   </p>
   @if (gerandoPrevia()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
   @if (erroPrevia(); as e) {
     <p class="aviso erro-previa"><mat-icon>error</mat-icon> {{ e }}</p>

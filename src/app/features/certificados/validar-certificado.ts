@@ -28,7 +28,7 @@ import { CertificadosService } from './certificados.service';
   template: `
     <app-topo-publico [unidadeId]="unidadeDoTopo()" />
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo estreito">
       <h1>Validar certificado</h1>
@@ -157,12 +157,12 @@ import { CertificadosService } from './certificados.service';
       margin: 4px 0 0;
     }
     .valido {
-      background: #d7f5dd;
-      color: #0b5d1e;
+      background: var(--nx-success-bg);
+      color: var(--nx-success-text);
     }
     .invalido {
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
+      background: var(--nx-error-bg);
+      color: var(--nx-error-text);
     }
     .dados {
       display: grid;
@@ -171,7 +171,7 @@ import { CertificadosService } from './certificados.service';
       margin: 0;
     }
     .dados dt {
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
       font: var(--mat-sys-body-small);
       padding-top: 2px;
     }

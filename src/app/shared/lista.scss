@@ -123,19 +123,6 @@ table {
   color: var(--nx-text-muted);
 }
 
-.status.sd-OK {
-  background: var(--nx-success-bg);
-  color: var(--nx-success-text);
-}
-.status.sd-FALTA_INTEGRANTES {
-  background: var(--nx-warning-bg);
-  color: var(--nx-warning-text);
-}
-.status.sd-SEM_CONTATO {
-  background: var(--nx-error-bg);
-  color: var(--nx-error-text);
-}
-
 .acoes-topo {
   display: flex;
   gap: 12px;

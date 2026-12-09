@@ -15,14 +15,14 @@
 
 .secundario {
   font: var(--mat-sys-body-small);
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
   margin: 0;
 }
 
 .vazio {
   padding: 24px 16px;
   text-align: center;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
 }
 
 .sessoes {
@@ -40,9 +40,9 @@
   gap: 16px;
   align-items: flex-start;
   padding: 12px 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--nx-border);
   border-radius: 12px;
-  background: var(--mat-sys-surface);
+  background: var(--nx-surface);
 
   .acoes {
     margin-left: auto;
@@ -56,7 +56,7 @@
   flex-direction: column;
   min-width: 92px;
   flex: none;
-  color: var(--mat-sys-primary);
+  color: var(--nx-primary);
 }
 
 .o-que {
@@ -89,10 +89,10 @@
   border-radius: 50%;
   object-fit: cover;
   flex: none;
-  background: var(--mat-sys-surface-container);
+  background: var(--nx-surface-muted);
   display: grid;
   place-items: center;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
 }
 
 .chips {
@@ -106,12 +106,12 @@
   padding: 2px 8px;
   border-radius: 8px;
   font: var(--mat-sys-label-small);
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  background: var(--nx-navy-50);
+  color: var(--nx-navy);
 
   &.acesso {
-    background: var(--mat-sys-tertiary-container);
-    color: var(--mat-sys-on-tertiary-container);
+    background: var(--nx-teal-50);
+    color: var(--nx-teal-700);
   }
 }
 

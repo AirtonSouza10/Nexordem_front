@@ -90,8 +90,8 @@ export interface ResultadoDecisao {
       width: min(420px, 80vw);
     }
     .perigo {
-      --mat-button-filled-container-color: var(--mat-sys-error);
-      --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+      --mat-button-filled-container-color: var(--nx-error);
+      --mat-button-filled-label-text-color: var(--nx-text-on-dark);
     }
   `,
 })

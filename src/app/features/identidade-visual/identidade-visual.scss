@@ -103,7 +103,7 @@
   box-sizing: border-box;
   border: 1px solid var(--nx-border);
   border-radius: var(--nx-radius-md);
-  background: #fff;
+  background: var(--nx-neutral-0);
 
   &.escuro {
     background: var(--nx-navy);

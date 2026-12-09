@@ -54,13 +54,13 @@ import { RegraDialog } from './regra-dialog';
     }
     .lote-quando {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .simulador {
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--nx-border);
       border-radius: 12px;
       padding: 16px;
-      background: var(--mat-sys-surface-container-low);
+      background: var(--nx-surface-muted);
     }
     .campos {
       display: flex;
@@ -84,13 +84,13 @@ import { RegraDialog } from './regra-dialog';
     }
     .total {
       font: var(--mat-sys-title-large);
-      color: var(--mat-sys-primary);
-      border-top: 1px solid var(--mat-sys-outline-variant);
+      color: var(--nx-primary);
+      border-top: 1px solid var(--nx-border);
       padding-top: 8px;
       margin-top: 4px;
     }
     .alerta {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
       font: var(--mat-sys-body-small);
     }
     .regras {

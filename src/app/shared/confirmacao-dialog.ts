@@ -72,7 +72,7 @@ export interface DadosConfirmacao {
     }
     button.perigo {
       --mat-button-filled-container-color: var(--nx-error);
-      --mat-button-filled-label-text-color: #fff;
+      --mat-button-filled-label-text-color: var(--nx-text-on-dark);
     }
   `,
 })

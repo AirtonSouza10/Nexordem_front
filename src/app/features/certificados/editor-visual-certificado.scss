@@ -25,8 +25,8 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--mat-sys-outline-variant);
-  background-color: #fff;
+  border: 1px solid var(--nx-border);
+  background-color: var(--nx-text-on-dark);
   background-size: 100% 100%;
   background-repeat: no-repeat;
   box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
@@ -42,7 +42,7 @@
   justify-content: center;
   gap: 8px;
   margin: 0;
-  color: #777;
+  color: var(--nx-neutral-500);
 }
 
 .campo {
@@ -52,15 +52,15 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   cursor: move;
-  outline: 1px dashed rgb(25 118 210 / 45%);
+  outline: 1px dashed color-mix(in srgb, var(--nx-info) 45%, transparent);
 
   &:hover {
-    outline-color: rgb(25 118 210 / 90%);
+    outline-color: color-mix(in srgb, var(--nx-info) 90%, transparent);
   }
 
   &.selecionado,
   &:focus-visible {
-    outline: 2px solid #1976d2;
+    outline: 2px solid var(--nx-info);
     z-index: 2;
   }
 
@@ -80,7 +80,7 @@
     width: 80%;
     height: 80%;
     font-size: min(8vw, 120px);
-    color: #222;
+    color: var(--nx-neutral-900);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -165,8 +165,8 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #1976d2;
-  border: 2px solid #fff;
+  background: var(--nx-info);
+  border: 2px solid var(--nx-neutral-0);
   cursor: nwse-resize;
   touch-action: none;
   display: none;
@@ -179,9 +179,9 @@
 
 .propriedades {
   padding: 12px 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--nx-border);
   border-radius: 12px;
-  background: var(--mat-sys-surface-container-low);
+  background: var(--nx-surface-muted);
 
   h3 {
     margin: 0 0 8px;
@@ -229,7 +229,7 @@
     width: 44px;
     height: 32px;
     padding: 0;
-    border: 1px solid var(--mat-sys-outline-variant);
+    border: 1px solid var(--nx-border);
     border-radius: 6px;
     background: none;
   }
@@ -262,6 +262,6 @@
   }
 
   &:hover {
-    background: var(--mat-sys-surface-container-high);
+    background: var(--nx-surface-muted);
   }
 }

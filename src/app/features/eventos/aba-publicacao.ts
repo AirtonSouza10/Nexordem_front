@@ -108,7 +108,7 @@ import { EventosService } from './eventos.service';
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
       margin: 0;
     }
     .link {
@@ -121,7 +121,7 @@ import { EventosService } from './eventos.service';
       overflow-wrap: anywhere;
       padding: 6px 10px;
       border-radius: 8px;
-      background: var(--mat-sys-surface-container);
+      background: var(--nx-surface-muted);
     }
     .slug {
       width: min(520px, 100%);
@@ -129,7 +129,7 @@ import { EventosService } from './eventos.service';
     .qr {
       width: 220px;
       height: 220px;
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--nx-border);
       border-radius: 12px;
     }
   `,

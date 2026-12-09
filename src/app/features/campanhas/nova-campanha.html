@@ -81,14 +81,14 @@
             }
           </ul>
         } @else {
-          <mat-progress-bar mode="indeterminate" />
+          <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
         }
       }
     </div>
 
     <div class="total" aria-live="polite">
       @if (calculando()) {
-        <mat-progress-bar mode="indeterminate" />
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
       } @else if (resultado(); as r) {
         <strong>{{ r.recebem }} pessoa(s) recebem</strong>
         @if (r.ignorados) {
@@ -185,7 +185,7 @@
       PDF até 10 MB ou imagem até 5 MB; até {{ maxAnexos }} arquivos. Vão para todos.</span
     >
     @if (enviandoAnexo()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ul class="anexos">
       @for (a of anexos(); track a.id) {
@@ -263,7 +263,7 @@
       </div>
     </div>
     @if (gerandoPrevia()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     @if (erroPrevia(); as e) {
       <p class="aviso erro"><mat-icon>error</mat-icon> {{ e }}</p>

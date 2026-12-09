@@ -32,6 +32,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { EmailsService } from './emails.service';
 import { PreviaEmail } from './previa-email';
+import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
 const BARRA = [
   ['bold', 'italic', 'underline'],
@@ -133,6 +134,7 @@ export class ModeloEmailEditor {
 
   protected editorCriado(quill: Quill): void {
     this.quill = quill;
+    rotularBarraQuill(quill);
     quill.on('selection-change', (r) => {
       if (r) this.alvo = 'corpo';
     });

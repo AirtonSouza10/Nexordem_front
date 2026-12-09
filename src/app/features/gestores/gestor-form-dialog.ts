@@ -35,7 +35,7 @@ import { GestoresService } from './gestores.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ usuario ? 'Editar gestor' : 'Novo gestor' }}</h2>
     <mat-dialog-content>

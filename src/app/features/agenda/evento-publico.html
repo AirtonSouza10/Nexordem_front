@@ -5,7 +5,7 @@
     <p class="vazio">Evento não encontrado. <a routerLink="/agenda">Ver a agenda</a></p>
   </main>
 } @else if (!evento()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 } @else if (resultado(); as r) {
   <!-- confirmacao -->
   <main class="conteudo estreito">
@@ -328,7 +328,7 @@
                 {{ vaiParaEspera() ? 'Entrar na lista de espera' : 'Confirmar inscrição' }}
               </button>
               @if (enviando()) {
-                <mat-progress-bar mode="indeterminate" />
+                <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
               }
             </form>
           }

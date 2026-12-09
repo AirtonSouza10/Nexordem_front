@@ -103,8 +103,8 @@ import { TopoPublico } from './topo-publico';
     .equipe li {
       padding: 10px 14px;
       border-radius: 12px;
-      background: var(--mat-sys-surface);
-      border: 1px solid var(--mat-sys-outline-variant);
+      background: var(--nx-surface);
+      border: 1px solid var(--nx-border);
     }
     .equipe li {
       display: flex;
@@ -126,11 +126,11 @@ import { TopoPublico } from './topo-publico';
     }
     .lotes .vigente {
       font-weight: 600;
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
     }
     .lotes .esgotado {
       text-decoration: line-through;
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .lateral {
       position: sticky;
@@ -146,7 +146,7 @@ import { TopoPublico } from './topo-publico';
     }
     .preco-destaque {
       font: var(--mat-sys-headline-small);
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
     }
     form {
       display: flex;
@@ -164,7 +164,7 @@ import { TopoPublico } from './topo-publico';
       margin: 4px 0 12px;
     }
     .erro {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
       font: var(--mat-sys-body-small);
     }
     .enviar {
@@ -181,7 +181,7 @@ import { TopoPublico } from './topo-publico';
       font-size: 56px;
       width: 56px;
       height: 56px;
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
     }
     .codigo {
       font: var(--mat-sys-headline-medium);

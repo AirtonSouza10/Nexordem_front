@@ -38,7 +38,7 @@ import { PreviaEmail } from './previa-email';
       @if (html(); as h) {
         <app-previa-email [html]="h" />
       } @else {
-        <mat-progress-bar mode="indeterminate" />
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">

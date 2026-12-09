@@ -43,7 +43,7 @@ export interface DadosInscricaoManual {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Nova inscrição</h2>
     <mat-dialog-content>
@@ -103,12 +103,12 @@ export interface DadosInscricaoManual {
     }
     h3 {
       font: var(--mat-sys-title-small);
-      color: var(--mat-sys-primary);
+      color: var(--nx-primary);
       margin: 8px 0;
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
       margin: 0 0 8px;
     }
   `,

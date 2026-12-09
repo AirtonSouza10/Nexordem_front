@@ -37,7 +37,7 @@ export interface DadosLoteInscricoes {
   ],
   template: `
     @if (enviando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>
       {{ planilha ? 'Importar planilha' : 'Inscrever integrantes de comissão' }}
@@ -141,10 +141,10 @@ export interface DadosLoteInscricoes {
     }
     .secundario {
       font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
+      color: var(--nx-text-muted);
     }
     .erro {
-      color: var(--mat-sys-error);
+      color: var(--nx-error);
     }
     .falhas {
       max-height: 240px;

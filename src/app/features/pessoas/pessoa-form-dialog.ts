@@ -78,8 +78,8 @@ export type ResultadoPessoaForm = PessoaResumo;
       padding: 12px;
       margin-bottom: 12px;
       border-radius: 12px;
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
+      background: var(--nx-teal-50);
+      color: var(--nx-teal-700);
     }
     .existente span {
       flex: 1;

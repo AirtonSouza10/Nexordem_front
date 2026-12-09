@@ -46,7 +46,7 @@ const ORDEM: FuncaoEquipe[] = [
       }
     </div>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     @for (g of grupos(); track g.funcao) {
       <h3 class="grupo">{{ nomeFuncao[g.funcao] }} ({{ g.membros.length }})</h3>

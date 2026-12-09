@@ -15,9 +15,9 @@ import { DomSanitizer } from '@angular/platform-browser';
     iframe {
       width: 100%;
       height: var(--altura, 560px);
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--nx-border);
       border-radius: 12px;
-      background: #f3f4f6;
+      background: var(--nx-neutral-50);
     }
   `,
 })

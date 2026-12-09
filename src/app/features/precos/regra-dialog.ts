@@ -55,7 +55,7 @@ const AJUDA_CRITERIO: Record<CriterioDesconto, string> = {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ r ? 'Editar desconto' : 'Novo desconto' }}</h2>
     <mat-dialog-content>

@@ -51,7 +51,7 @@ export class Sidebar {
   protected readonly simbolo = computed(() => simboloParaFundoEscuro(this.logotipos()));
   protected readonly nomeMarca = computed(() =>
     this.logo().doCliente
-      ? (this.logotipos()?.unidadeNome ?? 'Logotipo da instituição')
+      ? `Logotipo da ${this.logotipos()?.unidadeNome ?? 'instituição'}`
       : 'Nexordem',
   );
 

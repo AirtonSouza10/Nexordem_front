@@ -30,7 +30,7 @@ import { EmailsService } from './emails.service';
       a mesma finalidade, ele é usado no lugar do modelo do sistema.
     </p>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     @for (g of grupos(); track g.finalidade) {
       <div class="topo-secao">
