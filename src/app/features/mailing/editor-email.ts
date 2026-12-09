@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { VariavelEmail } from '../../core/models/emails.models';
-import { EmailEditorRequest } from '../../core/models/mailing.models';
+import { Assinatura, EmailEditorRequest, MarcaUnidade } from '../../core/models/mailing.models';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { confirmar } from '../../shared/ui';
@@ -204,6 +204,8 @@ const ESPERA_SALVAR_MS = 1500;
           [permitirHtml]="superAdmin"
           [escolherImagem]="escolherImagem"
           [variaveis]="variaveis()"
+          [assinaturas]="assinaturas()"
+          [marca]="marca()"
           (pronto)="aoFicarPronto()"
           (alterado)="agendarSalvar()"
         />
@@ -350,6 +352,8 @@ export class EditorEmail implements OnDestroy {
   protected readonly salvoEm = signal<Date | null>(null);
   private readonly unidadeId = computed(() => this.unidadeAtual.id());
   protected readonly variaveis = signal<VariavelEmail[]>([]);
+  protected readonly assinaturas = signal<Assinatura[]>([]);
+  protected readonly marca = signal<MarcaUnidade | null>(null);
   private espera?: ReturnType<typeof setTimeout>;
 
   // ------------------------------ ganchos do editor ------------------------------
@@ -390,6 +394,7 @@ export class EditorEmail implements OnDestroy {
 
   protected aoFicarPronto(): void {
     void this.carregarVariaveis();
+    this.carregarAssinaturasEMarca();
     const r = this.lerRascunho();
     if (r) {
       this.editor()?.load(r.conteudo);
@@ -550,5 +555,13 @@ export class EditorEmail implements OnDestroy {
     const id = this.unidadeId();
     if (this.variaveis().length || !id) return;
     this.variaveis.set(await firstValueFrom(this.service.variaveis(id)));
+  }
+
+  /** Assinaturas (bloco "Assinatura") e logotipo da unidade (bloco "Logo"). */
+  private carregarAssinaturasEMarca(): void {
+    const id = this.unidadeId();
+    if (!id) return;
+    this.service.assinaturas(id).subscribe((l) => this.assinaturas.set(l));
+    this.service.marca(id).subscribe((m) => this.marca.set(m));
   }
 }

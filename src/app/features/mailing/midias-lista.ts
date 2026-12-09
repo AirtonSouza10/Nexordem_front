@@ -41,7 +41,7 @@ import { MailingService } from './mailing.service';
       titulo="Mídias"
       subtitulo="Imagens para os e-mails. Ao enviar, reduzimos para no máximo 1200px de largura e comprimimos, para o e-mail carregar rápido."
     >
-      <a mat-flat-button routerLink="/mailing/editor"
+      <a mat-flat-button acoes routerLink="/mailing/editor"
         ><mat-icon>edit_square</mat-icon> Abrir editor</a
       >
     </app-page-header>

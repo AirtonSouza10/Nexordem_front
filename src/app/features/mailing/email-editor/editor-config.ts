@@ -1,3 +1,5 @@
+import { Assinatura, MarcaUnidade } from '../../../core/models/mailing.models';
+
 /**
  * Configuracao do editor de e-mail (GrapesJS + MJML): cores da marca, documento inicial, blocos e validacao
  * de links. Fica separada do componente para poder ser testada e reaproveitada (templates, campanhas).
@@ -47,6 +49,33 @@ export const ESTILO_PADRAO: EstiloGlobal = {
 
 /** Classe que marca o rodape obrigatorio (nao pode ser removido no editor). */
 export const CLASSE_RODAPE = 'nx-rodape';
+/** Classe do bloco de assinatura (o HTML vem pronto e nao e editado no canvas); nx-assinatura-{id} diz qual. */
+export const CLASSE_ASSINATURA = 'nx-assinatura';
+/** Classe do bloco de logotipo da unidade. */
+export const CLASSE_LOGO = 'nx-logo';
+
+/** Bloco "Assinatura": copia o HTML da assinatura (alterar a assinatura depois nao muda este e-mail). */
+export function assinaturaMjml(a: Assinatura | null, e: EstiloGlobal = ESTILO_PADRAO): string {
+  if (!a) {
+    return `<mj-text css-class="${CLASSE_ASSINATURA}" ${atributosTexto(e)}><p style="margin:0;color:${MARCA.secundario};"><em>Nenhuma assinatura cadastrada. Crie a sua em Mailing › Assinaturas e escolha-a aqui.</em></p></mj-text>`;
+  }
+  return `<mj-text css-class="${CLASSE_ASSINATURA} ${CLASSE_ASSINATURA}-${a.id}" padding="16px 25px">${a.html}</mj-text>`;
+}
+
+/** Id da assinatura usada num bloco, pela classe nx-assinatura-{id}. */
+export function idAssinatura(cssClass: string | undefined | null): number | null {
+  const m = new RegExp(`(?:^|\\s)${CLASSE_ASSINATURA}-(\\d+)(?:\\s|$)`).exec(cssClass ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/** Bloco "Logo": o logotipo efetivo da unidade (cadastro de logotipos, com o fallback). */
+export function logoMjml(m: MarcaUnidade): string {
+  return `<mj-image css-class="${CLASSE_LOGO}" src="${escaparAtributo(m.logoUrl)}" alt="${escaparAtributo(m.alt)}" width="${m.largura}px" align="center" padding="16px 25px"></mj-image>`;
+}
+
+function escaparAtributo(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
 
 export function rodapeMjml(): string {
   const link = `color:${MARCA.secundario};text-decoration:underline;`;
@@ -116,7 +145,18 @@ export interface BlocoEditor {
   somenteAdmin?: boolean;
 }
 
-export function blocos(imagemExemplo: string, e: EstiloGlobal = ESTILO_PADRAO): BlocoEditor[] {
+/** Dados da unidade usados pelos blocos de logo e assinatura. */
+export interface ExtrasBlocos {
+  marca?: MarcaUnidade | null;
+  /** Assinatura que vem no bloco (a padrao do usuario). */
+  assinatura?: Assinatura | null;
+}
+
+export function blocos(
+  imagemExemplo: string,
+  e: EstiloGlobal = ESTILO_PADRAO,
+  extras: ExtrasBlocos = {},
+): BlocoEditor[] {
   const texto = (t: string) => `<mj-text ${atributosTexto(e)}>${t}</mj-text>`;
   const titulo = (t: string, tamanho: number) =>
     `<mj-text font-family="${aspas(e.fonte)}" font-size="${tamanho}px" font-weight="700" line-height="1.3" color="${MARCA.navy}">${t}</mj-text>`;
@@ -187,6 +227,17 @@ export function blocos(imagemExemplo: string, e: EstiloGlobal = ESTILO_PADRAO): 
       conteudo: texto('Escreva o seu texto aqui.'),
     },
     { id: 'nx-imagem', rotulo: 'Imagem', categoria: 'Conteúdo', icone: 'image', conteudo: img },
+    ...(extras.marca
+      ? [
+          {
+            id: 'nx-logo',
+            rotulo: 'Logo da unidade',
+            categoria: 'Conteúdo' as const,
+            icone: 'verified',
+            conteudo: logoMjml(extras.marca),
+          },
+        ]
+      : []),
     {
       id: 'nx-botao',
       rotulo: 'Botão',
@@ -205,6 +256,13 @@ export function blocos(imagemExemplo: string, e: EstiloGlobal = ESTILO_PADRAO): 
         <mj-social-element name="linkedin" href="https://linkedin.com/">LinkedIn</mj-social-element>
         <mj-social-element name="youtube" href="https://youtube.com/">YouTube</mj-social-element>
       </mj-social>`,
+    },
+    {
+      id: 'nx-assinatura',
+      rotulo: 'Assinatura',
+      categoria: 'Conteúdo',
+      icone: 'signature',
+      conteudo: assinaturaMjml(extras.assinatura ?? null, e),
     },
     {
       id: 'nx-rodape',

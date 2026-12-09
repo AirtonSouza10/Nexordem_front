@@ -15,6 +15,8 @@ import { MailingService } from './mailing.service';
 
 export interface DadosMidiaPicker {
   unidadeId: number;
+  /** Pede o texto alternativo (padrao). Desligado quando quem chama ja sabe o alt (ex.: foto da assinatura). */
+  pedirAlt?: boolean;
 }
 
 /** Escolhe (ou envia) uma imagem da biblioteca e pede o texto alternativo, obrigatorio. */
@@ -83,21 +85,23 @@ export interface DadosMidiaPicker {
       }
     </mat-dialog-content>
     <mat-dialog-actions class="acoes">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="alt">
-        <mat-label>Texto alternativo (obrigatório)</mat-label>
-        <input
-          matInput
-          [(ngModel)]="alt"
-          maxlength="200"
-          [disabled]="!escolhida()"
-          placeholder="Descreva a imagem"
-        />
-      </mat-form-field>
+      @if (pedirAlt) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="alt">
+          <mat-label>Texto alternativo (obrigatório)</mat-label>
+          <input
+            matInput
+            [(ngModel)]="alt"
+            maxlength="200"
+            [disabled]="!escolhida()"
+            placeholder="Descreva a imagem"
+          />
+        </mat-form-field>
+      }
       <button mat-button mat-dialog-close type="button">Cancelar</button>
       <button
         mat-flat-button
         type="button"
-        [disabled]="!escolhida() || !alt.trim()"
+        [disabled]="!escolhida() || (pedirAlt && !alt.trim())"
         (click)="usar()"
       >
         Usar imagem
@@ -179,6 +183,7 @@ export class MidiaPickerDialog {
   private readonly notificacao = inject(NotificacaoService);
   private readonly ref = inject(MatDialogRef<MidiaPickerDialog, ImagemEscolhida>);
   private readonly dados = inject<DadosMidiaPicker>(MAT_DIALOG_DATA);
+  protected readonly pedirAlt = this.dados.pedirAlt !== false;
 
   protected readonly midias = signal<Midia[]>([]);
   protected readonly escolhida = signal<Midia | null>(null);
@@ -238,7 +243,7 @@ export class MidiaPickerDialog {
 
   protected usar(): void {
     const m = this.escolhida();
-    if (!m || !this.alt.trim()) return;
-    this.ref.close({ url: m.url, alt: this.alt.trim() });
+    if (!m || (this.pedirAlt && !this.alt.trim())) return;
+    this.ref.close({ url: m.url, alt: this.alt.trim() || null });
   }
 }

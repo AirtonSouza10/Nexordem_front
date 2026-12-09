@@ -287,3 +287,83 @@ export interface EnvioTeste {
 /** Limite em que o Gmail corta a mensagem. */
 export const LIMITE_GMAIL_BYTES = 102 * 1024;
 export const MAX_EMAILS_TESTE = 5;
+
+// ------------------------------ fase 3: assinaturas e logo ------------------------------
+
+export type LayoutAssinatura = 'HORIZONTAL' | 'VERTICAL';
+
+export type RedeAssinatura =
+  'instagram' | 'facebook' | 'linkedin' | 'youtube' | 'x' | 'whatsapp' | 'tiktok';
+
+export const REDES_ASSINATURA: { id: RedeAssinatura; rotulo: string }[] = [
+  { id: 'instagram', rotulo: 'Instagram' },
+  { id: 'facebook', rotulo: 'Facebook' },
+  { id: 'linkedin', rotulo: 'LinkedIn' },
+  { id: 'youtube', rotulo: 'YouTube' },
+  { id: 'x', rotulo: 'X (Twitter)' },
+  { id: 'whatsapp', rotulo: 'WhatsApp' },
+  { id: 'tiktok', rotulo: 'TikTok' },
+];
+
+/** Campos do mini-editor de assinatura (tamanhos em px). */
+export interface AssinaturaConteudo {
+  nome: string;
+  cargo?: string | null;
+  organizacao?: string | null;
+  telefone?: string | null;
+  email?: string | null;
+  site?: string | null;
+  fotoUrl?: string | null;
+  fotoLargura?: number | null;
+  fotoRedonda?: boolean | null;
+  usarLogoUnidade?: boolean | null;
+  redes?: { rede: RedeAssinatura; url: string }[] | null;
+  bannerUrl?: string | null;
+  bannerLargura?: number | null;
+  bannerLink?: string | null;
+  corDestaque?: string | null;
+  layout?: LayoutAssinatura | null;
+}
+
+export interface Assinatura {
+  id: number;
+  unidadeId: number;
+  nome: string;
+  /** Da unidade (gestores mantem) ou pessoal. */
+  daUnidade: boolean;
+  padrao: boolean;
+  conteudo: AssinaturaConteudo;
+  /** HTML pronto (tabela com estilos inline) copiado para o e-mail. */
+  html: string;
+  podeEditar: boolean;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface AssinaturaRequest {
+  unidadeId: number;
+  nome: string;
+  daUnidade: boolean;
+  padrao: boolean;
+  conteudo: AssinaturaConteudo;
+}
+
+/** Logotipo efetivo da unidade (com o fallback) para o bloco "Logo". */
+export interface MarcaUnidade {
+  unidadeId: number;
+  unidadeNome: string;
+  logoUrl: string;
+  largura: number;
+  altura: number;
+  alt: string;
+}
+
+/** Assinatura que vem selecionada no editor: a pessoal padrao, senao a padrao da unidade, senao a primeira. */
+export function assinaturaPadrao(lista: Assinatura[]): Assinatura | null {
+  return (
+    lista.find((a) => !a.daUnidade && a.padrao) ??
+    lista.find((a) => a.daUnidade && a.padrao) ??
+    lista[0] ??
+    null
+  );
+}

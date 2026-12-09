@@ -252,6 +252,35 @@
   }
 }
 
+.nx-trait-assinatura {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    border: 1px solid #d5dce6;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #0e7c70;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+    .material-symbols-rounded {
+      font-size: 16px;
+    }
+  }
+}
+
 // ---------- estilo (style manager) ----------
 .gjs-sm-sector-title {
   background: #f6f8fb;

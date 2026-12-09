@@ -12,11 +12,13 @@ import {
 } from '@angular/core';
 import grapesjs, { Component as Bloco, Editor, ProjectData } from 'grapesjs';
 import { VariavelEmail } from '../../../core/models/emails.models';
+import { Assinatura, assinaturaPadrao, MarcaUnidade } from '../../../core/models/mailing.models';
 import mjml from 'grapesjs-mjml';
 import ptGrapes from 'grapesjs/locale/pt.mjs';
 import {
   aspas,
   blocos,
+  CLASSE_ASSINATURA,
   CLASSE_RODAPE,
   ESTILO_PADRAO,
   EstiloGlobal,
@@ -24,6 +26,7 @@ import {
   FONTES,
   FONTES_WEB,
   I18N_PT,
+  idAssinatura,
   MARCA,
   montarVariavel,
   validarLink,
@@ -61,6 +64,8 @@ const DICAS: Record<string, string> = {
   'mj-image':
     'Arraste o canto da imagem para redimensionar (a proporção é mantida) ou digite a largura.',
   link: 'Link: digite o endereço abaixo ou escolha um link do sistema.',
+  'nx-assinatura':
+    'Assinatura: escolha qual usar. O conteúdo é copiado para este e-mail; para mudar os dados, edite a assinatura e escolha-a de novo aqui.',
 };
 const icone = (nome: string) => `<span class="material-symbols-rounded">${nome}</span>`;
 
@@ -129,6 +134,10 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   readonly escolherImagem = input<() => Promise<ImagemEscolhida | null>>(async () => null);
   /** Variaveis oferecidas na barra do texto (as padrao e os campos extras da unidade). */
   readonly variaveis = input<VariavelEmail[]>([]);
+  /** Assinaturas salvas (o bloco "Assinatura" vem com a padrao do usuario). */
+  readonly assinaturas = input<Assinatura[]>([]);
+  /** Logotipo da unidade para o bloco "Logo" (sem ele o bloco nao aparece). */
+  readonly marca = input<MarcaUnidade | null>(null);
 
   /** O editor terminou de carregar (load ja pode ser chamado). */
   readonly pronto = output<void>();
@@ -161,6 +170,15 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       const lista = this.variaveis();
       const sel = this.editor?.RichTextEditor.get('nx-variavel')?.btn?.querySelector('select');
       if (sel) sel.innerHTML = opcoesVariaveis(lista);
+    });
+    // assinaturas e logotipo chegam depois: refaz os blocos e o seletor da assinatura selecionada
+    effect(() => {
+      this.assinaturas();
+      this.marca();
+      if (!this.editor) return;
+      this.registrarBlocos(this.editor);
+      const sel = this.editor.getSelected();
+      if (sel && ehAssinatura(sel)) this.editor.TraitManager.render?.();
     });
   }
 
@@ -215,7 +233,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
     editor.on('component:selected', (c: Bloco) => {
       this.selecionado.set(c?.getName?.() ?? null);
-      this.dica.set(DICAS[String(c?.get('type'))] ?? null);
+      this.dica.set(DICAS[ehAssinatura(c) ? 'nx-assinatura' : String(c?.get('type'))] ?? null);
     });
     editor.on('component:deselected', () =>
       this.selecionado.set(editor.getSelected()?.getName() ?? null),
@@ -401,7 +419,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   private registrarBlocos(editor: Editor): void {
     const bm = editor.Blocks;
     for (const b of [...bm.getAll()]) bm.remove(b.getId());
-    for (const b of blocos(imagemExemplo(), this.estiloBlocos)) {
+    const extras = { marca: this.marca(), assinatura: assinaturaPadrao(this.assinaturas()) };
+    for (const b of blocos(imagemExemplo(), this.estiloBlocos, extras)) {
       if (b.somenteAdmin && !this.permitirHtml()) continue;
       bm.add(b.id, {
         label: `${icone(b.icone)}<span class="nx-ee-bloco-rotulo">${b.rotulo}</span>`,
@@ -439,8 +458,17 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         },
       },
     });
+    // texto comum ou assinatura (mesmo tipo mj-text, para continuar podendo ir para as colunas)
+    dc.addType('mj-text', {
+      extendFn: ['init'],
+      model: {
+        defaults: { traits: [] },
+        init(this: Bloco) {
+          configurarAssinatura(this);
+        },
+      },
+    });
     for (const tipo of [
-      'mj-text',
       'mj-section',
       'mj-column',
       'mj-body',
@@ -581,6 +609,36 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       onUpdate({ elInput, component }) {
         const w = String(component.getAttributes()['width'] ?? '');
         elInput.querySelector('input')!.value = w ? String(parseInt(w, 10)) : '';
+      },
+    });
+    tm.addType('nx-assinatura', {
+      createInput: () => {
+        const el = document.createElement('div');
+        el.className = 'nx-trait-assinatura';
+        el.innerHTML = `<select aria-label="Assinatura"></select>
+          <a href="/mailing/assinaturas" target="_blank" rel="noopener">${icone('open_in_new')} Gerenciar assinaturas</a>`;
+        return el;
+      },
+      onEvent: ({ elInput, component }) => {
+        const id = Number(elInput.querySelector('select')!.value);
+        const a = this.assinaturas().find((x) => x.id === id);
+        if (a) trocarAssinatura(component, a);
+      },
+      onUpdate: ({ elInput, component }) => {
+        const sel = elInput.querySelector('select')!;
+        const atual = idAssinatura(String(component.getAttributes()['css-class'] ?? ''));
+        const lista = this.assinaturas();
+        const opcoes = lista.map(
+          (a) =>
+            `<option value="${a.id}">${escapar(a.nome)}${a.daUnidade ? ' (unidade)' : ''}${a.padrao ? ' ★' : ''}</option>`,
+        );
+        if (atual === null || !lista.some((a) => a.id === atual)) {
+          opcoes.unshift(
+            `<option value="" disabled>${atual === null ? 'Escolha uma assinatura' : 'Assinatura excluída (mantida neste e-mail)'}</option>`,
+          );
+        }
+        sel.innerHTML = opcoes.join('');
+        sel.value = atual !== null && lista.some((a) => a.id === atual) ? String(atual) : '';
       },
     });
     tm.addType('nx-botao-imagem', {
@@ -872,6 +930,58 @@ function setoresEstilo() {
       ],
     },
   ];
+}
+
+function ehAssinatura(c: Bloco | undefined | null): boolean {
+  if (!c || c.get('type') !== 'mj-text') return false;
+  return new RegExp(`(^|\\s)${CLASSE_ASSINATURA}(\\s|$)`).test(
+    String(c.getAttributes?.()['css-class'] ?? ''),
+  );
+}
+
+/**
+ * Bloco de assinatura: o HTML vem pronto (nao se edita no canvas) e o painel mostra a escolha da
+ * assinatura. Os elementos de dentro ficam travados, entao o clique seleciona o bloco inteiro.
+ */
+function configurarAssinatura(c: Bloco): void {
+  if (!ehAssinatura(c)) return;
+  // so o espacamento e o fundo do bloco: o visual vem da assinatura
+  c.set({
+    name: 'Assinatura',
+    editable: false,
+    stylable: [
+      'padding',
+      'padding-top',
+      'padding-right',
+      'padding-bottom',
+      'padding-left',
+      'container-background-color',
+    ],
+  });
+  c.setTraits([
+    { type: 'nx-assinatura', name: 'nx-assinatura', label: 'Assinatura', changeProp: true },
+  ]);
+  travarFilhos(c);
+}
+
+function travarFilhos(c: Bloco): void {
+  c.components().forEach((f: Bloco) => {
+    f.set({
+      locked: true,
+      selectable: false,
+      hoverable: false,
+      draggable: false,
+      droppable: false,
+      layerable: false,
+    });
+    travarFilhos(f);
+  });
+}
+
+function trocarAssinatura(c: Bloco, a: Assinatura): void {
+  c.components(a.html);
+  c.addAttributes({ 'css-class': `${CLASSE_ASSINATURA} ${CLASSE_ASSINATURA}-${a.id}` });
+  travarFilhos(c);
 }
 
 /** Rodape obrigatorio: nao pode ser apagado nem duplicado (o texto continua editavel). */

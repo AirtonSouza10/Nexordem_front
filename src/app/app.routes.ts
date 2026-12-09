@@ -237,6 +237,24 @@ export const routes: Routes = [
               import('./features/mailing/categorias-lista').then((m) => m.CategoriasLista),
           },
           {
+            path: 'assinaturas',
+            title: 'Assinaturas',
+            loadComponent: () =>
+              import('./features/mailing/assinaturas-lista').then((m) => m.AssinaturasLista),
+          },
+          {
+            path: 'assinaturas/nova',
+            title: 'Nova assinatura',
+            loadComponent: () =>
+              import('./features/mailing/assinatura-editor').then((m) => m.AssinaturaEditor),
+          },
+          {
+            path: 'assinaturas/:id',
+            title: 'Editar assinatura',
+            loadComponent: () =>
+              import('./features/mailing/assinatura-editor').then((m) => m.AssinaturaEditor),
+          },
+          {
             path: 'midias',
             title: 'Mídias',
             loadComponent: () =>

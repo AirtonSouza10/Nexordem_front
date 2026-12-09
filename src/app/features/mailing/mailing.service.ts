@@ -5,6 +5,10 @@ import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
 import { Pagina } from '../../core/models/auth.models';
 import {
+  Assinatura,
+  AssinaturaConteudo,
+  AssinaturaRequest,
+  MarcaUnidade,
   CategoriaContato,
   CategoriaContatoRequest,
   EmailEditorRequest,
@@ -244,5 +248,34 @@ export class MailingService {
 
   enviarTeste(dados: EnvioTesteRequest): Observable<EnvioTeste> {
     return this.http.post<EnvioTeste>(`${this.url}/editor/teste`, dados);
+  }
+
+  marca(unidadeId: number): Observable<MarcaUnidade> {
+    return this.http.get<MarcaUnidade>(`${this.url}/editor/marca`, { params: { unidadeId } });
+  }
+
+  // ------------------------------ assinaturas ------------------------------
+
+  assinaturas(unidadeId: number): Observable<Assinatura[]> {
+    return this.http.get<Assinatura[]>(`${this.url}/assinaturas`, { params: { unidadeId } });
+  }
+
+  criarAssinatura(dados: AssinaturaRequest): Observable<Assinatura> {
+    return this.http.post<Assinatura>(`${this.url}/assinaturas`, dados);
+  }
+
+  atualizarAssinatura(id: number, dados: AssinaturaRequest): Observable<Assinatura> {
+    return this.http.put<Assinatura>(`${this.url}/assinaturas/${id}`, dados);
+  }
+
+  excluirAssinatura(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/assinaturas/${id}`);
+  }
+
+  previaAssinatura(unidadeId: number, conteudo: AssinaturaConteudo): Observable<{ html: string }> {
+    return this.http.post<{ html: string }>(`${this.url}/assinaturas/previa`, {
+      unidadeId,
+      conteudo,
+    });
   }
 }
