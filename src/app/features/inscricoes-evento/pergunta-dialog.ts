@@ -7,7 +7,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { NOME_TIPO_PERGUNTA, PerguntaFormulario, TipoPergunta } from '../../core/models/inscricoes-evento.models';
+import {
+  NOME_TIPO_PERGUNTA,
+  PerguntaFormulario,
+  TipoPergunta,
+} from '../../core/models/inscricoes-evento.models';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { InscricoesEventoService } from './inscricoes-evento.service';
 
@@ -30,14 +34,19 @@ export interface DadosPergunta {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ p ? 'Editar pergunta' : 'Nova pergunta' }}</h2>
     <mat-dialog-content>
       <form [formGroup]="form" id="form-pergunta" (ngSubmit)="salvar()" class="form">
         <mat-form-field appearance="outline">
           <mat-label>Pergunta</mat-label>
-          <input matInput formControlName="rotulo" maxlength="200" placeholder="Ex.: Tamanho da camiseta" />
+          <input
+            matInput
+            formControlName="rotulo"
+            maxlength="200"
+            placeholder="Ex.: Tamanho da camiseta"
+          />
           @if (form.controls.rotulo.hasError('required')) {
             <mat-error>Escreva a pergunta</mat-error>
           }
@@ -71,13 +80,27 @@ export interface DadosPergunta {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-pergunta" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-pergunta" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(520px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 180px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(520px, 82vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 180px;
+    }
   `,
 })
 export class PerguntaDialog {
@@ -106,9 +129,17 @@ export class PerguntaDialog {
   salvar(): void {
     const v = this.form.getRawValue();
     const opcoes = this.temOpcoes()
-      ? [...new Set(v.opcoes.split('\n').map((o) => o.trim()).filter(Boolean))]
+      ? [
+          ...new Set(
+            v.opcoes
+              .split('\n')
+              .map((o) => o.trim())
+              .filter(Boolean),
+          ),
+        ]
       : [];
-    if (this.temOpcoes() && opcoes.length < 2) this.form.controls.opcoes.setErrors({ poucas: true });
+    if (this.temOpcoes() && opcoes.length < 2)
+      this.form.controls.opcoes.setErrors({ poucas: true });
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

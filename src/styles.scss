@@ -1,44 +1,271 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Estilos globais do Nexordem.
+// - tokens.scss: design tokens (CSS custom properties) -- a fonte da verdade de cor, tipo e espaco
+// - _theme-colors.scss: paletas M3 geradas a partir das cores da marca (ng generate @angular/material:theme-color)
+// - aqui: tema do Angular Material mapeado para os tokens, fontes e estilos base.
 @use '@angular/material' as mat;
+@use 'tokens';
+@use 'theme-colors' as nx-palettes;
 
+// ---------- Icones: Material Symbols Rounded (subconjunto self-hosted, ver scripts/subset-icones.py) ----------
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/assets/fonts/material-symbols-rounded.woff2') format('woff2');
+}
+
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0;
+
+  &.preenchido {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+// ---------- Tema do Angular Material (M3) ----------
 html {
   height: 100%;
+  color-scheme: light;
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: nx-palettes.$primary-palette,
+        tertiary: nx-palettes.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: var(--nx-font-sans),
+        brand-family: var(--nx-font-display),
+        bold-weight: 600,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+
+  // As paletas M3 geram tons "derivados"; aqui fixamos os papeis principais nas cores exatas da marca.
+  @include mat.theme-overrides(
+    (
+      primary: var(--nx-primary),
+      on-primary: var(--nx-on-primary),
+      primary-container: var(--nx-navy-50),
+      on-primary-container: var(--nx-navy-900),
+      tertiary: var(--nx-accent-text),
+      on-tertiary: #ffffff,
+      tertiary-container: var(--nx-teal-50),
+      on-tertiary-container: var(--nx-teal-900),
+      secondary-container: var(--nx-teal-50),
+      on-secondary-container: var(--nx-teal-900),
+      background: var(--nx-bg),
+      surface: var(--nx-surface),
+      on-surface: var(--nx-text),
+      on-surface-variant: var(--nx-text-muted),
+      surface-container-lowest: var(--nx-surface),
+      surface-container-low: var(--nx-surface),
+      surface-container: var(--nx-surface),
+      surface-container-high: var(--nx-surface),
+      surface-container-highest: var(--nx-surface-muted),
+      outline: var(--nx-border-strong),
+      outline-variant: var(--nx-border),
+      error: var(--nx-error),
+      error-container: var(--nx-error-bg),
+      on-error-container: var(--nx-error-text),
+      corner-extra-small: var(--nx-radius-sm),
+      corner-small: var(--nx-radius-md),
+      corner-medium: var(--nx-radius-lg),
+      corner-large: var(--nx-radius-xl),
+    )
+  );
+
+  // Botoes com cantos arredondados suaves (como os quadrados do simbolo), nao "pilula".
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--nx-radius-md),
+      outlined-container-shape: var(--nx-radius-md),
+      protected-container-shape: var(--nx-radius-md),
+      text-container-shape: var(--nx-radius-md),
+      tonal-container-shape: var(--nx-radius-md),
+    )
+  );
+  @include mat.table-overrides(
+    (
+      header-headline-color: var(--nx-text-muted),
+      header-headline-weight: 600,
+      header-headline-size: var(--nx-text-xs),
+      header-container-height: 44px,
+      row-item-container-height: 52px,
+      row-item-outline-color: var(--nx-border),
+      background-color: var(--nx-surface),
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--nx-surface),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--nx-radius-xl),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--nx-radius-lg),
+      elevated-container-shape: var(--nx-radius-lg),
+      filled-container-shape: var(--nx-radius-lg),
+      outlined-outline-color: var(--nx-border),
     )
   );
 }
 
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+// ---------- Base ----------
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
   height: 100%;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
+  font: var(--mat-sys-body-medium);
+  font-family: var(--nx-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-/* You can add global styles to this file, and also import other style files */
 
-.snack-erro {
-  --mat-snack-bar-container-color: var(--mat-sys-error-container);
-  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+h1,
+h2,
+h3 {
+  letter-spacing: var(--nx-tracking-tight);
+}
+
+// Titulo de pagina padrao (telas que nao usam o PageHeader herdam o mesmo desenho)
+h1 {
+  font-family: var(--nx-font-display);
+  font-size: var(--nx-text-3xl);
+  font-weight: var(--nx-weight-semibold);
+  line-height: var(--nx-leading-tight);
+  color: var(--nx-primary);
+}
+
+a {
+  color: var(--nx-accent-text);
+}
+
+// Foco sempre visivel para quem navega pelo teclado
+:focus-visible {
+  outline: 2px solid var(--nx-focus-ring);
+  outline-offset: 2px;
+}
+
+// Cabecalho das tabelas em caixa alta discreta
+.mat-mdc-header-cell {
+  text-transform: uppercase;
+  letter-spacing: var(--nx-tracking-wide);
+}
+
+.mat-mdc-row {
+  transition: background-color var(--nx-duration-fast) var(--nx-ease);
+
+  &:hover {
+    background: var(--nx-surface-muted);
+  }
+}
+
+// Numeros tabulares em tabelas e indicadores
+table,
+.num,
+.tabular,
+.mat-mdc-table {
+  font-variant-numeric: tabular-nums;
+}
+
+// Titulos de pagina e numeros de destaque usam a fonte display (Space Grotesk)
+.nx-display {
+  font-family: var(--nx-font-display);
+  letter-spacing: var(--nx-tracking-tight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ---------- Snackbars padronizados (NotificacaoService) ----------
+.mat-mdc-snack-bar-container {
+  --mat-snack-bar-container-color: var(--nx-navy);
+  --mat-snack-bar-supporting-text-color: var(--nx-text-on-dark);
+  --mat-snack-bar-button-color: var(--nx-teal-bright);
+  --mat-snack-bar-container-shape: var(--nx-radius-md);
+
+  .mdc-snackbar__surface {
+    border-left: 4px solid var(--nx-teal-bright);
+    box-shadow: var(--nx-shadow-lg);
+  }
+}
+
+.snack-sucesso .mdc-snackbar__surface {
+  border-left-color: var(--nx-success);
+}
+
+.snack-aviso .mdc-snackbar__surface {
+  border-left-color: var(--nx-warning);
+}
+
+.snack-info .mdc-snackbar__surface {
+  border-left-color: var(--nx-info);
+}
+
+.mat-mdc-snack-bar-container.snack-erro {
+  --mat-snack-bar-container-color: var(--nx-error-bg);
+  --mat-snack-bar-supporting-text-color: var(--nx-error-text);
+  --mat-snack-bar-button-color: var(--nx-error-text);
+
+  .mdc-snackbar__surface {
+    border-left-color: var(--nx-error);
+  }
+}
+
+// ---------- Cabecalho padrao de subtelas (voltar + titulo + botoes) ----------
+// Os componentes podem refinar; isto garante o mesmo desenho onde nao ha estilo proprio.
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-2) var(--nx-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--nx-space-5);
+
+  > .titulos {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 }

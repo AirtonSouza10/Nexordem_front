@@ -1,16 +1,3 @@
-.cabecalho {
-  margin-top: 8px;
-  align-items: flex-start;
-
-  h1 {
-    margin-bottom: 6px;
-  }
-
-  .status {
-    margin-left: 8px;
-  }
-}
-
 .botoes {
   display: flex;
   gap: 8px;
@@ -18,8 +5,9 @@
 }
 
 .descricao {
-  margin: 0 0 16px;
-  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 var(--nx-space-4);
+  max-width: 72ch;
+  color: var(--nx-text-muted);
 }
 
 .diretoria {
@@ -38,15 +26,16 @@
 
   &.vago {
     border-style: dashed;
-    background: var(--mat-sys-surface-container-low);
+    background: var(--nx-surface-muted);
   }
 }
 
 .cargo-nome {
-  font: var(--mat-sys-label-large);
-  color: var(--mat-sys-primary);
+  font-size: var(--nx-text-xs);
+  font-weight: var(--nx-weight-semibold);
+  color: var(--nx-accent-text);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--nx-tracking-wide);
 }
 
 .ocupante {

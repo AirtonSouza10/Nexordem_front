@@ -25,32 +25,35 @@ interface Unidade {
     @if (painel) {
       <app-dashboard />
     } @else {
-    <h1>Olá, {{ auth.usuario()?.nome }}</h1>
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-card-title>Unidades que você acessa</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <mat-list>
-          @for (u of unidades(); track u.id) {
-            <mat-list-item>
-              <span matListItemTitle>{{ u.nome }}</span>
-              <span matListItemLine>
-                {{ u.tipo === 'SEDE' ? 'Sede' : 'Subseção' }} · {{ u.cidade }}
-              </span>
-            </mat-list-item>
-          } @empty {
-            <p>Nenhuma unidade vinculada.</p>
-          }
-        </mat-list>
-      </mat-card-content>
-    </mat-card>
+      <h1>Olá, {{ auth.usuario()?.nome }}</h1>
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Unidades que você acessa</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <mat-list>
+            @for (u of unidades(); track u.id) {
+              <mat-list-item>
+                <span matListItemTitle>{{ u.nome }}</span>
+                <span matListItemLine>
+                  {{ u.tipo === 'SEDE' ? 'Sede' : 'Subseção' }} · {{ u.cidade }}
+                </span>
+              </mat-list-item>
+            } @empty {
+              <p>Nenhuma unidade vinculada.</p>
+            }
+          </mat-list>
+        </mat-card-content>
+      </mat-card>
     }
   `,
   styles: `
     h1 {
-      font: var(--mat-sys-headline-small);
-      margin: 0 0 16px;
+      margin: 0 0 var(--nx-space-4);
+      font-family: var(--nx-font-display);
+      font-size: var(--nx-text-3xl);
+      font-weight: var(--nx-weight-semibold);
+      color: var(--nx-primary);
     }
   `,
 })
@@ -59,7 +62,8 @@ export class Inicio {
 
   constructor() {
     // quem so trabalha com eventos vai direto para a lista de eventos
-    if (this.auth.temPerfil('EQUIPE_EVENTO')) inject(Router).navigate(['/eventos'], { replaceUrl: true });
+    if (this.auth.temPerfil('EQUIPE_EVENTO'))
+      inject(Router).navigate(['/eventos'], { replaceUrl: true });
   }
 
   /** Administradores e gestores veem o painel da unidade. */

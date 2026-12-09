@@ -25,7 +25,7 @@ import { TiposPessoaService } from './tipos-pessoa.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ tipo ? 'Editar tipo de pessoa' : 'Novo tipo de pessoa' }}</h2>
     <mat-dialog-content>
@@ -50,8 +50,12 @@ import { TiposPessoaService } from './tipos-pessoa.service';
           }
         </mat-form-field>
 
-        <mat-checkbox formControlName="permiteDiretoria">Pode ocupar cargo na diretoria</mat-checkbox>
-        <mat-checkbox formControlName="publico">Aparece no formulário público de inscrição</mat-checkbox>
+        <mat-checkbox formControlName="permiteDiretoria"
+          >Pode ocupar cargo na diretoria</mat-checkbox
+        >
+        <mat-checkbox formControlName="publico"
+          >Aparece no formulário público de inscrição</mat-checkbox
+        >
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
@@ -60,7 +64,12 @@ import { TiposPessoaService } from './tipos-pessoa.service';
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(440px, 80vw); }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(440px, 80vw);
+    }
   `,
 })
 export class TipoPessoaFormDialog {

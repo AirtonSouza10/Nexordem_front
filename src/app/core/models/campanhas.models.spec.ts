@@ -9,11 +9,20 @@ describe('campanhas de e-mail', () => {
   });
 
   it('descreve os grupos e as escolhas manuais', () => {
-    expect(descreverFiltro({ grupos: ['PRESENTES', 'PALESTRANTES'], categoriaIds: [], inscricaoIds: [], equipeIds: [] }))
-      .toBe('Presentes, Palestrantes');
-    expect(descreverFiltro({ grupos: [], categoriaIds: [], inscricaoIds: [1, 2], equipeIds: [3] }))
-      .toBe('3 escolhido(s) na lista');
-    expect(descreverFiltro({ grupos: [], categoriaIds: [], inscricaoIds: [], equipeIds: [] })).toBe('Ninguém');
+    expect(
+      descreverFiltro({
+        grupos: ['PRESENTES', 'PALESTRANTES'],
+        categoriaIds: [],
+        inscricaoIds: [],
+        equipeIds: [],
+      }),
+    ).toBe('Presentes, Palestrantes');
+    expect(
+      descreverFiltro({ grupos: [], categoriaIds: [], inscricaoIds: [1, 2], equipeIds: [3] }),
+    ).toBe('3 escolhido(s) na lista');
+    expect(descreverFiltro({ grupos: [], categoriaIds: [], inscricaoIds: [], equipeIds: [] })).toBe(
+      'Ninguém',
+    );
   });
 
   it('formata para o campo datetime-local', () => {

@@ -10,7 +10,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs';
-import { Pessoa, PessoaRequest, PessoaResumo, TipoPessoa } from '../../core/models/comissoes.models';
+import {
+  Pessoa,
+  PessoaRequest,
+  PessoaResumo,
+  TipoPessoa,
+} from '../../core/models/comissoes.models';
 import { cpfValido, somenteDigitos } from '../../shared/formatos';
 import { MascaraDirective } from '../../shared/mascara.directive';
 import { NotificacaoService } from '../../shared/notificacao.service';
@@ -44,17 +49,41 @@ export type ResultadoPessoaForm = PessoaResumo;
   ],
   templateUrl: './pessoa-form-dialog.html',
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(520px, 82vw); padding-top: 8px; }
-    mat-dialog-content { overflow-x: hidden; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 180px; }
-    .uf { flex: 0 0 90px !important; }
-    .existente {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 12px; margin-bottom: 12px; border-radius: 12px;
-      background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container);
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(520px, 82vw);
+      padding-top: 8px;
     }
-    .existente span { flex: 1; }
+    mat-dialog-content {
+      overflow-x: hidden;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 180px;
+    }
+    .uf {
+      flex: 0 0 90px !important;
+    }
+    .existente {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--nx-teal-50);
+      color: var(--nx-teal-700);
+    }
+    .existente span {
+      flex: 1;
+    }
   `,
 })
 export class PessoaFormDialog {
@@ -70,7 +99,10 @@ export class PessoaFormDialog {
 
   protected readonly form = inject(FormBuilder).group({
     nomeCompleto: [this.pessoa?.nomeCompleto ?? '', Validators.required],
-    tipo: [this.pessoa?.tipo ?? this.dados.tipoSugerido ?? (TIPO_PADRAO as TipoPessoa), Validators.required],
+    tipo: [
+      this.pessoa?.tipo ?? this.dados.tipoSugerido ?? (TIPO_PADRAO as TipoPessoa),
+      Validators.required,
+    ],
     cpf: [this.pessoa?.cpf ?? '', validadorCpf],
     oabNumero: [this.pessoa?.oabNumero ?? '', Validators.pattern(/^[0-9A-Za-z]*$/)],
     oabUf: [this.pessoa?.oabUf ?? 'DF', Validators.pattern(/^[A-Za-z]{2}$/)],
@@ -86,7 +118,9 @@ export class PessoaFormDialog {
       this.form.valueChanges
         .pipe(
           debounceTime(400),
-          distinctUntilChanged((a, b) => a.cpf === b.cpf && a.oabNumero === b.oabNumero && a.oabUf === b.oabUf),
+          distinctUntilChanged(
+            (a, b) => a.cpf === b.cpf && a.oabNumero === b.oabNumero && a.oabUf === b.oabUf,
+          ),
           filter((v) => cpfValido(v.cpf) || !!v.oabNumero?.trim()),
           switchMap((v) =>
             cpfValido(v.cpf)
@@ -126,7 +160,9 @@ export class PessoaFormDialog {
       instituicaoEnsino: this.tipos.estudante(v.tipo) ? v.instituicaoEnsino?.trim() || null : null,
     };
     this.salvando.set(true);
-    const req = this.pessoa ? this.service.atualizar(this.pessoa.id, dados) : this.service.criar(dados);
+    const req = this.pessoa
+      ? this.service.atualizar(this.pessoa.id, dados)
+      : this.service.criar(dados);
     req.subscribe({
       next: (p) => {
         this.notificacao.sucesso(this.pessoa ? 'Cadastro atualizado.' : 'Pessoa cadastrada.');

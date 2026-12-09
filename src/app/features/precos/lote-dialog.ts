@@ -17,10 +17,17 @@ export interface DadosLote {
 
 @Component({
   selector: 'app-lote-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatProgressBarModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatProgressBarModule,
+  ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ l ? 'Editar lote' : 'Novo lote' }}</h2>
     <mat-dialog-content>
@@ -71,9 +78,21 @@ export interface DadosLote {
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(560px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 200px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(560px, 82vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 200px;
+    }
   `,
 })
 export class LoteDialog {

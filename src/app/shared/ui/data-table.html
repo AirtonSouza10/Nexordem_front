@@ -1,0 +1,59 @@
+<div class="barra">
+  @if (placeholderBusca(); as ph) {
+    <label class="busca">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input [formControl]="termo" [placeholder]="ph" [attr.aria-label]="ph" type="search" />
+      @if (termo.value) {
+        <button type="button" class="limpar" (click)="limparBusca()" aria-label="Limpar busca">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </label>
+  }
+  <div class="filtros"><ng-content select="[filtros]" /></div>
+  <div class="acoes"><ng-content select="[acoes]" /></div>
+</div>
+
+@if (selecionados() > 0) {
+  <div class="lote" role="region" aria-label="Ações em lote">
+    <span class="contagem">
+      {{ selecionados() }} {{ selecionados() === 1 ? 'selecionado' : 'selecionados' }}
+    </span>
+    <ng-content select="[lote]" />
+    <span class="espaco"></span>
+    <button mat-button type="button" (click)="limparSelecao.emit()">Limpar seleção</button>
+  </div>
+}
+
+<div class="moldura" [attr.aria-busy]="carregando()">
+  @if (carregando() && total() === 0) {
+    <app-skeleton tipo="tabela" [linhas]="5" />
+  } @else if (!carregando() && total() === 0) {
+    <app-empty-state
+      [titulo]="termo.value ? 'Nenhum resultado' : tituloVazio()"
+      [descricao]="
+        termo.value
+          ? 'Nada encontrado para “' + termo.value + '”. Tente outro termo ou limpe os filtros.'
+          : descricaoVazio()
+      "
+      [icone]="termo.value ? 'search_off' : null"
+      [compacto]="true"
+    >
+      <ng-content select="[vazio-acao]" />
+    </app-empty-state>
+  } @else {
+    <div class="rolagem" [class.atualizando]="carregando()">
+      <ng-content />
+    </div>
+    @if (!semPaginacao() && total() > 0) {
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="pagina()"
+        [pageSize]="tamanho()"
+        [pageSizeOptions]="tamanhos()"
+        (page)="paginar.emit($event)"
+        aria-label="Paginação"
+      />
+    }
+  }
+</div>

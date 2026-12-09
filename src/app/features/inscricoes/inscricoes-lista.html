@@ -1,22 +1,22 @@
-<div class="cabecalho">
-  <h1>Inscrições pendentes</h1>
-  <div class="acoes-topo">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade">
-      <mat-label>Unidade</mat-label>
-      <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
-        @for (u of unidadeAtual.unidades(); track u.id) {
-          <mat-option [value]="u.id">{{ u.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <button mat-stroked-button (click)="exportar()" [disabled]="exportacao.exportando()">
-      <mat-icon>download</mat-icon> Exportar Excel
-    </button>
-    <a mat-stroked-button routerLink="/inscricao" target="_blank">
-      <mat-icon>open_in_new</mat-icon> Formulário público
-    </a>
-  </div>
-</div>
+<app-page-header
+  titulo="Inscrições pendentes"
+  subtitulo="Pedidos de entrada nas comissões aguardando aprovação"
+>
+  <mat-form-field acoes appearance="outline" subscriptSizing="dynamic" class="seletor-unidade">
+    <mat-label>Unidade</mat-label>
+    <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
+      @for (u of unidadeAtual.unidades(); track u.id) {
+        <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button acoes mat-stroked-button (click)="exportar()" [disabled]="exportacao.exportando()">
+    <mat-icon>download</mat-icon> Exportar Excel
+  </button>
+  <a acoes mat-stroked-button routerLink="/inscricao" target="_blank">
+    <mat-icon>open_in_new</mat-icon> Formulário público
+  </a>
+</app-page-header>
 
 <form class="filtros" [formGroup]="filtros">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
@@ -67,7 +67,7 @@
 
 <div class="tabela-container">
   @if (carregando()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
   <table mat-table [dataSource]="dados()">
     <ng-container matColumnDef="selecao">
@@ -146,8 +146,14 @@
     <tr mat-header-row *matHeaderRowDef="colunas"></tr>
     <tr mat-row *matRowDef="let row; columns: colunas"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell vazio" [attr.colspan]="colunas.length">
-        Nenhuma inscrição pendente com esses filtros.
+      <td class="mat-cell" [attr.colspan]="colunas.length">
+        @if (!carregando()) {
+          <app-empty-state
+            compacto
+            icone="inbox"
+            [titulo]="'Nenhuma inscrição pendente com esses filtros.'"
+          />
+        }
       </td>
     </tr>
   </table>

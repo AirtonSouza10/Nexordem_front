@@ -16,7 +16,11 @@ import { VisualizadorPdf } from './visualizador-pdf';
       <button mat-button mat-dialog-close>Fechar</button>
     </mat-dialog-actions>
   `,
-  styles: `app-visualizador-pdf { --altura: 70vh; }`,
+  styles: `
+    app-visualizador-pdf {
+      --altura: 70vh;
+    }
+  `,
 })
 export class PreviaCertificadoDialog {
   protected readonly dados = inject<{ titulo: string; pdf: Blob }>(MAT_DIALOG_DATA);

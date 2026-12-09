@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginResponse, Perfil, UsuarioLogado } from '../models/auth.models';
+import { LoginResponse, Perfil, PreferenciasUsuario, UsuarioLogado } from '../models/auth.models';
 
 const CHAVE_ACCESS = 'nexordem.access';
 const CHAVE_REFRESH = 'nexordem.refresh';
@@ -34,7 +34,9 @@ export class AuthService {
 
   refresh(): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, { refreshToken: this.refreshToken })
+      .post<LoginResponse>(`${environment.apiUrl}/auth/refresh`, {
+        refreshToken: this.refreshToken,
+      })
       .pipe(tap((r) => this.salvar(r)));
   }
 
@@ -49,6 +51,18 @@ export class AuthService {
   temPerfil(...perfis: Perfil[]): boolean {
     const u = this._usuario();
     return !!u && perfis.includes(u.perfil);
+  }
+
+  /** Atualiza as preferencias na sessao local (o backend e atualizado por quem chama). */
+  atualizarPreferenciasLocais(p: Partial<PreferenciasUsuario>): void {
+    const u = this._usuario();
+    if (!u) return;
+    const atualizado: UsuarioLogado = {
+      ...u,
+      preferencias: { sidebarRecolhida: false, tema: 'CLARO', ...u.preferencias, ...p },
+    };
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(atualizado));
+    this._usuario.set(atualizado);
   }
 
   private salvar(r: LoginResponse): void {

@@ -27,6 +27,7 @@ import { DadosDecisao, DecisaoDialog, ResultadoDecisao } from './decisao-dialog'
 import { InscricoesService } from './inscricoes.service';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+import { EmptyState, PageHeader } from '../../shared/ui';
 
 @Component({
   selector: 'app-inscricoes-lista',
@@ -45,17 +46,29 @@ import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
     MatTooltipModule,
     MatPaginatorModule,
     MatProgressBarModule,
+    PageHeader,
+    EmptyState,
   ],
   templateUrl: './inscricoes-lista.html',
   styleUrls: ['../../shared/lista.scss'],
   styles: `
     .barra-lote {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 8px 16px; margin-bottom: 12px; border-radius: 12px;
-      background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: var(--nx-navy-50);
+      color: var(--nx-navy);
     }
-    .barra-lote span { flex: 1; }
-    .filtros mat-form-field.data { width: 160px; }
+    .barra-lote span {
+      flex: 1;
+    }
+    .filtros mat-form-field.data {
+      width: 160px;
+    }
   `,
 })
 export class InscricoesLista {
@@ -74,7 +87,16 @@ export class InscricoesLista {
   protected readonly tipos = inject(TiposPessoaService);
   protected readonly nomeOrigem = NOME_ORIGEM;
   protected readonly telefone = formatarTelefone;
-  protected readonly colunas = ['selecao', 'nome', 'comissao', 'cargo', 'documento', 'contato', 'data', 'acoes'];
+  protected readonly colunas = [
+    'selecao',
+    'nome',
+    'comissao',
+    'cargo',
+    'documento',
+    'contato',
+    'data',
+    'acoes',
+  ];
 
   protected readonly filtros = inject(FormBuilder).group({
     comissaoId: [null as number | null],
@@ -136,7 +158,8 @@ export class InscricoesLista {
 
   exportar(): void {
     const unidadeId = this.unidadeAtual.id();
-    if (unidadeId) this.exportacao.inscricoes({ ...this.filtros.getRawValue(), unidadeId, status: 'PENDENTE' });
+    if (unidadeId)
+      this.exportacao.inscricoes({ ...this.filtros.getRawValue(), unidadeId, status: 'PENDENTE' });
   }
 
   mudarPagina(e: PageEvent): void {
@@ -150,7 +173,11 @@ export class InscricoesLista {
   }
 
   documento(v: Vinculo): string {
-    return [v.oabNumero ? `OAB ${v.oabNumero}/${v.oabUf}` : null, v.cpfMascarado].filter(Boolean).join(' · ') || '—';
+    return (
+      [v.oabNumero ? `OAB ${v.oabNumero}/${v.oabUf}` : null, v.cpfMascarado]
+        .filter(Boolean)
+        .join(' · ') || '—'
+    );
   }
 
   aprovar(v: Vinculo): void {
@@ -168,7 +195,11 @@ export class InscricoesLista {
       tipoPessoa: v.pessoaTipo,
       cargo: v.cargo,
     })
-      .pipe(switchMap((r) => this.service.aprovar(v.id, { cargo: r.cargo, statusContato: r.statusContato })))
+      .pipe(
+        switchMap((r) =>
+          this.service.aprovar(v.id, { cargo: r.cargo, statusContato: r.statusContato }),
+        ),
+      )
       .subscribe(() => {
         this.notificacao.sucesso('Inscrição aprovada.');
         this.carregar();
@@ -215,7 +246,10 @@ export class InscricoesLista {
       this.notificacao.sucesso(`${r.processados.length} inscrição(ões) ${verbo}.`);
     } else {
       const nomes = new Map(this.dados().map((v) => [v.id, v.pessoaNome]));
-      const detalhe = r.falhas.slice(0, 3).map((f) => `${nomes.get(f.id) ?? '#' + f.id}: ${f.mensagem}`).join(' ');
+      const detalhe = r.falhas
+        .slice(0, 3)
+        .map((f) => `${nomes.get(f.id) ?? '#' + f.id}: ${f.mensagem}`)
+        .join(' ');
       this.snack.open(
         `${r.processados.length} ${verbo}, ${r.falhas.length} não processada(s). ${detalhe}`,
         'OK',

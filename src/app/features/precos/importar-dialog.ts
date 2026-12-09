@@ -13,24 +13,29 @@ import { EventosService } from '../eventos/eventos.service';
   imports: [MatDialogModule, MatCheckboxModule, MatButtonModule, MatProgressBarModule],
   template: `
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Usar descontos padrão</h2>
     <mat-dialog-content>
       <p class="ajuda">
-        Os descontos escolhidos são copiados para este evento. Depois você pode ajustá-los aqui sem mudar o padrão.
+        Os descontos escolhidos são copiados para este evento. Depois você pode ajustá-los aqui sem
+        mudar o padrão.
       </p>
       <ul class="lista">
         @for (m of modelos(); track m.id) {
           <li>
             <mat-checkbox [checked]="escolhidos().has(m.id)" (change)="alternar(m.id)">
               <strong>{{ m.nome }}</strong> · {{ desconto(m) }}
-              <span class="secundario">{{ criterio(m) }} · {{ m.unidadeNome ?? 'Todas as unidades' }}</span>
+              <span class="secundario"
+                >{{ criterio(m) }} · {{ m.unidadeNome ?? 'Todas as unidades' }}</span
+              >
             </mat-checkbox>
           </li>
         } @empty {
           @if (!carregando()) {
-            <li class="secundario">Nenhum desconto padrão disponível para a unidade deste evento.</li>
+            <li class="secundario">
+              Nenhum desconto padrão disponível para a unidade deste evento.
+            </li>
           }
         }
       </ul>
@@ -43,10 +48,23 @@ import { EventosService } from '../eventos/eventos.service';
     </mat-dialog-actions>
   `,
   styles: `
-    .lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px;
-      width: min(560px, 82vw); }
-    .ajuda, .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .secundario { display: block; }
+    .lista {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(560px, 82vw);
+    }
+    .ajuda,
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+    }
+    .secundario {
+      display: block;
+    }
   `,
 })
 export class ImportarDialog {

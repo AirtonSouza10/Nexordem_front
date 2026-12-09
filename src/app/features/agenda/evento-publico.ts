@@ -11,7 +11,12 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { debounceTime, merge, of, switchMap, catchError } from 'rxjs';
-import { NOME_FUNCAO, NOME_MODALIDADE, NOME_TIPO_EVENTO, ResultadoPreco } from '../../core/models/eventos.models';
+import {
+  NOME_FUNCAO,
+  NOME_MODALIDADE,
+  NOME_TIPO_EVENTO,
+  ResultadoPreco,
+} from '../../core/models/eventos.models';
 import {
   EventoPublico,
   MinhaInscricao,
@@ -30,6 +35,7 @@ import { cpfValido, formatarCargaHoraria, somenteDigitos } from '../../shared/fo
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { TurnstileWidget } from '../../shared/turnstile';
 import { PublicoEventosService } from './publico-eventos.service';
+import { metaCompartilhamento } from '../../shared/compartilhamento';
 import { TopoPublico } from './topo-publico';
 
 /** Pagina publica do evento com o formulario de inscricao e o preco calculado na hora. */
@@ -55,29 +61,132 @@ import { TopoPublico } from './topo-publico';
   templateUrl: './evento-publico.html',
   styleUrl: './publico.scss',
   styles: `
-    .banner { width: 100%; aspect-ratio: 16 / 6; object-fit: cover; border-radius: 16px; display: block; margin-bottom: 16px; }
-    .colunas { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: start; }
-    @media (max-width: 860px) { .colunas { grid-template-columns: minmax(0, 1fr); } }
-    .infos { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
-    .descricao { line-height: 1.5; }
-    .sessoes, .equipe, .lotes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-    .sessoes li, .equipe li { padding: 10px 14px; border-radius: 12px; background: var(--mat-sys-surface); border: 1px solid var(--mat-sys-outline-variant); }
-    .equipe li { display: flex; gap: 12px; align-items: flex-start; }
-    .equipe img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
-    .lotes li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .lotes .vigente { font-weight: 600; color: var(--mat-sys-primary); }
-    .lotes .esgotado { text-decoration: line-through; color: var(--mat-sys-on-surface-variant); }
-    .lateral { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
-    @media (max-width: 860px) { .lateral { position: static; } }
-    .preco-destaque { font: var(--mat-sys-headline-small); color: var(--mat-sys-primary); }
-    form { display: flex; flex-direction: column; gap: 4px; }
-    .categoria-ajuda { margin: -8px 0 12px; }
-    .arquivo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 12px; }
-    .erro { color: var(--mat-sys-error); font: var(--mat-sys-body-small); }
-    .enviar { margin-top: 12px; }
-    .sucesso { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .sucesso mat-icon.grande { font-size: 56px; width: 56px; height: 56px; color: var(--mat-sys-primary); }
-    .codigo { font: var(--mat-sys-headline-medium); letter-spacing: 2px; }
+    .banner {
+      width: 100%;
+      aspect-ratio: 16 / 6;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    .colunas {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .colunas {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .infos {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .descricao {
+      line-height: 1.5;
+    }
+    .sessoes,
+    .equipe,
+    .lotes {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sessoes li,
+    .equipe li {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--nx-surface);
+      border: 1px solid var(--nx-border);
+    }
+    .equipe li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .equipe img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: none;
+    }
+    .lotes li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lotes .vigente {
+      font-weight: 600;
+      color: var(--nx-primary);
+    }
+    .lotes .esgotado {
+      text-decoration: line-through;
+      color: var(--nx-text-muted);
+    }
+    .lateral {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .lateral {
+        position: static;
+      }
+    }
+    .preco-destaque {
+      font: var(--mat-sys-headline-small);
+      color: var(--nx-primary);
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .categoria-ajuda {
+      margin: -8px 0 12px;
+    }
+    .arquivo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 12px;
+    }
+    .erro {
+      color: var(--nx-error);
+      font: var(--mat-sys-body-small);
+    }
+    .enviar {
+      margin-top: 12px;
+    }
+    .sucesso {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .sucesso mat-icon.grande {
+      font-size: 56px;
+      width: 56px;
+      height: 56px;
+      color: var(--nx-primary);
+    }
+    .codigo {
+      font: var(--mat-sys-headline-medium);
+      letter-spacing: 2px;
+    }
   `,
 })
 export class EventoPublicoPagina {
@@ -95,6 +204,11 @@ export class EventoPublicoPagina {
   protected readonly carga = formatarCargaHoraria;
 
   protected readonly evento = signal<EventoPublico | null>(null);
+  private readonly compartilhar = metaCompartilhamento();
+  /** Unidade organizadora para o logo do topo (undefined enquanto carrega o evento). */
+  protected readonly unidadeDoTopo = computed(() =>
+    this.naoEncontrado() ? null : this.evento()?.unidadeId,
+  );
   protected readonly naoEncontrado = signal(false);
   protected readonly enviando = signal(false);
   protected readonly preco = signal<ResultadoPreco | null>(null);
@@ -111,11 +225,19 @@ export class EventoPublicoPagina {
     site: new FormControl('', { nonNullable: true }),
   });
 
-  private readonly categoriaId = toSignal(this.form.controls.categoriaId.valueChanges, { initialValue: null });
-  protected readonly categoria = computed(() => this.evento()?.categorias.find((c) => c.id === this.categoriaId()));
-  protected readonly exigeOab = computed(() => CATEGORIAS_COM_OAB.includes(this.categoria()?.codigo ?? ''));
+  private readonly categoriaId = toSignal(this.form.controls.categoriaId.valueChanges, {
+    initialValue: null,
+  });
+  protected readonly categoria = computed(() =>
+    this.evento()?.categorias.find((c) => c.id === this.categoriaId()),
+  );
+  protected readonly exigeOab = computed(() =>
+    CATEGORIAS_COM_OAB.includes(this.categoria()?.codigo ?? ''),
+  );
   /** Comprovante pedido pela categoria ou por um desconto que vai ser aplicado. */
-  protected readonly pedeComprovante = computed(() => !!this.categoria()?.exigeComprovante || !!this.preco()?.exigeComprovante);
+  protected readonly pedeComprovante = computed(
+    () => !!this.categoria()?.exigeComprovante || !!this.preco()?.exigeComprovante,
+  );
   protected readonly vaiParaEspera = computed(() => {
     const e = this.evento();
     return !!e && e.vagasRestantes === 0 && e.permiteListaEspera;
@@ -127,15 +249,23 @@ export class EventoPublicoPagina {
         next: (e) => {
           this.evento.set(e);
           this.respostas.set(grupoPerguntas(e.perguntas));
-          if (e.categorias.length === 1) this.form.controls.categoriaId.setValue(e.categorias[0].id);
-          document.title = e.titulo;
+          if (e.categorias.length === 1)
+            this.form.controls.categoriaId.setValue(e.categorias[0].id);
+          document.title = `${e.titulo} · ${e.unidadeNome}`;
+          this.compartilhar({
+            titulo: e.titulo,
+            descricao: e.descricao,
+            imagem: urlArquivo(e.bannerUrl),
+          });
         },
         error: () => this.naoEncontrado.set(true),
       });
     });
     this.form.controls.categoriaId.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe(() => queueMicrotask(() => exigirOab(this.form.controls.participante, this.exigeOab())));
+      .subscribe(() =>
+        queueMicrotask(() => exigirOab(this.form.controls.participante, this.exigeOab())),
+      );
     // preco na hora: categoria, cupom e CPF (descontos por lista de CPF / integrante de comissao)
     merge(
       this.form.controls.categoriaId.valueChanges,

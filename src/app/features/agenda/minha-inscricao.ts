@@ -44,17 +44,25 @@ import { TopoPublico } from './topo-publico';
   template: `
     <app-topo-publico />
     @if (ocupado()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo estreito">
       <h1>Minha inscrição</h1>
       @if (!inscricao()) {
         <div class="painel">
-          <p class="secundario">Informe o código recebido na inscrição (ex.: EVT-AB12CD) e o seu CPF.</p>
+          <p class="secundario">
+            Informe o código recebido na inscrição (ex.: EVT-AB12CD) e o seu CPF.
+          </p>
           <form [formGroup]="form" (ngSubmit)="consultar()" class="consulta">
             <mat-form-field appearance="outline">
               <mat-label>Código da inscrição</mat-label>
-              <input matInput formControlName="codigo" maxlength="12" autocomplete="off" class="maiusculas" />
+              <input
+                matInput
+                formControlName="codigo"
+                maxlength="12"
+                autocomplete="off"
+                class="maiusculas"
+              />
               <mat-error>Informe o código</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
@@ -71,16 +79,26 @@ import { TopoPublico } from './topo-publico';
           <span class="st" [class]="'st st-' + i.status">{{ nomeStatus[i.status] }}</span>
           <h2>{{ i.eventoTitulo }}</h2>
           <p class="secundario">
-            {{ i.eventoInicio | date: "EEEE, dd/MM/yyyy 'às' HH:mm" }}{{ i.eventoLocal ? ' · ' + i.eventoLocal : '' }}
+            {{ i.eventoInicio | date: "EEEE, dd/MM/yyyy 'às' HH:mm"
+            }}{{ i.eventoLocal ? ' · ' + i.eventoLocal : '' }}
           </p>
-          <p>{{ i.nome }} · CPF {{ i.cpfMascarado }} · {{ i.categoriaNome }}<br />
-            <span class="secundario">Código {{ i.codigo }}</span></p>
-          <a mat-button [routerLink]="['/agenda', i.eventoSlug]"><mat-icon>event</mat-icon> Página do evento</a>
+          <p>
+            {{ i.nome }} · CPF {{ i.cpfMascarado }} · {{ i.categoriaNome }}<br />
+            <span class="secundario">Código {{ i.codigo }}</span>
+          </p>
+          <a mat-button [routerLink]="['/agenda', i.eventoSlug]"
+            ><mat-icon>event</mat-icon> Página do evento</a
+          >
         </div>
 
         @if (i.status === 'LISTA_ESPERA') {
-          <p class="aviso"><mat-icon>hourglass_top</mat-icon>
-            <span>Você é o nº {{ i.posicaoListaEspera }} da lista de espera. Avisaremos se uma vaga abrir.</span></p>
+          <p class="aviso">
+            <mat-icon>hourglass_top</mat-icon>
+            <span
+              >Você é o nº {{ i.posicaoListaEspera }} da lista de espera. Avisaremos se uma vaga
+              abrir.</span
+            >
+          </p>
         }
 
         @if (i.valorBase > 0) {
@@ -89,10 +107,14 @@ import { TopoPublico } from './topo-publico';
             <div class="valores">
               <span>Valor</span><span>{{ i.valorBase | currency: 'BRL' }}</span>
               @for (d of i.descontos; track d.regraId) {
-                <span class="secundario">{{ d.nome }}</span><span class="secundario">− {{ d.valorDesconto | currency: 'BRL' }}</span>
+                <span class="secundario">{{ d.nome }}</span><span class="secundario"
+                  >− {{ d.valorDesconto | currency: 'BRL' }}</span
+                >
               }
               <strong class="total">Total</strong>
-              <strong class="total">{{ i.isento ? 'Isento' : (i.valorFinal | currency: 'BRL') }}</strong>
+              <strong class="total">{{
+                i.isento ? 'Isento' : (i.valorFinal | currency: 'BRL')
+              }}</strong>
             </div>
             @if (i.status === 'PENDENTE_PAGAMENTO' && i.instrucoesPagamento) {
               <h3>Como pagar</h3>
@@ -102,8 +124,10 @@ import { TopoPublico } from './topo-publico';
               <h3>Pagamentos</h3>
               <ul class="lista">
                 @for (p of i.pagamentos; track $index) {
-                  <li>{{ p.valor | currency: 'BRL' }} · {{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }} ·
-                    <strong>{{ nomePagamento[p.status] }}</strong></li>
+                  <li>
+                    {{ p.valor | currency: 'BRL' }} · {{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }} ·
+                    <strong>{{ nomePagamento[p.status] }}</strong>
+                  </li>
                 }
               </ul>
             }
@@ -111,8 +135,13 @@ import { TopoPublico } from './topo-publico';
               <button mat-flat-button (click)="entradaPagamento.click()">
                 <mat-icon>upload</mat-icon> Enviar comprovante de pagamento
               </button>
-              <input #entradaPagamento type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
-                     (change)="enviar($event, 'pagamento')" />
+              <input
+                #entradaPagamento
+                type="file"
+                hidden
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                (change)="enviar($event, 'pagamento')"
+              />
             }
           </div>
         }
@@ -121,17 +150,25 @@ import { TopoPublico } from './topo-publico';
           <div class="painel">
             <h3>Comprovante da categoria</h3>
             <p>
-              {{ i.comprovanteStatus ? nomeComprovante[i.comprovanteStatus] : 'Ainda não enviado.' }}
+              {{
+                i.comprovanteStatus ? nomeComprovante[i.comprovanteStatus] : 'Ainda não enviado.'
+              }}
               @if (i.comprovanteObservacao) {
                 <br /><span class="secundario">{{ i.comprovanteObservacao }}</span>
               }
             </p>
             @if (i.comprovanteStatus !== 'APROVADO') {
               <button mat-stroked-button (click)="entradaCategoria.click()">
-                <mat-icon>upload</mat-icon> {{ i.comprovanteStatus ? 'Enviar outro' : 'Enviar comprovante' }}
+                <mat-icon>upload</mat-icon>
+                {{ i.comprovanteStatus ? 'Enviar outro' : 'Enviar comprovante' }}
               </button>
-              <input #entradaCategoria type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
-                     (change)="enviar($event, 'categoria')" />
+              <input
+                #entradaCategoria
+                type="file"
+                hidden
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                (change)="enviar($event, 'categoria')"
+              />
             }
           </div>
         }
@@ -143,9 +180,14 @@ import { TopoPublico } from './topo-publico';
               @for (c of certificados(); track c.codigo) {
                 <li>
                   <div>
-                    <strong>{{ c.tipo }}{{ c.funcao && c.tipo !== 'Participante' ? ' · ' + c.funcao : '' }}</strong>
-                    <span class="secundario">{{ c.cargaHoraria }} · emitido em {{ c.emitidoEm | date: 'dd/MM/yyyy' }}
-                      · código {{ c.codigo }}</span>
+                    <strong
+                      >{{ c.tipo
+                      }}{{ c.funcao && c.tipo !== 'Participante' ? ' · ' + c.funcao : '' }}</strong
+                    >
+                    <span class="secundario"
+                      >{{ c.cargaHoraria }} · emitido em {{ c.emitidoEm | date: 'dd/MM/yyyy' }} ·
+                      código {{ c.codigo }}</span
+                    >
                   </div>
                   <button mat-flat-button (click)="baixar(c)" [disabled]="ocupado()">
                     <mat-icon>download</mat-icon> Baixar PDF
@@ -159,7 +201,9 @@ import { TopoPublico } from './topo-publico';
         <div class="rodape">
           @if (i.podeCancelar) {
             <button mat-button class="perigo" (click)="cancelar()">Cancelar inscrição</button>
-            <span class="secundario">Possível até {{ i.cancelavelAte | date: "dd/MM/yyyy 'às' HH:mm" }}</span>
+            <span class="secundario"
+              >Possível até {{ i.cancelavelAte | date: "dd/MM/yyyy 'às' HH:mm" }}</span
+            >
           }
           <span class="espaco"></span>
           <button mat-button (click)="sair()">Consultar outra</button>
@@ -169,23 +213,78 @@ import { TopoPublico } from './topo-publico';
   `,
   styleUrl: './publico.scss',
   styles: `
-    .consulta { display: flex; flex-direction: column; gap: 4px; }
-    .maiusculas { text-transform: uppercase; }
-    .painel { margin-bottom: 16px; }
-    .painel h2 { margin: 8px 0 4px; }
-    .lista { margin: 0 0 12px; padding-left: 20px; }
-    .rodape { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .espaco { flex: 1; }
-    .perigo { color: var(--mat-sys-error); }
-    .certificados { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-    .certificados li { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; }
-    .certificados li div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-    .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font: var(--mat-sys-label-medium);
-      background: var(--mat-sys-surface-container-highest); }
-    .st-CONFIRMADA { background: #d7f5dd; color: #0b5d1e; }
-    .st-PENDENTE_PAGAMENTO, .st-PENDENTE_APROVACAO { background: #fff1cc; color: #6b4a00; }
-    .st-CANCELADA, .st-RECUSADA { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+    .consulta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .maiusculas {
+      text-transform: uppercase;
+    }
+    .painel {
+      margin-bottom: 16px;
+    }
+    .painel h2 {
+      margin: 8px 0 4px;
+    }
+    .lista {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+    .rodape {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .espaco {
+      flex: 1;
+    }
+    .perigo {
+      color: var(--nx-error);
+    }
+    .certificados {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .certificados li {
+      display: flex;
+      gap: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .certificados li div {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .st {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font: var(--mat-sys-label-medium);
+      background: var(--nx-neutral-bg);
+    }
+    .st-CONFIRMADA {
+      background: var(--nx-success-bg);
+      color: var(--nx-success-text);
+    }
+    .st-PENDENTE_PAGAMENTO,
+    .st-PENDENTE_APROVACAO {
+      background: var(--nx-warning-bg);
+      color: var(--nx-warning-text);
+    }
+    .st-CANCELADA,
+    .st-RECUSADA {
+      background: var(--nx-error-bg);
+      color: var(--nx-error-text);
+    }
   `,
 })
 export class MinhaInscricaoPagina {
@@ -206,7 +305,10 @@ export class MinhaInscricaoPagina {
 
   protected readonly form = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: Validators.required }),
-    cpf: new FormControl('', { nonNullable: true, validators: [Validators.required, validadorCpf] }),
+    cpf: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, validadorCpf],
+    }),
   });
 
   constructor() {
@@ -294,7 +396,9 @@ export class MinhaInscricaoPagina {
     this.certificados.set([]);
     if (i.status !== 'CONFIRMADA') return;
     const k = this.chave();
-    this.certificadosService.doParticipante(k.codigo, k.cpf).subscribe((l) => this.certificados.set(l));
+    this.certificadosService
+      .doParticipante(k.codigo, k.cpf)
+      .subscribe((l) => this.certificados.set(l));
   }
 
   baixar(c: CertificadoParticipante): void {

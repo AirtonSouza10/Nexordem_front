@@ -7,12 +7,22 @@ export interface UnidadeResumo {
   tipo: TipoUnidade;
 }
 
+export type TemaInterface = 'CLARO' | 'ESCURO' | 'SISTEMA';
+
+/** Preferencias de interface salvas no backend (valem em qualquer navegador). */
+export interface PreferenciasUsuario {
+  sidebarRecolhida: boolean;
+  tema: TemaInterface;
+}
+
 export interface UsuarioLogado {
   id: number;
   nome: string;
   email: string;
   perfil: Perfil;
   unidades: UnidadeResumo[];
+  /** Ausente em sessoes salvas antes desta versao. */
+  preferencias?: PreferenciasUsuario;
 }
 
 export interface LoginResponse {

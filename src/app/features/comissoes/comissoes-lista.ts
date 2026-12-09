@@ -11,11 +11,16 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime, filter } from 'rxjs';
-import { Comissao, NOME_STATUS_DIRETORIA, StatusDiretoria } from '../../core/models/comissoes.models';
+import {
+  Comissao,
+  NOME_STATUS_DIRETORIA,
+  StatusDiretoria,
+} from '../../core/models/comissoes.models';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { ComissaoFormDialog } from './comissao-form-dialog';
 import { ComissoesService } from './comissoes.service';
+import { EmptyState, FiltroChips, PageHeader, Skeleton, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-comissoes-lista',
@@ -30,6 +35,11 @@ import { ComissoesService } from './comissoes.service';
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    Skeleton,
+    EmptyState,
   ],
   templateUrl: './comissoes-lista.html',
   styleUrls: ['../../shared/lista.scss'],
@@ -42,7 +52,16 @@ export class ComissoesLista {
   protected readonly exportacao = inject(ExportacaoService);
 
   protected readonly nomeStatus = NOME_STATUS_DIRETORIA;
-  protected readonly colunas = ['nome', 'status', 'advogados', 'diretoria', 'membros', 'estudantes', 'pendentes', 'total'];
+  protected readonly colunas = [
+    'nome',
+    'status',
+    'advogados',
+    'diretoria',
+    'membros',
+    'estudantes',
+    'pendentes',
+    'total',
+  ];
 
   protected readonly filtros = inject(FormBuilder).group({
     nome: [''],

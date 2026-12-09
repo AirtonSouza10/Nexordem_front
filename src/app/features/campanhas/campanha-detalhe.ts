@@ -32,7 +32,15 @@ const FILTROS: { status: StatusEmail; rotulo: string }[] = [
 /** Acompanhamento de uma campanha: progresso, quem ficou de fora, cada e-mail e o reenvio das falhas. */
 @Component({
   selector: 'app-campanha-detalhe',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule, MatPaginatorModule, MatProgressBarModule, MatTooltipModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+  ],
   templateUrl: './campanha-detalhe.html',
   styleUrls: ['./campanhas.scss', '../emails/aba-emails.scss', './nova-campanha.scss'],
 })
@@ -81,7 +89,13 @@ export class CampanhaDetalhe {
   }
 
   protected contagem(c: EnvioEmail, s: StatusEmail): number {
-    return s === 'PENDENTE' ? c.pendentes : s === 'ENVIADO' ? c.enviados : s === 'FALHA' ? c.falhas : c.cancelados;
+    return s === 'PENDENTE'
+      ? c.pendentes
+      : s === 'ENVIADO'
+        ? c.enviados
+        : s === 'FALHA'
+          ? c.falhas
+          : c.cancelados;
   }
 
   protected filtrar(s: StatusEmail): void {
@@ -96,7 +110,10 @@ export class CampanhaDetalhe {
   }
 
   protected ver(m: EmailMensagem): void {
-    this.dialog.open(EmailDialog, { data: { eventoId: this.eventoId, mensagem: m }, width: '720px' });
+    this.dialog.open(EmailDialog, {
+      data: { eventoId: this.eventoId, mensagem: m },
+      width: '720px',
+    });
   }
 
   protected cancelar(): void {

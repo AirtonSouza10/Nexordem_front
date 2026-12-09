@@ -12,11 +12,11 @@
 }
 
 .detalhe-celula {
-  background: var(--mat-sys-surface-container-low);
+  background: var(--nx-surface-muted);
 }
 
 .secundario {
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
   font: var(--mat-sys-body-small);
 }
 
@@ -29,38 +29,38 @@
   th {
     text-align: left;
     font: var(--mat-sys-label-medium);
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--nx-text-muted);
     padding: 4px 8px;
   }
 
   td {
     padding: 4px 8px;
-    border-top: 1px solid var(--mat-sys-outline-variant);
+    border-top: 1px solid var(--nx-border);
     vertical-align: top;
     word-break: break-word;
   }
 
   .antes {
-    color: var(--mat-sys-error);
+    color: var(--nx-error);
   }
 }
 
 .acao {
   &.ac-CRIACAO,
   &.ac-APROVACAO {
-    background: #e3f2e5;
-    color: #1b5e20;
+    background: var(--nx-success-bg);
+    color: var(--nx-success-text);
   }
 
   &.ac-INATIVACAO,
   &.ac-REJEICAO {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    background: var(--nx-error-bg);
+    color: var(--nx-error-text);
   }
 
   &.ac-EXPORTACAO {
-    background: var(--mat-sys-tertiary-container);
-    color: var(--mat-sys-on-tertiary-container);
+    background: var(--nx-teal-50);
+    color: var(--nx-teal-700);
   }
 }
 

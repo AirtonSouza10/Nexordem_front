@@ -6,7 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
-import { Cargo, NOME_CARGO, NOME_STATUS_CONTATO, StatusContato, TipoPessoa } from '../../core/models/comissoes.models';
+import {
+  Cargo,
+  NOME_CARGO,
+  NOME_STATUS_CONTATO,
+  StatusContato,
+  TipoPessoa,
+} from '../../core/models/comissoes.models';
 
 export interface DadosDecisao {
   acao: 'aprovar' | 'rejeitar';
@@ -26,7 +32,14 @@ export interface ResultadoDecisao {
 /** Confirmacao de aprovacao (com cargo opcional) ou de rejeicao (com motivo opcional). */
 @Component({
   selector: 'app-decisao-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   template: `
     <h2 mat-dialog-title>{{ dados.titulo }}</h2>
     <mat-dialog-content>
@@ -60,16 +73,25 @@ export interface ResultadoDecisao {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Cancelar</button>
-      <button mat-flat-button [class.perigo]="dados.acao === 'rejeitar'" (click)="confirmar()" cdkFocusInitial>
+      <button
+        mat-flat-button
+        [class.perigo]="dados.acao === 'rejeitar'"
+        (click)="confirmar()"
+        cdkFocusInitial
+      >
         {{ dados.acao === 'aprovar' ? 'Aprovar' : 'Rejeitar' }}
       </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; width: min(420px, 80vw); }
+    .form {
+      display: flex;
+      flex-direction: column;
+      width: min(420px, 80vw);
+    }
     .perigo {
-      --mat-button-filled-container-color: var(--mat-sys-error);
-      --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+      --mat-button-filled-container-color: var(--nx-error);
+      --mat-button-filled-label-text-color: var(--nx-text-on-dark);
     }
   `,
 })
@@ -80,7 +102,12 @@ export class DecisaoDialog {
   protected readonly nomeContato = NOME_STATUS_CONTATO;
   private readonly tipos = inject(TiposPessoaService);
   protected readonly cargos = computed(() => this.tipos.cargos(this.dados.tipoPessoa));
-  protected readonly contatos: StatusContato[] = ['OK', 'SEM_MARCACAO', 'NAO_CONSTA_FICHAS', 'SEM_CONTATO'];
+  protected readonly contatos: StatusContato[] = [
+    'OK',
+    'SEM_MARCACAO',
+    'NAO_CONSTA_FICHAS',
+    'SEM_CONTATO',
+  ];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     cargo: [this.dados.cargo as Cargo | undefined],

@@ -4,7 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { TipoPessoaInfo } from '../../core/models/comissoes.models';
 import { TiposPessoaService } from './tipos-pessoa.service';
 
-function tipo(codigo: string, cargoPadrao: TipoPessoaInfo['cargoPadrao'], extra: Partial<TipoPessoaInfo> = {}): TipoPessoaInfo {
+function tipo(
+  codigo: string,
+  cargoPadrao: TipoPessoaInfo['cargoPadrao'],
+  extra: Partial<TipoPessoaInfo> = {},
+): TipoPessoaInfo {
   return {
     id: codigo.length,
     codigo,
@@ -25,13 +29,18 @@ describe('TiposPessoaService', () => {
   let service: TiposPessoaService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(TiposPessoaService);
     TestBed.inject(HttpTestingController)
       .expectOne((r) => r.url.endsWith('/tipos-pessoa'))
       .flush([
         tipo('CONSULTOR', 'MEMBRO'),
-        tipo('ADVOGADO', 'MEMBRO', { permiteDiretoria: true, cargosPermitidos: ['PRESIDENTE', 'MEMBRO'] }),
+        tipo('ADVOGADO', 'MEMBRO', {
+          permiteDiretoria: true,
+          cargosPermitidos: ['PRESIDENTE', 'MEMBRO'],
+        }),
         tipo('ESTUDANTE', 'ESTUDANTE'),
         tipo('ANTIGO', 'OUVINTE', { ativo: false }),
       ]);

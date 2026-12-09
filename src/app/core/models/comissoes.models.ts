@@ -13,7 +13,12 @@ export type StatusContato = 'OK' | 'SEM_MARCACAO' | 'NAO_CONSTA_FICHAS' | 'SEM_C
 export type StatusDiretoria = 'OK' | 'FALTA_INTEGRANTES' | 'SEM_CONTATO';
 export type GrupoVinculo = 'DIRETORIA' | 'MEMBROS' | 'ESTUDANTES_OUVINTES';
 
-export const CARGOS_DIRETORIA: Cargo[] = ['PRESIDENTE', 'VICE_PRESIDENTE', 'SECRETARIO_GERAL', 'SECRETARIO_ADJUNTO'];
+export const CARGOS_DIRETORIA: Cargo[] = [
+  'PRESIDENTE',
+  'VICE_PRESIDENTE',
+  'SECRETARIO_GERAL',
+  'SECRETARIO_ADJUNTO',
+];
 
 export interface TipoPessoaInfo {
   id: number;

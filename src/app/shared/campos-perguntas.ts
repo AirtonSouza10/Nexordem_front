@@ -1,5 +1,11 @@
 import { Component, input } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -7,7 +13,8 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { PerguntaFormulario, Respostas } from '../core/models/inscricoes-evento.models';
 
-const listaObrigatoria: ValidatorFn = (c) => (Array.isArray(c.value) && c.value.length ? null : { required: true });
+const listaObrigatoria: ValidatorFn = (c) =>
+  Array.isArray(c.value) && c.value.length ? null : { required: true };
 
 /** Monta um FormGroup com um controle por pergunta (chave = id da pergunta). */
 export function grupoPerguntas(perguntas: PerguntaFormulario[]): FormGroup {
@@ -15,7 +22,8 @@ export function grupoPerguntas(perguntas: PerguntaFormulario[]): FormGroup {
   for (const p of perguntas) {
     const inicial = p.tipo === 'MULTIPLA' ? [] : p.tipo === 'SIM_NAO' ? null : '';
     const validadores: ValidatorFn[] = [];
-    if (p.obrigatoria) validadores.push(p.tipo === 'MULTIPLA' ? listaObrigatoria : Validators.required);
+    if (p.obrigatoria)
+      validadores.push(p.tipo === 'MULTIPLA' ? listaObrigatoria : Validators.required);
     if (p.tipo === 'TEXTO') validadores.push(Validators.maxLength(1000));
     controles[String(p.id)] = new FormControl<unknown>(inicial, validadores);
   }
@@ -35,7 +43,14 @@ export function respostasDo(grupo: FormGroup): Respostas | null {
 /** Campos das perguntas personalizadas do formulario de inscricao. */
 @Component({
   selector: 'app-campos-perguntas',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatRadioModule, MatCheckboxModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatRadioModule,
+    MatCheckboxModule,
+  ],
   template: `
     <div [formGroup]="grupo()" class="perguntas">
       @for (p of perguntas(); track p.id) {
@@ -81,14 +96,24 @@ export function respostasDo(grupo: FormGroup): Respostas | null {
           @case ('NUMERO') {
             <mat-form-field appearance="outline">
               <mat-label>{{ p.rotulo }}</mat-label>
-              <input matInput type="number" [formControlName]="'' + p.id" [required]="p.obrigatoria" />
+              <input
+                matInput
+                type="number"
+                [formControlName]="'' + p.id"
+                [required]="p.obrigatoria"
+              />
               <mat-error>Informe um número</mat-error>
             </mat-form-field>
           }
           @default {
             <mat-form-field appearance="outline">
               <mat-label>{{ p.rotulo }}</mat-label>
-              <input matInput [formControlName]="'' + p.id" maxlength="1000" [required]="p.obrigatoria" />
+              <input
+                matInput
+                [formControlName]="'' + p.id"
+                maxlength="1000"
+                [required]="p.obrigatoria"
+              />
               <mat-error>Responda esta pergunta</mat-error>
             </mat-form-field>
           }
@@ -97,11 +122,28 @@ export function respostasDo(grupo: FormGroup): Respostas | null {
     </div>
   `,
   styles: `
-    .perguntas { display: flex; flex-direction: column; gap: 4px; }
-    .campo-livre { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
-    .rotulo { font: var(--mat-sys-body-medium); }
-    mat-radio-group { display: flex; gap: 16px; }
-    .erro { color: var(--mat-sys-error); font: var(--mat-sys-body-small); }
+    .perguntas {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .campo-livre {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .rotulo {
+      font: var(--mat-sys-body-medium);
+    }
+    mat-radio-group {
+      display: flex;
+      gap: 16px;
+    }
+    .erro {
+      color: var(--nx-error);
+      font: var(--mat-sys-body-small);
+    }
   `,
 })
 export class CamposPerguntas {

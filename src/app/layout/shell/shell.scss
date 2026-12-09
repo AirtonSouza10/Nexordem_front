@@ -1,53 +1,87 @@
-.container {
-  height: 100vh;
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--nx-bg);
 }
 
-.sidenav {
-  width: 240px;
-}
+.pular {
+  position: absolute;
+  left: var(--nx-space-2);
+  top: -48px;
+  z-index: var(--nx-z-toast);
+  padding: var(--nx-space-2) var(--nx-space-4);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-navy);
+  color: var(--nx-text-on-dark);
+  transition: top var(--nx-duration-fast) var(--nx-ease);
 
-.marca {
-  font: var(--mat-sys-title-large);
-  padding: 20px 16px 12px;
-  color: var(--mat-sys-primary);
-}
-
-.toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--mat-sys-surface-container);
-}
-
-.titulo {
-  font: var(--mat-sys-title-medium);
-}
-
-.espaco {
-  flex: 1;
-}
-
-.usuario {
-  font: var(--mat-sys-body-medium);
-  margin-right: 8px;
-
-  small {
-    color: var(--mat-sys-on-surface-variant);
+  &:focus {
+    top: var(--nx-space-2);
   }
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--nx-z-sidebar);
+}
+
+.principal {
+  min-width: 0;
+  margin-left: var(--nx-sidebar-width);
+  transition: margin-left var(--nx-duration-base) var(--nx-ease);
+}
+
+.shell.recolhida .principal {
+  margin-left: var(--nx-sidebar-width-collapsed);
 }
 
 .conteudo {
-  padding: 24px;
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
+  padding: var(--nx-space-6) var(--nx-space-8);
+  outline: none;
 }
 
-@media (max-width: 599px) {
-  .usuario {
-    display: none;
+// ----- Telas pequenas: drawer sobreposto, fechado por padrao -----
+.shell.drawer {
+  .sidebar {
+    z-index: var(--nx-z-overlay);
+    transform: translateX(-100%);
+    transition:
+      transform var(--nx-duration-slow) var(--nx-ease),
+      visibility 0s linear var(--nx-duration-slow);
+    visibility: hidden;
+    box-shadow: var(--nx-shadow-lg);
   }
 
+  &.aberto .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--nx-duration-slow) var(--nx-ease);
+  }
+
+  .principal {
+    margin-left: 0;
+  }
+}
+
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--nx-z-overlay) - 1);
+  background: rgb(11 27 63 / 0.45);
+  animation: aparecer var(--nx-duration-base) var(--nx-ease);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
   .conteudo {
-    padding: 16px;
+    padding: var(--nx-space-4);
   }
 }

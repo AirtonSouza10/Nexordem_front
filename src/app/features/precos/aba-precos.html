@@ -1,11 +1,11 @@
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 @if (evento().gratuito) {
   <p class="vazio">
-    Este evento é gratuito: não há lotes nem descontos. Para cobrar, desmarque "Gratuito" em Dados gerais e informe
-    o valor.
+    Este evento é gratuito: não há lotes nem descontos. Para cobrar, desmarque "Gratuito" em Dados
+    gerais e informe o valor.
   </p>
 } @else {
   <!-- lotes -->
@@ -46,10 +46,20 @@
         </div>
         @if (podeEditar()) {
           <div class="acoes">
-            <button mat-icon-button matTooltip="Editar" aria-label="Editar lote" (click)="abrirLote(l)">
+            <button
+              mat-icon-button
+              matTooltip="Editar"
+              aria-label="Editar lote"
+              (click)="abrirLote(l)"
+            >
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button matTooltip="Excluir" aria-label="Excluir lote" (click)="excluirLote(l)">
+            <button
+              mat-icon-button
+              matTooltip="Excluir"
+              aria-label="Excluir lote"
+              (click)="excluirLote(l)"
+            >
               <mat-icon>delete</mat-icon>
             </button>
           </div>
@@ -65,14 +75,18 @@
     <div>
       <h2>Descontos e isenções</h2>
       <p class="ajuda">
-        Isenção vence tudo. Entre os demais, vale o maior desconto; os cumulativos se somam entre si, mas nunca com
-        um não cumulativo (fica o que for melhor para o participante).
+        Isenção vence tudo. Entre os demais, vale o maior desconto; os cumulativos se somam entre
+        si, mas nunca com um não cumulativo (fica o que for melhor para o participante).
       </p>
     </div>
     @if (podeEditar()) {
       <div class="botoes">
-        <button mat-stroked-button (click)="importar()"><mat-icon>file_copy</mat-icon> Usar padrão</button>
-        <button mat-stroked-button (click)="abrirRegra()"><mat-icon>add</mat-icon> Novo desconto</button>
+        <button mat-stroked-button (click)="importar()">
+          <mat-icon>file_copy</mat-icon> Usar padrão
+        </button>
+        <button mat-stroked-button (click)="abrirRegra()">
+          <mat-icon>add</mat-icon> Novo desconto
+        </button>
       </div>
     }
   </div>
@@ -95,7 +109,9 @@
   <div class="topo-secao">
     <div>
       <h2>Simular preço</h2>
-      <p class="ajuda">Confira quanto alguém pagaria, com as regras acima, antes de abrir as inscrições.</p>
+      <p class="ajuda">
+        Confira quanto alguém pagaria, com as regras acima, antes de abrir as inscrições.
+      </p>
     </div>
   </div>
   <div class="simulador">
@@ -114,7 +130,13 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>CPF (listas de CPF)</mat-label>
-        <input matInput formControlName="cpf" maxlength="14" inputmode="numeric" (input)="formatarCpf()" />
+        <input
+          matInput
+          formControlName="cpf"
+          maxlength="14"
+          inputmode="numeric"
+          (input)="formatarCpf()"
+        />
       </mat-form-field>
       @if (podeEditar()) {
         <mat-form-field appearance="outline">
@@ -156,7 +178,9 @@
           <span>{{ r.valorFinal | currency: 'BRL' }}</span>
         </div>
         @if (r.cupomInvalido) {
-          <span class="alerta">O cupom informado não existe, está inativo, fora do prazo ou esgotado.</span>
+          <span class="alerta"
+            >O cupom informado não existe, está inativo, fora do prazo ou esgotado.</span
+          >
         }
         @if (r.exigeComprovante) {
           <span class="secundario">O participante precisará enviar comprovante.</span>

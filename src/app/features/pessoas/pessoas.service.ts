@@ -32,9 +32,16 @@ export class PessoasService {
   }
 
   /** Procura em todo o cadastro pelo CPF ou OAB; null se nao existir. */
-  porDocumento(doc: { cpf?: string | null; oabNumero?: string | null; oabUf?: string | null }): Observable<PessoaResumo | null> {
+  porDocumento(doc: {
+    cpf?: string | null;
+    oabNumero?: string | null;
+    oabUf?: string | null;
+  }): Observable<PessoaResumo | null> {
     return this.http
-      .get<PessoaResumo>(`${this.url}/documento`, { params: montarParams(doc), observe: 'response' })
+      .get<PessoaResumo>(`${this.url}/documento`, {
+        params: montarParams(doc),
+        observe: 'response',
+      })
       .pipe(map((r) => (r.status === 200 ? r.body : null)));
   }
 

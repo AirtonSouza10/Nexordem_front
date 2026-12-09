@@ -177,7 +177,9 @@ export class EventosService {
   }
 
   importarRegras(id: number, regraIds: number[]): Observable<RegraDesconto[]> {
-    return this.http.post<RegraDesconto[]>(`${this.url}/${id}/regras-desconto/importar`, { regraIds });
+    return this.http.post<RegraDesconto[]>(`${this.url}/${id}/regras-desconto/importar`, {
+      regraIds,
+    });
   }
 
   simularPreco(id: number, dados: SimulacaoRequest): Observable<ResultadoPreco> {

@@ -22,13 +22,19 @@ export const NOME_FINALIDADE: Record<FinalidadeEmail, string> = {
 };
 
 export const AJUDA_FINALIDADE: Partial<Record<FinalidadeEmail, string>> = {
-  INSCRICAO_RECEBIDA: 'Enviado quando a inscrição ainda depende de pagamento, comprovante ou está na lista de espera.',
-  CONFIRMACAO_INSCRICAO: 'Enviado quando a inscrição fica confirmada sem pagamento (gratuita, isenta ou aprovada).',
-  PAGAMENTO_CONFIRMADO: 'Enviado quando a equipe confirma o pagamento e a inscrição fica confirmada.',
-  VAGA_LIBERADA: 'Enviado a quem sai da lista de espera e ainda precisa pagar ou enviar comprovante.',
+  INSCRICAO_RECEBIDA:
+    'Enviado quando a inscrição ainda depende de pagamento, comprovante ou está na lista de espera.',
+  CONFIRMACAO_INSCRICAO:
+    'Enviado quando a inscrição fica confirmada sem pagamento (gratuita, isenta ou aprovada).',
+  PAGAMENTO_CONFIRMADO:
+    'Enviado quando a equipe confirma o pagamento e a inscrição fica confirmada.',
+  VAGA_LIBERADA:
+    'Enviado a quem sai da lista de espera e ainda precisa pagar ou enviar comprovante.',
   LEMBRETE: 'Enviado aos confirmados alguns dias antes do evento.',
-  CANCELAMENTO: 'Enviado quando a inscrição é cancelada ou recusada (inclusive se o evento for cancelado).',
-  CERTIFICADO: 'Enviado com o PDF do certificado em anexo (emissão com envio ou botão Enviar na aba Certificados).',
+  CANCELAMENTO:
+    'Enviado quando a inscrição é cancelada ou recusada (inclusive se o evento for cancelado).',
+  CERTIFICADO:
+    'Enviado com o PDF do certificado em anexo (emissão com envio ou botão Enviar na aba Certificados).',
 };
 
 export type StatusEmail = 'PENDENTE' | 'ENVIANDO' | 'ENVIADO' | 'FALHA' | 'CANCELADO';

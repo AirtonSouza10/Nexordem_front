@@ -14,25 +14,37 @@ import { CertificadosService } from './certificados.service';
   template: `
     <div class="cabecalho">
       <h1>Modelos de certificado</h1>
-      <a mat-flat-button routerLink="/modelos-certificado/novo"><mat-icon>add</mat-icon> Novo modelo</a>
+      <a mat-flat-button routerLink="/modelos-certificado/novo"
+        ><mat-icon>add</mat-icon> Novo modelo</a
+      >
     </div>
     <p class="ajuda">
-      Layouts usados nos certificados dos eventos (A4). Cada evento escolhe o modelo e o texto na aba
-      "Certificados".
+      Layouts usados nos certificados dos eventos (A4). Cada evento escolhe o modelo e o texto na
+      aba "Certificados".
     </p>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ul class="cartoes">
       @for (m of modelos(); track m.id) {
         <li>
-          <a class="cartao link-cartao" [class.inativo]="!m.ativo" [routerLink]="['/modelos-certificado', m.id]">
+          <a
+            class="cartao link-cartao"
+            [class.inativo]="!m.ativo"
+            [routerLink]="['/modelos-certificado', m.id]"
+          >
             <div class="corpo">
               <strong>{{ m.nome }}</strong>
               <div class="chips">
-                <span class="chip" [class.destaque]="!!m.unidadeNome">{{ m.unidadeNome ?? 'Todas as unidades' }}</span>
-                <span class="chip apagado">{{ m.orientacao === 'PAISAGEM' ? 'Paisagem' : 'Retrato' }}</span>
-                <span class="chip apagado">{{ m.tipo === 'IMAGEM_FUNDO' ? 'Imagem de fundo' : 'HTML' }}</span>
+                <span class="chip" [class.destaque]="!!m.unidadeNome">{{
+                  m.unidadeNome ?? 'Todas as unidades'
+                }}</span>
+                <span class="chip apagado">{{
+                  m.orientacao === 'PAISAGEM' ? 'Paisagem' : 'Retrato'
+                }}</span>
+                <span class="chip apagado">{{
+                  m.tipo === 'IMAGEM_FUNDO' ? 'Imagem de fundo' : 'HTML'
+                }}</span>
                 @if (m.versoHtml) {
                   <span class="chip apagado">Com verso</span>
                 }
@@ -42,7 +54,9 @@ import { CertificadosService } from './certificados.service';
                 @if (!m.ativo) {
                   <span class="chip apagado">Desativado</span>
                 }
-                <span class="chip apagado">Alterado em {{ m.atualizadoEm | date: 'dd/MM/yyyy' }}</span>
+                <span class="chip apagado"
+                  >Alterado em {{ m.atualizadoEm | date: 'dd/MM/yyyy' }}</span
+                >
               </div>
             </div>
             <mat-icon class="acoes">chevron_right</mat-icon>
@@ -57,8 +71,13 @@ import { CertificadosService } from './certificados.service';
   `,
   styleUrl: '../precos/precos.scss',
   styles: `
-    .link-cartao { color: inherit; text-decoration: none; }
-    .link-cartao:hover { box-shadow: var(--mat-sys-level1); }
+    .link-cartao {
+      color: inherit;
+      text-decoration: none;
+    }
+    .link-cartao:hover {
+      box-shadow: var(--mat-sys-level1);
+    }
   `,
 })
 export class ModelosCertificado {

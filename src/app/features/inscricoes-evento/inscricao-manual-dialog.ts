@@ -9,7 +9,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { PerguntaFormulario } from '../../core/models/inscricoes-evento.models';
-import { CamposParticipante, CATEGORIAS_COM_OAB, dadosDoParticipante, exigirOab, grupoParticipante } from '../../shared/campos-participante';
+import {
+  CamposParticipante,
+  CATEGORIAS_COM_OAB,
+  dadosDoParticipante,
+  exigirOab,
+  grupoParticipante,
+} from '../../shared/campos-participante';
 import { CamposPerguntas, grupoPerguntas, respostasDo } from '../../shared/campos-perguntas';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { PrecosService } from '../precos/precos.service';
@@ -37,12 +43,14 @@ export interface DadosInscricaoManual {
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Nova inscrição</h2>
     <mat-dialog-content>
       <form [formGroup]="form" id="form-manual" (ngSubmit)="salvar()" class="form">
-        <p class="secundario">Se o CPF já estiver cadastrado, a inscrição usa a ficha existente (sem alterar os dados).</p>
+        <p class="secundario">
+          Se o CPF já estiver cadastrado, a inscrição usa a ficha existente (sem alterar os dados).
+        </p>
         <app-campos-participante [grupo]="form.controls.participante" [exigeOab]="exigeOab()" />
         <div class="linha">
           <mat-form-field appearance="outline">
@@ -72,15 +80,37 @@ export interface DadosInscricaoManual {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-manual" [disabled]="salvando()">Inscrever</button>
+      <button mat-flat-button type="submit" form="form-manual" [disabled]="salvando()">
+        Inscrever
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(600px, 84vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 200px; }
-    h3 { font: var(--mat-sys-title-small); color: var(--mat-sys-primary); margin: 8px 0; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); margin: 0 0 8px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(600px, 84vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 200px;
+    }
+    h3 {
+      font: var(--mat-sys-title-small);
+      color: var(--nx-primary);
+      margin: 8px 0;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+      margin: 0 0 8px;
+    }
   `,
 })
 export class InscricaoManualDialog {
@@ -100,7 +130,9 @@ export class InscricaoManualDialog {
     comprovanteAprovado: new FormControl(true, { nonNullable: true }),
   });
 
-  private readonly categoriaId = toSignal(this.form.controls.categoriaId.valueChanges, { initialValue: null });
+  private readonly categoriaId = toSignal(this.form.controls.categoriaId.valueChanges, {
+    initialValue: null,
+  });
   protected readonly exigeOab = computed(() => {
     const c = this.precos.categoriasAtivas().find((x) => x.id === this.categoriaId());
     return !!c && CATEGORIAS_COM_OAB.includes(c.codigo);

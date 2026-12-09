@@ -35,11 +35,17 @@ describe('precos: resumos', () => {
 
   it('resume quem recebe o desconto', () => {
     expect(resumoCriterio(base)).toBe('Categoria Estudante');
-    expect(resumoCriterio({ ...base, criterio: 'CUPOM', codigoCupom: 'OAB10' })).toBe('Cupom OAB10');
+    expect(resumoCriterio({ ...base, criterio: 'CUPOM', codigoCupom: 'OAB10' })).toBe(
+      'Cupom OAB10',
+    );
     expect(resumoCriterio({ ...base, criterio: 'MEMBRO_COMISSAO' })).toBe(
       'Integrantes de qualquer comissão da unidade',
     );
-    expect(resumoCriterio({ ...base, criterio: 'LISTA_CPF', cpfs: ['1', '2'] })).toBe('2 CPF(s) da lista');
-    expect(resumoCriterio({ ...base, criterio: 'PRIMEIROS_N', limiteUsos: 10 })).toBe('Primeiras 10 inscrições');
+    expect(resumoCriterio({ ...base, criterio: 'LISTA_CPF', cpfs: ['1', '2'] })).toBe(
+      '2 CPF(s) da lista',
+    );
+    expect(resumoCriterio({ ...base, criterio: 'PRIMEIROS_N', limiteUsos: 10 })).toBe(
+      'Primeiras 10 inscrições',
+    );
   });
 });

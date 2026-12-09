@@ -43,6 +43,8 @@ import { AbaEmails } from '../emails/aba-emails';
 import { AbaCertificados } from '../certificados/aba-certificados';
 import { EventosService } from './eventos.service';
 import { MotivoDialog } from './motivo-dialog';
+import { StatusBadge } from '../../shared/ui';
+import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
 const BARRA_QUILL = [
   ['bold', 'italic', 'underline'],
@@ -82,6 +84,7 @@ interface AcaoMenu {
     AbaCertificados,
     AbaPrecos,
     AbaFormulario,
+    StatusBadge,
   ],
   templateUrl: './evento-editor.html',
   styleUrls: ['./eventos.scss', './evento-editor.scss'],
@@ -105,6 +108,7 @@ export class EventoEditor {
   protected readonly tipos = Object.keys(NOME_TIPO_EVENTO) as TipoEvento[];
   protected readonly modalidades = Object.keys(NOME_MODALIDADE) as ModalidadeEvento[];
   protected readonly barraQuill = BARRA_QUILL;
+  protected readonly rotularBarra = rotularBarraQuill;
   protected readonly carga = formatarCargaHoraria;
   protected readonly url = urlArquivo;
 
@@ -127,9 +131,17 @@ export class EventoEditor {
     const lista: AcaoMenu[] = [];
     if (s === 'RASCUNHO') lista.push({ acao: 'publicar', rotulo: 'Publicar', icone: 'public' });
     if (s === 'PUBLICADO')
-      lista.push({ acao: 'encerrar-inscricoes', rotulo: 'Encerrar inscrições', icone: 'event_busy' });
+      lista.push({
+        acao: 'encerrar-inscricoes',
+        rotulo: 'Encerrar inscrições',
+        icone: 'event_busy',
+      });
     if (s === 'INSCRICOES_ENCERRADAS')
-      lista.push({ acao: 'reabrir-inscricoes', rotulo: 'Reabrir inscrições', icone: 'event_available' });
+      lista.push({
+        acao: 'reabrir-inscricoes',
+        rotulo: 'Reabrir inscrições',
+        icone: 'event_available',
+      });
     if (s === 'PUBLICADO' || s === 'INSCRICOES_ENCERRADAS') {
       lista.push({ acao: 'iniciar', rotulo: 'Marcar como em andamento', icone: 'play_circle' });
       lista.push({ acao: 'despublicar', rotulo: 'Voltar para rascunho', icone: 'unpublished' });
@@ -159,7 +171,10 @@ export class EventoEditor {
     valorBase: [null as number | null, Validators.min(0.01)],
     instrucoesPagamento: [''],
     horasLimiteCancelamento: [24, [Validators.required, Validators.min(0), Validators.max(720)]],
-    frequenciaMinimaCertificado: [75, [Validators.required, Validators.min(0), Validators.max(100)]],
+    frequenciaMinimaCertificado: [
+      75,
+      [Validators.required, Validators.min(0), Validators.max(100)],
+    ],
     cargaHorariaManual: [false],
     cargaHorariaHoras: [null as number | null, Validators.min(0)],
     slug: ['', Validators.pattern(/^([a-z0-9]+(-[a-z0-9]+)*)?$/)],
@@ -185,7 +200,8 @@ export class EventoEditor {
       .subscribe((p) => {
         this.comissoes.set(p?.content ?? []);
         const c = this.form.controls.comissaoId.value;
-        if (c && !this.comissoes().some((x) => x.id === c)) this.form.controls.comissaoId.setValue(null);
+        if (c && !this.comissoes().some((x) => x.id === c))
+          this.form.controls.comissaoId.setValue(null);
       });
   }
 
@@ -292,7 +308,9 @@ export class EventoEditor {
     req.subscribe({
       next: (e) => {
         this.salvando.set(false);
-        this.notificacao.sucesso(atual ? 'Evento atualizado.' : 'Evento criado. Agora monte a programação e a equipe.');
+        this.notificacao.sucesso(
+          atual ? 'Evento atualizado.' : 'Evento criado. Agora monte a programação e a equipe.',
+        );
         if (atual) this.aplicar(e);
         else this.router.navigate(['/eventos', e.id]);
       },
@@ -303,7 +321,11 @@ export class EventoEditor {
   mudarStatus(a: AcaoMenu): void {
     const e = this.evento();
     if (!e) return;
-    confirmar(this.dialog, { titulo: a.rotulo, mensagem: `${a.rotulo}: "${e.titulo}"?`, confirmar: a.rotulo })
+    confirmar(this.dialog, {
+      titulo: a.rotulo,
+      mensagem: `${a.rotulo}: "${e.titulo}"?`,
+      confirmar: a.rotulo,
+    })
       .pipe(
         filter(Boolean),
         switchMap(() => this.service.mudarStatus(e.id, a.acao)),
@@ -341,7 +363,8 @@ export class EventoEditor {
     if (!e) return;
     confirmar(this.dialog, {
       titulo: 'Duplicar evento',
-      mensagem: 'Será criado um rascunho com os mesmos dados, programação e equipe (sem inscrições).',
+      mensagem:
+        'Será criado um rascunho com os mesmos dados, programação e equipe (sem inscrições).',
       confirmar: 'Duplicar',
     })
       .pipe(

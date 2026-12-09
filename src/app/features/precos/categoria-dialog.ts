@@ -23,7 +23,7 @@ import { PrecosService } from './precos.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ c ? 'Editar categoria' : 'Nova categoria' }}</h2>
     <mat-dialog-content>
@@ -50,11 +50,19 @@ import { PrecosService } from './precos.service';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-categoria" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-categoria" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(480px, 82vw); padding-top: 8px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(480px, 82vw);
+      padding-top: 8px;
+    }
   `,
 })
 export class CategoriaDialog {

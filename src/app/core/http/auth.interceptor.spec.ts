@@ -48,7 +48,13 @@ describe('authInterceptor', () => {
     ctrl.expectOne('/api/v1/unidades').flush({}, { status: 401, statusText: 'Unauthorized' });
     ctrl
       .expectOne((r) => r.url.endsWith('/auth/refresh'))
-      .flush({ accessToken: 'novo', refreshToken: 'r2', tipo: 'Bearer', expiraEm: '', usuario: null });
+      .flush({
+        accessToken: 'novo',
+        refreshToken: 'r2',
+        tipo: 'Bearer',
+        expiraEm: '',
+        usuario: null,
+      });
     const repetida = ctrl.expectOne('/api/v1/unidades');
     expect(repetida.request.headers.get('Authorization')).toBe('Bearer novo');
     repetida.flush({ ok: true });

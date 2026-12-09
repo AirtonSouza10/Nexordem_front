@@ -50,25 +50,88 @@ import { LoteInscricoesDialog } from './lote-inscricoes-dialog';
   templateUrl: './inscricoes-evento.html',
   styleUrls: ['../../shared/lista.scss', './inscricoes-evento.scss'],
   styles: `
-    .cabecalho .titulos { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 300px; }
-    .cabecalho h1 { overflow-wrap: anywhere; }
-    .contadores { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .contador { display: flex; flex-direction: column; padding: 8px 14px; border-radius: 12px; cursor: pointer;
-      border: 1px solid var(--mat-sys-outline-variant); background: var(--mat-sys-surface); font: inherit;
-      color: inherit; text-align: left; min-width: 110px; }
-    .contador strong { font: var(--mat-sys-title-large); }
-    .contador.ativo { border-color: var(--mat-sys-primary); box-shadow: inset 0 0 0 1px var(--mat-sys-primary); }
-    .grade { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
-    .cartao { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 12px;
-      border: 1px solid var(--mat-sys-outline-variant); background: var(--mat-sys-surface); cursor: pointer;
-      text-align: left; font: inherit; color: inherit; min-width: 0; overflow-wrap: anywhere; width: 100%; }
-    .cartao:hover { box-shadow: var(--mat-sys-level1); }
-    .linha-topo { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .nome { font: var(--mat-sys-title-small); }
-    .valor { font: var(--mat-sys-label-large); white-space: nowrap; }
-    .aviso-fim { padding: 8px 12px; border-radius: 8px; background: var(--mat-sys-surface-container-high);
-      margin-bottom: 12px; }
+    .cabecalho .titulos {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 1 1 300px;
+    }
+    .cabecalho h1 {
+      overflow-wrap: anywhere;
+    }
+    .contadores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .contador {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1px solid var(--nx-border);
+      background: var(--nx-surface);
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      min-width: 110px;
+    }
+    .contador strong {
+      font: var(--mat-sys-title-large);
+    }
+    .contador.ativo {
+      border-color: var(--nx-primary);
+      box-shadow: inset 0 0 0 1px var(--nx-primary);
+    }
+    .grade {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    }
+    .cartao {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--nx-border);
+      background: var(--nx-surface);
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      width: 100%;
+    }
+    .cartao:hover {
+      box-shadow: var(--mat-sys-level1);
+    }
+    .linha-topo {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .nome {
+      font: var(--mat-sys-title-small);
+    }
+    .valor {
+      font: var(--mat-sys-label-large);
+      white-space: nowrap;
+    }
+    .aviso-fim {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--nx-surface-muted);
+      margin-bottom: 12px;
+    }
   `,
 })
 export class InscricoesEvento {
@@ -184,7 +247,9 @@ export class InscricoesEvento {
 
   nova(): void {
     this.dialog
-      .open(InscricaoManualDialog, { data: { eventoId: this.eventoId(), gratuito: this.evento()?.gratuito ?? true } })
+      .open(InscricaoManualDialog, {
+        data: { eventoId: this.eventoId(), gratuito: this.evento()?.gratuito ?? true },
+      })
       .afterClosed()
       .pipe(filter(Boolean))
       .subscribe(() => this.recarregar());

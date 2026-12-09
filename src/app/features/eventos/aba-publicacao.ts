@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, OnDestroy, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  OnDestroy,
+  output,
+  signal,
+} from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,7 +21,14 @@ import { EventosService } from './eventos.service';
 /** Link publico, QR code do evento e opcoes de divulgacao. */
 @Component({
   selector: 'app-aba-publicacao',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, MatButtonModule, MatIconModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSlideToggleModule,
+    MatButtonModule,
+    MatIconModule,
+  ],
   template: `
     <div class="publicacao">
       <section>
@@ -23,7 +39,8 @@ import { EventosService } from './eventos.service';
               O evento ainda não aparece para o público. Use Ações → Publicar quando estiver pronto.
             }
             @case ('PUBLICADO') {
-              O evento está publicado. As inscrições pelo formulário público chegam na próxima etapa do sistema.
+              O evento está publicado. As inscrições pelo formulário público chegam na próxima etapa
+              do sistema.
             }
             @default {
               Para mudar a situação, use o botão Ações no topo da página.
@@ -36,7 +53,9 @@ import { EventosService } from './eventos.service';
         <h3 class="grupo">Endereço público</h3>
         <div class="link">
           <code>{{ link() }}</code>
-          <button mat-icon-button type="button" (click)="copiar()" aria-label="Copiar link"><mat-icon>content_copy</mat-icon></button>
+          <button mat-icon-button type="button" (click)="copiar()" aria-label="Copiar link">
+            <mat-icon>content_copy</mat-icon>
+          </button>
         </div>
         <mat-form-field appearance="outline" class="slug">
           <mat-label>Final do endereço</mat-label>
@@ -46,7 +65,9 @@ import { EventosService } from './eventos.service';
             <mat-error>Use só letras minúsculas, números e hífens</mat-error>
           }
         </mat-form-field>
-        <mat-slide-toggle formControlName="publico">Mostrar na lista pública de eventos</mat-slide-toggle>
+        <mat-slide-toggle formControlName="publico"
+          >Mostrar na lista pública de eventos</mat-slide-toggle
+        >
         <p class="secundario">Desligado: só quem tiver o link encontra o evento.</p>
         @if (podeEditar()) {
           <div><button mat-flat-button type="button" (click)="salvar.emit()">Salvar</button></div>
@@ -65,15 +86,52 @@ import { EventosService } from './eventos.service';
     </div>
   `,
   styles: `
-    :host { display: block; padding: 16px 0; max-width: 920px; }
-    .publicacao { display: flex; flex-direction: column; gap: 16px; }
-    section { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-    .grupo { font: var(--mat-sys-title-small); margin: 8px 0 0; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); margin: 0; }
-    .link { display: flex; align-items: center; gap: 4px; max-width: 100%; }
-    code { overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--mat-sys-surface-container); }
-    .slug { width: min(520px, 100%); }
-    .qr { width: 220px; height: 220px; border: 1px solid var(--mat-sys-outline-variant); border-radius: 12px; }
+    :host {
+      display: block;
+      padding: 16px 0;
+      max-width: 920px;
+    }
+    .publicacao {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .grupo {
+      font: var(--mat-sys-title-small);
+      margin: 8px 0 0;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+      margin: 0;
+    }
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    code {
+      overflow-wrap: anywhere;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--nx-surface-muted);
+    }
+    .slug {
+      width: min(520px, 100%);
+    }
+    .qr {
+      width: 220px;
+      height: 220px;
+      border: 1px solid var(--nx-border);
+      border-radius: 12px;
+    }
   `,
 })
 export class AbaPublicacao implements OnDestroy {
@@ -104,7 +162,9 @@ export class AbaPublicacao implements OnDestroy {
   }
 
   copiar(): void {
-    navigator.clipboard.writeText(this.link()).then(() => this.notificacao.sucesso('Link copiado.'));
+    navigator.clipboard
+      .writeText(this.link())
+      .then(() => this.notificacao.sucesso('Link copiado.'));
   }
 
   ngOnDestroy(): void {

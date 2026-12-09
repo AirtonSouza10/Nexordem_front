@@ -1,77 +1,122 @@
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { map } from 'rxjs';
+import { A11yModule } from '@angular/cdk/a11y';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatDialog } from '@angular/material/dialog';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { Perfil } from '../../core/models/auth.models';
+import { LogotiposAtivosService } from '../../core/logotipos/logotipos-ativos.service';
+import { UnidadeAtualService } from '../../shared/unidade-atual.service';
+import { BuscaGlobal } from './busca-global/busca-global';
+import { PreferenciasLayoutService } from './preferencias-layout.service';
+import { Sidebar } from './sidebar/sidebar';
+import { Topbar } from './topbar/topbar';
 
-interface ItemMenu {
-  rota: string;
-  rotulo: string;
-  icone: string;
-  perfis?: Perfil[];
-}
+/** Abaixo desta largura o menu lateral vira drawer sobreposto. */
+export const CONSULTA_DRAWER = '(max-width: 1023.98px)';
 
 @Component({
   selector: 'app-shell',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    MatIconModule,
-    MatButtonModule,
-  ],
+  imports: [RouterOutlet, A11yModule, Sidebar, Topbar],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
+  host: {
+    '(document:keydown)': 'atalho($event)',
+  },
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly preferencias = inject(PreferenciasLayoutService);
+  protected readonly logotipos = inject(LogotiposAtivosService);
+  private readonly dialog = inject(MatDialog);
 
-  protected readonly celular = toSignal(
+  /** So quem gerencia unidades carrega a lista (os demais perfis nao tem acesso a ela). */
+  private readonly unidadeAtual = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR')
+    ? inject(UnidadeAtualService)
+    : null;
+
+  protected readonly modoDrawer = toSignal(
     inject(BreakpointObserver)
-      .observe(Breakpoints.Handset)
+      .observe(CONSULTA_DRAWER)
       .pipe(map((r) => r.matches)),
     { initialValue: false },
   );
 
-  private readonly itens: ItemMenu[] = [
-    { rota: '/inicio', rotulo: 'Início', icone: 'dashboard' },
-    { rota: '/eventos', rotulo: 'Eventos', icone: 'event' },
-    { rota: '/comissoes', rotulo: 'Comissões', icone: 'groups', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/inscricoes', rotulo: 'Inscrições', icone: 'how_to_reg', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/pessoas', rotulo: 'Pessoas', icone: 'badge', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/unidades', rotulo: 'Unidades', icone: 'apartment', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/descontos-padrao', rotulo: 'Descontos padrão', icone: 'sell', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/modelos-email', rotulo: 'Modelos de e-mail', icone: 'mail', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/modelos-certificado', rotulo: 'Modelos de certificado', icone: 'workspace_premium', perfis: ['SUPER_ADMIN', 'GESTOR'] },
-    { rota: '/tipos-pessoa', rotulo: 'Tipos de pessoa', icone: 'category', perfis: ['SUPER_ADMIN'] },
-    {
-      rota: '/categorias-participante',
-      rotulo: 'Categorias de participante',
-      icone: 'style',
-      perfis: ['SUPER_ADMIN'],
-    },
-    { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ['SUPER_ADMIN'] },
-    { rota: '/auditoria', rotulo: 'Auditoria', icone: 'history', perfis: ['SUPER_ADMIN'] },
-  ];
+  protected readonly drawerAberto = signal(false);
 
-  protected readonly menu = computed(() =>
-    this.itens.filter((i) => !i.perfis || this.auth.temPerfil(...i.perfis)),
+  /** Sidebar visualmente recolhida (so no modo fixo; o drawer sempre abre expandido). */
+  protected readonly recolhida = computed(
+    () => !this.modoDrawer() && this.preferencias.sidebarRecolhida(),
   );
 
-  protected readonly nomePerfil: Record<Perfil, string> = {
-    SUPER_ADMIN: 'Super administrador',
-    GESTOR: 'Gestor',
-    PRESIDENTE_COMISSAO: 'Presidente de comissão',
-    EQUIPE_EVENTO: 'Equipe de evento',
-  };
+  protected readonly menuExpandido = computed(() =>
+    this.modoDrawer() ? this.drawerAberto() : !this.preferencias.sidebarRecolhida(),
+  );
+
+  protected readonly unidades = computed(() => this.unidadeAtual?.unidades() ?? []);
+  protected readonly unidadeId = computed(() => this.unidadeAtual?.id() ?? null);
+  protected readonly nomeUnidadeAtiva = computed(
+    () => this.unidadeAtual?.unidade()?.nome ?? this.auth.usuario()?.unidades[0]?.nome ?? null,
+  );
+
+  /** Unidade cujos logotipos aparecem no menu: a selecionada (gestao) ou a primeira do usuario. */
+  private readonly unidadeDoLogo = computed(() => {
+    if (!this.unidadeAtual) return this.auth.usuario()?.unidades[0]?.id ?? null;
+    // Espera a lista de unidades para nao piscar o logo geral antes do da unidade
+    return this.unidadeAtual.unidades().length ? this.unidadeAtual.id() : undefined;
+  });
+
+  constructor() {
+    effect(() => this.logotipos.usarUnidade(this.unidadeDoLogo()));
+
+    // No modo drawer, navegar fecha o menu
+    inject(Router)
+      .events.pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.drawerAberto.set(false));
+  }
+
+  protected alternarMenu(): void {
+    if (this.modoDrawer()) {
+      this.drawerAberto.update((v) => !v);
+    } else {
+      this.preferencias.alternarSidebar();
+    }
+  }
+
+  protected fecharDrawer(): void {
+    this.drawerAberto.set(false);
+  }
+
+  protected trocarUnidade(id: number): void {
+    this.unidadeAtual?.selecionar(id);
+  }
+
+  protected abrirBusca(): void {
+    if (this.dialog.getDialogById('busca-global')) return;
+    this.dialog.open(BuscaGlobal, {
+      id: 'busca-global',
+      width: '640px',
+      maxWidth: '94vw',
+      position: { top: '12vh' },
+      autoFocus: 'input',
+      ariaLabel: 'Busca global',
+    });
+  }
+
+  protected atalho(e: KeyboardEvent): void {
+    const tecla = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && tecla === 'b') {
+      e.preventDefault();
+      this.alternarMenu();
+    } else if ((e.ctrlKey || e.metaKey) && !e.altKey && tecla === 'k') {
+      e.preventDefault();
+      this.abrirBusca();
+    } else if (tecla === 'escape' && this.modoDrawer() && this.drawerAberto()) {
+      this.fecharDrawer();
+    }
+  }
 }

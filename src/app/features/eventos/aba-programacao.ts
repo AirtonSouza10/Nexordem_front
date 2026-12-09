@@ -19,7 +19,8 @@ import { SessaoDialog } from './sessao-dialog';
   template: `
     <div class="topo-aba">
       <p class="secundario">
-        {{ sessoes().length }} sessão(ões) · carga horária total {{ carga(evento().cargaHorariaTotal) }}
+        {{ sessoes().length }} sessão(ões) · carga horária total
+        {{ carga(evento().cargaHorariaTotal) }}
         {{ evento().cargaHorariaManual ? '(informada manualmente)' : '(soma das sessões)' }}
       </p>
       @if (podeEditar()) {
@@ -27,7 +28,7 @@ import { SessaoDialog } from './sessao-dialog';
       }
     </div>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <ol class="sessoes">
       @for (s of sessoes(); track s.id) {
@@ -47,8 +48,12 @@ import { SessaoDialog } from './sessao-dialog';
           </div>
           @if (podeEditar()) {
             <div class="acoes">
-              <button mat-icon-button (click)="abrir(s)" aria-label="Editar sessão"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button (click)="excluir(s)" aria-label="Excluir sessão"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button (click)="abrir(s)" aria-label="Editar sessão">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="excluir(s)" aria-label="Excluir sessão">
+                <mat-icon>delete</mat-icon>
+              </button>
             </div>
           }
         </li>

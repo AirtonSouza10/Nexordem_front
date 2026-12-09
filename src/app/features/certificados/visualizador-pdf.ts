@@ -10,13 +10,15 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     }
   `,
   styles: `
-    :host { display: block; }
+    :host {
+      display: block;
+    }
     iframe {
       width: 100%;
       height: var(--altura, 70vh);
-      border: 1px solid var(--mat-sys-outline-variant);
+      border: 1px solid var(--nx-border);
       border-radius: 12px;
-      background: var(--mat-sys-surface-container);
+      background: var(--nx-surface-muted);
     }
   `,
 })

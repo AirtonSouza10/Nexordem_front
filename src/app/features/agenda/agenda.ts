@@ -30,7 +30,7 @@ import { TopoPublico } from './topo-publico';
   template: `
     <app-topo-publico />
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <main class="conteudo">
       <h1>Agenda de eventos</h1>
@@ -54,14 +54,24 @@ import { TopoPublico } from './topo-publico';
               </span>
             </div>
             <div class="corpo">
-              <span class="secundario">{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span>
+              <span class="secundario"
+                >{{ nomeTipo[e.tipo] }} · {{ nomeModalidade[e.modalidade] }}</span
+              >
               <strong class="titulo">{{ e.titulo }}</strong>
-              <span class="linha-info"><mat-icon>schedule</mat-icon>{{ e.dataInicio | date: "EEE, dd/MM/yyyy 'às' HH:mm" }}</span>
+              <span class="linha-info"
+                ><mat-icon>schedule</mat-icon
+                >{{ e.dataInicio | date: "EEE, dd/MM/yyyy 'às' HH:mm" }}</span
+              >
               @if (e.local) {
                 <span class="linha-info"><mat-icon>place</mat-icon>{{ e.local }}</span>
               }
-              <span class="linha-info"><mat-icon>apartment</mat-icon>{{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}</span>
-              <span class="preco">{{ e.gratuito ? 'Gratuito' : 'A partir de ' + (e.valorAtual | currency: 'BRL') }}</span>
+              <span class="linha-info"
+                ><mat-icon>apartment</mat-icon>{{ e.unidadeNome
+                }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}</span
+              >
+              <span class="preco">{{
+                e.gratuito ? 'Gratuito' : 'A partir de ' + (e.valorAtual | currency: 'BRL')
+              }}</span>
             </div>
           </a>
         } @empty {
@@ -74,11 +84,28 @@ import { TopoPublico } from './topo-publico';
   `,
   styleUrls: ['./publico.scss', '../eventos/eventos.scss'],
   styles: `
-    .busca { width: min(420px, 100%); margin: 8px 0 16px; }
-    .selo { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 999px;
-      font: var(--mat-sys-label-medium); background: var(--mat-sys-surface-container-highest); }
-    .selo.aberto { background: #d7f5dd; color: #0b5d1e; }
-    .preco { margin-top: 8px; font: var(--mat-sys-label-large); color: var(--mat-sys-primary); }
+    .busca {
+      width: min(420px, 100%);
+      margin: 8px 0 16px;
+    }
+    .selo {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font: var(--mat-sys-label-medium);
+      background: var(--nx-neutral-bg);
+    }
+    .selo.aberto {
+      background: var(--nx-success-bg);
+      color: var(--nx-success-text);
+    }
+    .preco {
+      margin-top: 8px;
+      font: var(--mat-sys-label-large);
+      color: var(--nx-primary);
+    }
   `,
 })
 export class Agenda {
@@ -93,7 +120,9 @@ export class Agenda {
 
   protected readonly filtrados = computed(() => {
     const t = this.termo().trim().toLowerCase();
-    return t ? this.eventos().filter((e) => (e.titulo + ' ' + (e.local ?? '')).toLowerCase().includes(t)) : this.eventos();
+    return t
+      ? this.eventos().filter((e) => (e.titulo + ' ' + (e.local ?? '')).toLowerCase().includes(t))
+      : this.eventos();
   });
 
   constructor() {

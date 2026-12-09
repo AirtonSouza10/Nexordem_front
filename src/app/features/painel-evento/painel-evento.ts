@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,6 +13,15 @@ import {
   recebido,
   RelatorioEvento,
 } from '../../core/models/relatorio-evento.models';
+import {
+  GraficoBarras,
+  GraficoColunas,
+  ItemGraficoBarras,
+  ItemGraficoColunas,
+  PageHeader,
+  StatCard,
+  TomStat,
+} from '../../shared/ui';
 import { EventosService } from '../eventos/eventos.service';
 import { PainelEventoService } from './painel-evento.service';
 
@@ -22,12 +31,24 @@ interface Indicador {
   icone: string;
   detalhe?: string;
   barra?: number | null;
+  tom?: TomStat;
 }
 
 /** Painel do evento: indicadores, atalhos e relatorios (com exportacao .xlsx). */
 @Component({
   selector: 'app-painel-evento',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    PageHeader,
+    StatCard,
+    GraficoBarras,
+    GraficoColunas,
+  ],
   templateUrl: './painel-evento.html',
   styleUrls: ['./painel-evento.scss', './painel-evento-relatorios.scss'],
 })
@@ -66,9 +87,10 @@ export class PainelEvento {
         rotulo: 'Pendentes',
         valor: i.pendentesPagamento + i.pendentesAprovacao,
         icone: 'hourglass_top',
+        tom: i.pendentesPagamento + i.pendentesAprovacao ? 'alerta' : 'navy',
         detalhe: `${i.pendentesPagamento} pagamento · ${i.pendentesAprovacao} comprovante`,
       },
-      { rotulo: 'Lista de espera', valor: i.listaEspera, icone: 'queue' },
+      { rotulo: 'Lista de espera', valor: i.listaEspera, icone: 'queue', tom: 'navy' },
       {
         rotulo: 'Presentes',
         valor: i.presentes,
@@ -80,12 +102,14 @@ export class PainelEvento {
         rotulo: 'Certificados emitidos',
         valor: i.certificadosValidos,
         icone: 'workspace_premium',
+        tom: 'navy',
         detalhe: i.certificadosRevogados ? `${i.certificadosRevogados} revogado(s)` : undefined,
       },
       {
         rotulo: 'E-mails enviados',
         valor: i.emailsEnviados,
         icone: 'mail',
+        tom: i.emailsComFalha ? 'erro' : 'navy',
         detalhe: i.emailsComFalha ? `${i.emailsComFalha} com falha` : undefined,
       },
     ];
@@ -99,8 +123,28 @@ export class PainelEvento {
       .map(([s, n]) => ({ status: s, nome: NOME_STATUS_INSCRICAO[s] ?? s, quantidade: n }));
   });
 
-  protected readonly maiorDia = computed(() =>
-    Math.max(1, ...(this.dados()?.inscricoesPorDia ?? []).map((d) => d.quantidade)),
+  protected readonly graficoSituacoes = computed<ItemGraficoBarras[]>(() =>
+    this.situacoes().map((s) => ({ rotulo: s.nome, valor: s.quantidade })),
+  );
+
+  protected readonly graficoCategorias = computed<ItemGraficoBarras[]>(() =>
+    (this.dados()?.porCategoria ?? []).map((c) => ({
+      rotulo: c.categoria,
+      valor: c.inscritos,
+      valor2: c.confirmados,
+    })),
+  );
+
+  protected readonly graficoDias = computed<ItemGraficoColunas[]>(() =>
+    this.dias().map((d) => {
+      const [a, m, dia] = d.dia.split('-');
+      const n = d.quantidade;
+      return {
+        rotulo: `${dia}/${m}`,
+        valor: n,
+        dica: `${dia}/${m}/${a}: ${n} ${n === 1 ? 'inscrição' : 'inscrições'}`,
+      };
+    }),
   );
 
   /** Os ultimos 30 dias com inscricao, para o grafico nao crescer sem fim. */

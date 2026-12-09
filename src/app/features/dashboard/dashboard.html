@@ -1,77 +1,119 @@
-<div class="cabecalho">
-  <h1>Painel da unidade</h1>
-  <div class="acoes-topo">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade">
-      <mat-label>Unidade</mat-label>
-      <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
-        @for (u of unidadeAtual.unidades(); track u.id) {
-          <mat-option [value]="u.id">{{ u.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <button
-      mat-stroked-button
-      (click)="exportacao.comissoesDaUnidade(unidadeAtual.id()!)"
-      [disabled]="exportacao.exportando() || !unidadeAtual.id()"
-    >
-      <mat-icon>download</mat-icon> Exportar Excel
-    </button>
-  </div>
-</div>
+<app-page-header
+  titulo="Painel da unidade"
+  [subtitulo]="dados()?.unidadeNome ?? 'Visão geral das comissões e integrantes'"
+>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="seletor-unidade" acoes>
+    <mat-label>Unidade</mat-label>
+    <mat-select [value]="unidadeAtual.id()" (valueChange)="unidadeAtual.selecionar($event)">
+      @for (u of unidadeAtual.unidades(); track u.id) {
+        <mat-option [value]="u.id">{{ u.nome }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button
+    mat-stroked-button
+    acoes
+    (click)="exportacao.comissoesDaUnidade(unidadeAtual.id()!)"
+    [disabled]="exportacao.exportando() || !unidadeAtual.id()"
+  >
+    <mat-icon>download</mat-icon> Exportar Excel
+  </button>
+</app-page-header>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  @if (dados()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+  } @else {
+    <app-skeleton tipo="cards" [linhas]="4" />
+  }
 }
 
 @if (dados(); as d) {
   <section class="cards" aria-label="Totais da unidade">
-    <div class="card">
-      <span class="valor">{{ d.totais.comissoes }}</span>
-      <span class="rotulo">Comissões ativas</span>
-    </div>
-    <div class="card ok">
-      <span class="valor">{{ d.totais.diretoriaOk }}</span>
-      <span class="rotulo">Diretoria completa</span>
-    </div>
-    <div class="card alerta">
-      <span class="valor">{{ d.totais.faltaIntegrantes }}</span>
-      <span class="rotulo">Falta integrantes</span>
-    </div>
-    <div class="card perigo">
-      <span class="valor">{{ d.totais.semContato }}</span>
-      <span class="rotulo">Sem contato</span>
-    </div>
-    <div class="card">
-      <span class="valor"
-        >{{ d.totais.cargosPreenchidos }}
-        <small>/ {{ d.totais.cargosPreenchidos + d.totais.cargosVagos }}</small></span
-      >
-      <span class="rotulo">Cargos de diretoria preenchidos</span>
-    </div>
-    <div class="card">
-      <span class="valor">{{ d.totais.totalIntegrantes }}</span>
-      <span class="rotulo">Participações aprovadas</span>
-    </div>
-    <div class="card">
-      <span class="valor">{{ d.totais.pessoasUnicas }}</span>
-      <span class="rotulo">Pessoas diferentes</span>
-    </div>
-    <a class="card link" routerLink="/inscricoes">
-      <span class="valor">{{ d.totais.pendentes }}</span>
-      <span class="rotulo">Inscrições pendentes</span>
-    </a>
+    <app-stat-card rotulo="Comissões ativas" [valor]="d.totais.comissoes" icone="groups" />
+    <app-stat-card
+      rotulo="Diretoria completa"
+      [valor]="d.totais.diretoriaOk"
+      icone="verified"
+      tom="sucesso"
+    />
+    <app-stat-card
+      rotulo="Falta integrantes"
+      [valor]="d.totais.faltaIntegrantes"
+      icone="person_add"
+      tom="alerta"
+    />
+    <app-stat-card
+      rotulo="Sem contato"
+      [valor]="d.totais.semContato"
+      icone="phone_disabled"
+      tom="erro"
+    />
+    <app-stat-card
+      rotulo="Cargos de diretoria"
+      [valor]="d.totais.cargosPreenchidos"
+      [complemento]="'/ ' + (d.totais.cargosPreenchidos + d.totais.cargosVagos)"
+      legenda="preenchidos"
+      icone="badge"
+      tom="navy"
+    />
+    <app-stat-card
+      rotulo="Participações aprovadas"
+      [valor]="d.totais.totalIntegrantes"
+      icone="how_to_reg"
+      tom="navy"
+    />
+    <app-stat-card
+      rotulo="Pessoas diferentes"
+      [valor]="d.totais.pessoasUnicas"
+      icone="person"
+      tom="navy"
+    />
+    <app-stat-card
+      rotulo="Inscrições pendentes"
+      [valor]="d.totais.pendentes"
+      icone="pending_actions"
+      [tom]="d.totais.pendentes ? 'alerta' : 'navy'"
+      link="/inscricoes"
+      legenda="Abrir fila de aprovação"
+    />
   </section>
 
-  @if (d.pessoasPorTipo.length) {
-    <section class="tipos" aria-label="Pessoas por tipo">
-      @for (t of d.pessoasPorTipo; track t.tipo) {
-        <span class="chip"
-          >{{ t.tipoNome }}: <strong>{{ t.quantidade }}</strong></span
-        >
+  <div class="graficos">
+    <section class="bloco">
+      <h2>Integrantes por comissão</h2>
+      <app-grafico-barras
+        [itens]="integrantesPorComissao()"
+        serie="Integrantes"
+        serie2="Advogados"
+        vazio="Nenhuma comissão ativa nesta unidade."
+      />
+    </section>
+    <section class="bloco">
+      <h2>Pessoas por tipo</h2>
+      <app-grafico-barras
+        [itens]="pessoasPorTipo()"
+        serie="Pessoas"
+        vazio="Nenhuma pessoa vinculada ainda."
+      />
+      @if (atencao().length) {
+        <h3>Pedem atenção</h3>
+        <ul class="recentes">
+          @for (c of atencao(); track c.id) {
+            <li>
+              <a [routerLink]="['/comissoes', c.id]">{{ c.nome }}</a>
+              <app-status-badge
+                [status]="c.statusDiretoria"
+                [rotulo]="nomeStatus[c.statusDiretoria]"
+              />
+            </li>
+          }
+        </ul>
       }
     </section>
-  }
+  </div>
 
+  <h2 class="titulo-tabela">Comissões ativas</h2>
   <div class="tabela-container">
     <table
       class="tabela-painel"
@@ -92,9 +134,7 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Status diretoria</th>
         <td mat-cell data-label="Status diretoria" *matCellDef="let l">
-          <span class="status" [class]="'status sd-' + l.statusDiretoria">{{
-            nomeStatus[l.statusDiretoria]
-          }}</span>
+          <app-status-badge [status]="l.statusDiretoria" [rotulo]="nomeStatus[l.statusDiretoria]" />
         </td>
         <td mat-footer-cell data-label="Status diretoria" *matFooterCellDef></td>
       </ng-container>

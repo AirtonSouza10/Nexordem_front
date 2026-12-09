@@ -20,18 +20,28 @@
           <mat-option value="ORGANIZADOR">Organização</mat-option>
         </mat-select>
       </mat-form-field>
-      <button mat-stroked-button type="button" (click)="previa()" [disabled]="!config() || gerandoPrevia()">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="previa()"
+        [disabled]="!config() || gerandoPrevia()"
+      >
         <mat-icon>visibility</mat-icon> Pré-visualizar
       </button>
       @if (podeConfigurar()) {
-        <button mat-flat-button type="button" (click)="salvar()" [disabled]="!config() || salvando()">
+        <button
+          mat-flat-button
+          type="button"
+          (click)="salvar()"
+          [disabled]="!config() || salvando()"
+        >
           <mat-icon>save</mat-icon> Salvar
         </button>
       }
     </div>
   </div>
   @if (gerandoPrevia()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 
   @if (config(); as c) {
@@ -39,7 +49,10 @@
       <div class="grade-campos">
         <mat-form-field appearance="outline">
           <mat-label>Modelo dos participantes</mat-label>
-          <mat-select [ngModel]="c.modeloParticipanteId" (ngModelChange)="alterar('modeloParticipanteId', $event)">
+          <mat-select
+            [ngModel]="c.modeloParticipanteId"
+            (ngModelChange)="alterar('modeloParticipanteId', $event)"
+          >
             <mat-option [value]="null">Padrão da unidade</mat-option>
             @for (m of modelosAtivos(); track m.id) {
               <mat-option [value]="m.id">{{ m.nome }}</mat-option>
@@ -48,7 +61,10 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Modelo dos palestrantes</mat-label>
-          <mat-select [ngModel]="c.modeloPalestranteId" (ngModelChange)="alterar('modeloPalestranteId', $event)">
+          <mat-select
+            [ngModel]="c.modeloPalestranteId"
+            (ngModelChange)="alterar('modeloPalestranteId', $event)"
+          >
             <mat-option [value]="null">O mesmo dos participantes</mat-option>
             @for (m of modelosAtivos(); track m.id) {
               <mat-option [value]="m.id">{{ m.nome }}</mat-option>
@@ -57,7 +73,10 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Modelo da organização e equipe</mat-label>
-          <mat-select [ngModel]="c.modeloOrganizadorId" (ngModelChange)="alterar('modeloOrganizadorId', $event)">
+          <mat-select
+            [ngModel]="c.modeloOrganizadorId"
+            (ngModelChange)="alterar('modeloOrganizadorId', $event)"
+          >
             <mat-option [value]="null">O mesmo dos participantes</mat-option>
             @for (m of modelosAtivos(); track m.id) {
               <mat-option [value]="m.id">{{ m.nome }}</mat-option>
@@ -68,25 +87,43 @@
     }
 
     <p class="secundario">
-      O texto vem depois de "Certificamos que NOME". Use variáveis como <code>{{ '{{evento.titulo}}' }}</code>,
-      <code>{{ '{{certificado.cargaHoraria}}' }}</code>, <code>{{ '{{certificado.funcao}}' }}</code> e
-      <code>{{ '{{certificado.atividade}}' }}</code>.
+      O texto vem depois de "Certificamos que NOME". Use variáveis como
+      <code>{{ '{{evento.titulo}}' }}</code>, <code>{{ '{{certificado.cargaHoraria}}' }}</code>,
+      <code>{{ '{{certificado.funcao}}' }}</code> e <code>{{ '{{certificado.atividade}}' }}</code>.
     </p>
     <div class="grade-campos textos">
       <mat-form-field appearance="outline">
         <mat-label>Texto dos participantes</mat-label>
-        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
-                  [ngModel]="c.textoParticipante" (ngModelChange)="alterar('textoParticipante', $event)"></textarea>
+        <textarea
+          matInput
+          rows="5"
+          maxlength="2000"
+          [disabled]="!podeConfigurar()"
+          [ngModel]="c.textoParticipante"
+          (ngModelChange)="alterar('textoParticipante', $event)"
+        ></textarea>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Texto dos palestrantes</mat-label>
-        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
-                  [ngModel]="c.textoPalestrante" (ngModelChange)="alterar('textoPalestrante', $event)"></textarea>
+        <textarea
+          matInput
+          rows="5"
+          maxlength="2000"
+          [disabled]="!podeConfigurar()"
+          [ngModel]="c.textoPalestrante"
+          (ngModelChange)="alterar('textoPalestrante', $event)"
+        ></textarea>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Texto da organização e equipe</mat-label>
-        <textarea matInput rows="5" maxlength="2000" [disabled]="!podeConfigurar()"
-                  [ngModel]="c.textoOrganizador" (ngModelChange)="alterar('textoOrganizador', $event)"></textarea>
+        <textarea
+          matInput
+          rows="5"
+          maxlength="2000"
+          [disabled]="!podeConfigurar()"
+          [ngModel]="c.textoOrganizador"
+          (ngModelChange)="alterar('textoOrganizador', $event)"
+        ></textarea>
       </mat-form-field>
     </div>
 
@@ -104,35 +141,76 @@
           <div class="campos-assinatura">
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Nome</mat-label>
-              <input matInput maxlength="120" [disabled]="!podeConfigurar()" [ngModel]="a.nome"
-                     (ngModelChange)="alterarAssinatura(i, 'nome', $event)" />
+              <input
+                matInput
+                maxlength="120"
+                [disabled]="!podeConfigurar()"
+                [ngModel]="a.nome"
+                (ngModelChange)="alterarAssinatura(i, 'nome', $event)"
+              />
             </mat-form-field>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Cargo</mat-label>
-              <input matInput maxlength="120" [disabled]="!podeConfigurar()" [ngModel]="a.cargo"
-                     (ngModelChange)="alterarAssinatura(i, 'cargo', $event)" />
+              <input
+                matInput
+                maxlength="120"
+                [disabled]="!podeConfigurar()"
+                [ngModel]="a.cargo"
+                (ngModelChange)="alterarAssinatura(i, 'cargo', $event)"
+              />
             </mat-form-field>
           </div>
           @if (podeConfigurar()) {
             <div class="acoes">
-              <button mat-icon-button type="button" (click)="entrada.click()" matTooltip="Enviar imagem da assinatura"
-                      aria-label="Enviar imagem da assinatura"><mat-icon>upload</mat-icon></button>
-              <input #entrada type="file" hidden accept="image/png,image/jpeg,image/webp" (change)="enviarImagem(i, $event)" />
+              <button
+                mat-icon-button
+                type="button"
+                (click)="entrada.click()"
+                matTooltip="Enviar imagem da assinatura"
+                aria-label="Enviar imagem da assinatura"
+              >
+                <mat-icon>upload</mat-icon>
+              </button>
+              <input
+                #entrada
+                type="file"
+                hidden
+                accept="image/png,image/jpeg,image/webp"
+                (change)="enviarImagem(i, $event)"
+              />
               @if (a.arquivoId) {
-                <button mat-icon-button type="button" (click)="tirarImagem(i)" matTooltip="Tirar a imagem"
-                        aria-label="Tirar a imagem"><mat-icon>hide_image</mat-icon></button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="tirarImagem(i)"
+                  matTooltip="Tirar a imagem"
+                  aria-label="Tirar a imagem"
+                >
+                  <mat-icon>hide_image</mat-icon>
+                </button>
               }
-              <button mat-icon-button type="button" (click)="removerAssinatura(i)" matTooltip="Remover"
-                      aria-label="Remover assinatura"><mat-icon>delete</mat-icon></button>
+              <button
+                mat-icon-button
+                type="button"
+                (click)="removerAssinatura(i)"
+                matTooltip="Remover"
+                aria-label="Remover assinatura"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
             </div>
           }
         </li>
       } @empty {
-        <li class="secundario">Nenhuma assinatura (o certificado sai sem o bloco de assinaturas).</li>
+        <li class="secundario">
+          Nenhuma assinatura (o certificado sai sem o bloco de assinaturas).
+        </li>
       }
     </ul>
     @if (podeConfigurar() && c.assinaturas.length < 4) {
-      <button mat-button type="button" (click)="adicionarAssinatura()"><mat-icon>add</mat-icon> Adicionar assinatura</button>
+      <button mat-button type="button" (click)="adicionarAssinatura()">
+        <mat-icon>add</mat-icon> Adicionar assinatura
+      </button>
       <p class="secundario">Imagem PNG com fundo transparente fica melhor (até 1 MB).</p>
     }
 
@@ -140,27 +218,38 @@
     <div class="regras">
       <mat-form-field appearance="outline">
         <mat-label>Carga horária da equipe</mat-label>
-        <mat-select [ngModel]="c.cargaEquipe" (ngModelChange)="alterar('cargaEquipe', $event)" [disabled]="!podeConfigurar()">
+        <mat-select
+          [ngModel]="c.cargaEquipe"
+          (ngModelChange)="alterar('cargaEquipe', $event)"
+          [disabled]="!podeConfigurar()"
+        >
           @for (o of cargas; track o.valor) {
             <mat-option [value]="o.valor">{{ o.rotulo }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
-      <mat-slide-toggle [checked]="c.incluirVerso" (change)="alterar('incluirVerso', $event.checked)"
-                        [disabled]="!podeConfigurar()">
+      <mat-slide-toggle
+        [checked]="c.incluirVerso"
+        (change)="alterar('incluirVerso', $event.checked)"
+        [disabled]="!podeConfigurar()"
+      >
         Imprimir o verso (programação), quando o modelo tiver
       </mat-slide-toggle>
-      <mat-slide-toggle [checked]="c.emitirAoFinalizar" (change)="alterar('emitirAoFinalizar', $event.checked)"
-                        [disabled]="!podeConfigurar()">
+      <mat-slide-toggle
+        [checked]="c.emitirAoFinalizar"
+        (change)="alterar('emitirAoFinalizar', $event.checked)"
+        [disabled]="!podeConfigurar()"
+      >
         Emitir e enviar por e-mail automaticamente ao finalizar o evento
       </mat-slide-toggle>
       <p class="secundario">
-        Participantes: inscrição confirmada e frequência de pelo menos {{ painel()?.frequenciaMinima ?? evento().frequenciaMinimaCertificado }}%
-        (definida nos dados gerais). A equipe de check-in não recebe certificado.
+        Participantes: inscrição confirmada e frequência de pelo menos
+        {{ painel()?.frequenciaMinima ?? evento().frequenciaMinimaCertificado }}% (definida nos
+        dados gerais). A equipe de check-in não recebe certificado.
       </p>
     </div>
   } @else {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 </section>
 
@@ -173,14 +262,27 @@
       }
     </div>
     <div class="botoes">
-      <button mat-icon-button type="button" (click)="carregar()" matTooltip="Atualizar" aria-label="Atualizar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="carregar()"
+        matTooltip="Atualizar"
+        aria-label="Atualizar"
+      >
         <mat-icon>refresh</mat-icon>
       </button>
       @if ((painel()?.validos ?? 0) > 0) {
-        <button mat-stroked-button type="button" (click)="baixarZip()"><mat-icon>folder_zip</mat-icon> Baixar todos</button>
+        <button mat-stroked-button type="button" (click)="baixarZip()">
+          <mat-icon>folder_zip</mat-icon> Baixar todos
+        </button>
       }
       @if (naoEnviados() > 0) {
-        <button mat-stroked-button type="button" (click)="enviarNaoEnviados()" [disabled]="ocupado()">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="enviarNaoEnviados()"
+          [disabled]="ocupado()"
+        >
           <mat-icon>forward_to_inbox</mat-icon> Enviar não enviados ({{ naoEnviados() }})
         </button>
       }
@@ -188,7 +290,7 @@
   </div>
 
   @if (carregando() || ocupado()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
 
   @if (painel(); as p) {
@@ -200,7 +302,11 @@
       <div class="emissao" [class.falha]="em.status === 'FALHA'">
         @if (em.status === 'PROCESSANDO') {
           <strong>Emitindo certificados: {{ em.processados }} de {{ em.total }}</strong>
-          <mat-progress-bar mode="determinate" [value]="em.total ? (em.processados * 100) / em.total : 0" />
+          <mat-progress-bar
+            mode="determinate"
+            [value]="em.total ? (em.processados * 100) / em.total : 0"
+            aria-label="Progresso da emissão"
+          />
           <span class="secundario">Pode sair desta tela; a emissão continua no servidor.</span>
         } @else {
           <strong>
@@ -214,7 +320,9 @@
         @if (em.erros.length) {
           <ul class="erros">
             @for (e of em.erros; track $index) {
-              <li><strong>{{ e.nome }}</strong>: {{ e.mensagem }}</li>
+              <li>
+                <strong>{{ e.nome }}</strong>: {{ e.mensagem }}
+              </li>
             }
           </ul>
         }
@@ -226,12 +334,24 @@
         <mat-checkbox [(ngModel)]="enviarEmail">Enviar por e-mail ao emitir</mat-checkbox>
         <span class="espaco"></span>
         @if (selecionados().size) {
-          <button mat-stroked-button type="button" (click)="emitirSelecionados()" [disabled]="ocupado() || emAndamento()">
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="emitirSelecionados()"
+            [disabled]="ocupado() || emAndamento()"
+          >
             <mat-icon>workspace_premium</mat-icon> Emitir selecionados ({{ selecionados().size }})
           </button>
         }
-        <button mat-flat-button type="button" (click)="emitirTodos()" [disabled]="ocupado() || emAndamento()">
-          <mat-icon>workspace_premium</mat-icon> Emitir para todos com direito ({{ contagem().A_EMITIR }})
+        <button
+          mat-flat-button
+          type="button"
+          (click)="emitirTodos()"
+          [disabled]="ocupado() || emAndamento()"
+        >
+          <mat-icon>workspace_premium</mat-icon> Emitir para todos com direito ({{
+            contagem().A_EMITIR
+          }})
         </button>
       </div>
     }
@@ -243,25 +363,54 @@
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
       <div class="chips-filtro" role="group" aria-label="Filtrar">
-        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'TODOS'" (click)="filtro.set('TODOS')">
-          Todos ({{ contagem().TODOS }})</button>
-        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'A_EMITIR'" (click)="filtro.set('A_EMITIR')">
-          A emitir ({{ contagem().A_EMITIR }})</button>
-        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'EMITIDOS'" (click)="filtro.set('EMITIDOS')">
-          Emitidos ({{ contagem().EMITIDOS }})</button>
-        <button type="button" class="chip-filtro" [class.ativo]="filtro() === 'SEM_DIREITO'" (click)="filtro.set('SEM_DIREITO')">
-          Sem direito ({{ contagem().SEM_DIREITO }})</button>
+        <button
+          type="button"
+          class="chip-filtro"
+          [class.ativo]="filtro() === 'TODOS'"
+          (click)="filtro.set('TODOS')"
+        >
+          Todos ({{ contagem().TODOS }})
+        </button>
+        <button
+          type="button"
+          class="chip-filtro"
+          [class.ativo]="filtro() === 'A_EMITIR'"
+          (click)="filtro.set('A_EMITIR')"
+        >
+          A emitir ({{ contagem().A_EMITIR }})
+        </button>
+        <button
+          type="button"
+          class="chip-filtro"
+          [class.ativo]="filtro() === 'EMITIDOS'"
+          (click)="filtro.set('EMITIDOS')"
+        >
+          Emitidos ({{ contagem().EMITIDOS }})
+        </button>
+        <button
+          type="button"
+          class="chip-filtro"
+          [class.ativo]="filtro() === 'SEM_DIREITO'"
+          (click)="filtro.set('SEM_DIREITO')"
+        >
+          Sem direito ({{ contagem().SEM_DIREITO }})
+        </button>
       </div>
       @if (p.podeEmitir && contagem().A_EMITIR > 0) {
-        <button mat-button type="button" (click)="selecionarVisiveis()">Selecionar os que estão a emitir</button>
+        <button mat-button type="button" (click)="selecionarVisiveis()">
+          Selecionar os que estão a emitir
+        </button>
       }
     </div>
 
     <ng-template #cartao let-x>
       <li class="pessoa" [class.sem-direito]="!x.elegivel">
         @if (p.podeEmitir && aEmitir(x)) {
-          <mat-checkbox [checked]="selecionado(x)" (change)="alternar(x, $event.checked)"
-                        [attr.aria-label]="'Selecionar ' + x.nome" />
+          <mat-checkbox
+            [checked]="selecionado(x)"
+            (change)="alternar(x, $event.checked)"
+            [attr.aria-label]="'Selecionar ' + x.nome"
+          />
         }
         <div class="dados">
           <strong>{{ x.nome }}</strong>
@@ -281,7 +430,11 @@
                 {{ rotuloStatus(c) }}{{ c.versao > 1 ? ' · v' + c.versao : '' }}
               </span>
               @if (c.status === 'VALIDO') {
-                <span class="chip apagado">{{ c.enviadoPorEmailEm ? 'Enviado ' + (c.enviadoPorEmailEm | date: 'dd/MM') : 'Não enviado' }}</span>
+                <span class="chip apagado">{{
+                  c.enviadoPorEmailEm
+                    ? 'Enviado ' + (c.enviadoPorEmailEm | date: 'dd/MM')
+                    : 'Não enviado'
+                }}</span>
               }
             }
           </div>
@@ -294,22 +447,40 @@
         </div>
         <div class="acoes">
           @if (x.certificado?.status === 'VALIDO') {
-            <button mat-icon-button type="button" (click)="ver(x)" matTooltip="Ver PDF" aria-label="Ver PDF">
+            <button
+              mat-icon-button
+              type="button"
+              (click)="ver(x)"
+              matTooltip="Ver PDF"
+              aria-label="Ver PDF"
+            >
               <mat-icon>picture_as_pdf</mat-icon>
             </button>
           }
           @if (p.podeEmitir || x.certificado) {
-            <button mat-icon-button type="button" [matMenuTriggerFor]="menu" aria-label="Mais ações" [disabled]="ocupado()">
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="menu"
+              aria-label="Mais ações"
+              [disabled]="ocupado()"
+            >
               <mat-icon>more_vert</mat-icon>
             </button>
           }
           <mat-menu #menu="matMenu">
             @if (p.podeEmitir && aEmitir(x)) {
-              <button mat-menu-item (click)="emitirUm(x)"><mat-icon>workspace_premium</mat-icon> Emitir agora</button>
+              <button mat-menu-item (click)="emitirUm(x)">
+                <mat-icon>workspace_premium</mat-icon> Emitir agora
+              </button>
             }
             @if (x.certificado?.status === 'VALIDO') {
-              <button mat-menu-item (click)="enviarUm(x)" [disabled]="!x.email"><mat-icon>send</mat-icon> Enviar por e-mail</button>
-              <button mat-menu-item (click)="reemitir(x)"><mat-icon>autorenew</mat-icon> Reemitir (nova versão)</button>
+              <button mat-menu-item (click)="enviarUm(x)" [disabled]="!x.email">
+                <mat-icon>send</mat-icon> Enviar por e-mail
+              </button>
+              <button mat-menu-item (click)="reemitir(x)">
+                <mat-icon>autorenew</mat-icon> Reemitir (nova versão)
+              </button>
               <button mat-menu-item (click)="revogar(x)"><mat-icon>block</mat-icon> Revogar</button>
             }
             @if (x.certificado?.status === 'REVOGADO' && !p.podeEmitir) {
@@ -325,7 +496,9 @@
       @for (x of participantes(); track chave(x)) {
         <ng-container *ngTemplateOutlet="cartao; context: { $implicit: x }" />
       } @empty {
-        <li class="vazio">Nenhum participante confirmado {{ filtro() === 'TODOS' ? '' : 'neste filtro' }}.</li>
+        <li class="vazio">
+          Nenhum participante confirmado {{ filtro() === 'TODOS' ? '' : 'neste filtro' }}.
+        </li>
       }
     </ul>
 
@@ -334,7 +507,9 @@
       @for (x of equipe(); track chave(x)) {
         <ng-container *ngTemplateOutlet="cartao; context: { $implicit: x }" />
       } @empty {
-        <li class="vazio">Ninguém da equipe {{ filtro() === 'TODOS' ? 'cadastrado' : 'neste filtro' }}.</li>
+        <li class="vazio">
+          Ninguém da equipe {{ filtro() === 'TODOS' ? 'cadastrado' : 'neste filtro' }}.
+        </li>
       }
     </ul>
   }

@@ -17,6 +17,10 @@ export class PainelEventoService {
   }
 
   exportar(eventoId: number): void {
-    this.arquivos.baixarDe(`${this.api}/${eventoId}/relatorios/exportar`, {}, 'relatorio-evento.xlsx');
+    this.arquivos.baixarDe(
+      `${this.api}/${eventoId}/relatorios/exportar`,
+      {},
+      'relatorio-evento.xlsx',
+    );
   }
 }

@@ -37,13 +37,17 @@ export interface DadosLoteInscricoes {
   ],
   template: `
     @if (enviando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
-    <h2 mat-dialog-title>{{ planilha ? 'Importar planilha' : 'Inscrever integrantes de comissão' }}</h2>
+    <h2 mat-dialog-title>
+      {{ planilha ? 'Importar planilha' : 'Inscrever integrantes de comissão' }}
+    </h2>
     <mat-dialog-content class="conteudo">
       @if (resultado(); as r) {
         <div class="resultado">
-          <p><strong>{{ r.criadas }}</strong> inscrição(ões) criada(s).</p>
+          <p>
+            <strong>{{ r.criadas }}</strong> inscrição(ões) criada(s).
+          </p>
           @if (r.jaInscritas) {
             <p>{{ r.jaInscritas }} pessoa(s) já estavam inscritas.</p>
           }
@@ -51,7 +55,9 @@ export interface DadosLoteInscricoes {
             <p class="erro">{{ r.falhas.length }} linha(s) não importada(s):</p>
             <ul class="falhas">
               @for (f of r.falhas; track $index) {
-                <li><strong>{{ f.linha }}</strong>: {{ f.motivo }}</li>
+                <li>
+                  <strong>{{ f.linha }}</strong>: {{ f.motivo }}
+                </li>
               }
             </ul>
           }
@@ -60,8 +66,9 @@ export interface DadosLoteInscricoes {
         <form [formGroup]="form" class="form">
           @if (planilha) {
             <p class="secundario">
-              Colunas reconhecidas (primeira linha): Nome, CPF, E-mail, Telefone, OAB, UF e Categoria. Nome, CPF e
-              e-mail são obrigatórios. Sem coluna Categoria, vale a categoria escolhida abaixo. Até 2.000 linhas.
+              Colunas reconhecidas (primeira linha): Nome, CPF, E-mail, Telefone, OAB, UF e
+              Categoria. Nome, CPF e e-mail são obrigatórios. Sem coluna Categoria, vale a categoria
+              escolhida abaixo. Até 2.000 linhas.
             </p>
           } @else {
             <mat-form-field appearance="outline">
@@ -87,7 +94,8 @@ export interface DadosLoteInscricoes {
           @if (planilha) {
             <div class="arquivo">
               <button mat-stroked-button type="button" (click)="entrada.click()">
-                <mat-icon>attach_file</mat-icon> {{ arquivo() ? 'Trocar arquivo' : 'Escolher planilha .xlsx' }}
+                <mat-icon>attach_file</mat-icon>
+                {{ arquivo() ? 'Trocar arquivo' : 'Escolher planilha .xlsx' }}
               </button>
               @if (arquivo(); as a) {
                 <span class="secundario">{{ a.name }}</span>
@@ -114,12 +122,36 @@ export interface DadosLoteInscricoes {
     </mat-dialog-actions>
   `,
   styles: `
-    .conteudo { width: min(560px, 84vw); overflow-wrap: anywhere; }
-    .form { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
-    .arquivo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .erro { color: var(--mat-sys-error); }
-    .falhas { max-height: 240px; overflow-y: auto; padding-left: 20px; margin: 0; }
+    .conteudo {
+      width: min(560px, 84vw);
+      overflow-wrap: anywhere;
+    }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+    }
+    .arquivo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+    }
+    .erro {
+      color: var(--nx-error);
+    }
+    .falhas {
+      max-height: 240px;
+      overflow-y: auto;
+      padding-left: 20px;
+      margin: 0;
+    }
   `,
 })
 export class LoteInscricoesDialog {
@@ -135,7 +167,10 @@ export class LoteInscricoesDialog {
   protected readonly resultado = signal<ResultadoImportacao | null>(null);
 
   protected readonly form = new FormGroup({
-    comissaoId: new FormControl<number | null>(this.dados.comissaoId, this.planilha ? [] : Validators.required),
+    comissaoId: new FormControl<number | null>(
+      this.dados.comissaoId,
+      this.planilha ? [] : Validators.required,
+    ),
     categoriaId: new FormControl<number | null>(null, this.planilha ? [] : Validators.required),
     comprovanteAprovado: new FormControl(true, { nonNullable: true }),
   });

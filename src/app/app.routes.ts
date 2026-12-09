@@ -16,22 +16,26 @@ export const routes: Routes = [
   {
     path: 'agenda/:slug',
     title: 'Evento',
-    loadComponent: () => import('./features/agenda/evento-publico').then((m) => m.EventoPublicoPagina),
+    loadComponent: () =>
+      import('./features/agenda/evento-publico').then((m) => m.EventoPublicoPagina),
   },
   {
     path: 'minha-inscricao',
     title: 'Minha inscrição',
-    loadComponent: () => import('./features/agenda/minha-inscricao').then((m) => m.MinhaInscricaoPagina),
+    loadComponent: () =>
+      import('./features/agenda/minha-inscricao').then((m) => m.MinhaInscricaoPagina),
   },
   {
     path: 'validar',
     title: 'Validar certificado',
-    loadComponent: () => import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
+    loadComponent: () =>
+      import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
   },
   {
     path: 'validar/:codigo',
     title: 'Validar certificado',
-    loadComponent: () => import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
+    loadComponent: () =>
+      import('./features/certificados/validar-certificado').then((m) => m.ValidarCertificado),
   },
   {
     path: 'descadastro/:token',
@@ -81,27 +85,32 @@ export const routes: Routes = [
       {
         path: 'eventos/:id/presenca',
         title: 'Presença do evento',
-        loadComponent: () => import('./features/presenca/presenca-evento').then((m) => m.PresencaEvento),
+        loadComponent: () =>
+          import('./features/presenca/presenca-evento').then((m) => m.PresencaEvento),
       },
       {
         path: 'eventos/:id/relatorios',
         title: 'Painel do evento',
-        loadComponent: () => import('./features/painel-evento/painel-evento').then((m) => m.PainelEvento),
+        loadComponent: () =>
+          import('./features/painel-evento/painel-evento').then((m) => m.PainelEvento),
       },
       {
         path: 'eventos/:id/campanhas',
         title: 'Campanhas de e-mail',
-        loadComponent: () => import('./features/campanhas/campanhas-evento').then((m) => m.CampanhasEvento),
+        loadComponent: () =>
+          import('./features/campanhas/campanhas-evento').then((m) => m.CampanhasEvento),
       },
       {
         path: 'eventos/:id/campanhas/nova',
         title: 'Nova campanha de e-mail',
-        loadComponent: () => import('./features/campanhas/nova-campanha').then((m) => m.NovaCampanha),
+        loadComponent: () =>
+          import('./features/campanhas/nova-campanha').then((m) => m.NovaCampanha),
       },
       {
         path: 'eventos/:id/campanhas/:envioId',
         title: 'Campanha de e-mail',
-        loadComponent: () => import('./features/campanhas/campanha-detalhe').then((m) => m.CampanhaDetalhe),
+        loadComponent: () =>
+          import('./features/campanhas/campanha-detalhe').then((m) => m.CampanhaDetalhe),
       },
       {
         path: 'eventos/:id',
@@ -118,7 +127,8 @@ export const routes: Routes = [
         path: 'modelos-email/:id',
         title: 'Modelo de e-mail',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
-        loadComponent: () => import('./features/emails/modelo-email-editor').then((m) => m.ModeloEmailEditor),
+        loadComponent: () =>
+          import('./features/emails/modelo-email-editor').then((m) => m.ModeloEmailEditor),
       },
       {
         path: 'modelos-certificado',
@@ -132,7 +142,9 @@ export const routes: Routes = [
         title: 'Modelo de certificado',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
         loadComponent: () =>
-          import('./features/certificados/modelo-certificado-editor').then((m) => m.ModeloCertificadoEditor),
+          import('./features/certificados/modelo-certificado-editor').then(
+            (m) => m.ModeloCertificadoEditor,
+          ),
       },
       {
         path: 'comissoes',
@@ -187,6 +199,20 @@ export const routes: Routes = [
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () =>
           import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
+      },
+      {
+        path: 'identidade-visual',
+        title: 'Identidade visual',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/identidade-visual/identidade-visual').then((m) => m.IdentidadeVisual),
+      },
+      {
+        path: 'design-system',
+        title: 'Design system',
+        canActivate: [perfilGuard('SUPER_ADMIN')],
+        loadComponent: () =>
+          import('./features/design-system/design-system').then((m) => m.DesignSystem),
       },
       {
         path: 'auditoria',

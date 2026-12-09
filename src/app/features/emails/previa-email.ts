@@ -9,9 +9,16 @@ import { DomSanitizer } from '@angular/platform-browser';
   selector: 'app-previa-email',
   template: `<iframe [srcdoc]="seguro()" sandbox="" title="Pré-visualização do e-mail"></iframe>`,
   styles: `
-    :host { display: block; }
-    iframe { width: 100%; height: var(--altura, 560px); border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 12px; background: #f3f4f6; }
+    :host {
+      display: block;
+    }
+    iframe {
+      width: 100%;
+      height: var(--altura, 560px);
+      border: 1px solid var(--nx-border);
+      border-radius: 12px;
+      background: var(--nx-neutral-50);
+    }
   `,
 })
 export class PreviaEmail {

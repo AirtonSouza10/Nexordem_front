@@ -30,7 +30,7 @@ import { InscricoesEventoService } from './inscricoes-evento.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>Registrar pagamento</h2>
     <mat-dialog-content>
@@ -60,27 +60,57 @@ import { InscricoesEventoService } from './inscricoes-evento.service';
         </mat-form-field>
         <div class="arquivo">
           <button mat-stroked-button type="button" (click)="entrada.click()">
-            <mat-icon>attach_file</mat-icon> {{ arquivo() ? 'Trocar comprovante' : 'Anexar comprovante (opcional)' }}
+            <mat-icon>attach_file</mat-icon>
+            {{ arquivo() ? 'Trocar comprovante' : 'Anexar comprovante (opcional)' }}
           </button>
           @if (arquivo(); as a) {
             <span class="secundario">{{ a.name }}</span>
           }
-          <input #entrada type="file" hidden accept="image/png,image/jpeg,image/webp,application/pdf"
-                 (change)="escolher($event)" />
+          <input
+            #entrada
+            type="file"
+            hidden
+            accept="image/png,image/jpeg,image/webp,application/pdf"
+            (change)="escolher($event)"
+          />
         </div>
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-pagamento" [disabled]="salvando()">Registrar</button>
+      <button mat-flat-button type="submit" form="form-pagamento" [disabled]="salvando()">
+        Registrar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; width: min(520px, 82vw); padding-top: 8px; }
-    .linha { display: flex; gap: 12px; flex-wrap: wrap; }
-    .linha > * { flex: 1 1 180px; }
-    .arquivo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
-    .secundario { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); margin: 0 0 8px; }
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: min(520px, 82vw);
+      padding-top: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .linha > * {
+      flex: 1 1 180px;
+    }
+    .arquivo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+    .secundario {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+      margin: 0 0 8px;
+    }
   `,
 })
 export class PagamentoDialog {
@@ -91,7 +121,9 @@ export class PagamentoDialog {
   protected readonly salvando = signal(false);
   protected readonly arquivo = signal<File | null>(null);
   protected readonly nomeForma = NOME_FORMA_PAGAMENTO;
-  protected readonly formas = (Object.keys(NOME_FORMA_PAGAMENTO) as FormaPagamento[]).filter((f) => f !== 'ISENTO');
+  protected readonly formas = (Object.keys(NOME_FORMA_PAGAMENTO) as FormaPagamento[]).filter(
+    (f) => f !== 'ISENTO',
+  );
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     valor: [this.saldo(), [Validators.required, Validators.min(0)]],
@@ -101,7 +133,9 @@ export class PagamentoDialog {
 
   /** Sugere o que falta pagar. */
   private saldo(): number {
-    const pago = this.i.pagamentos.filter((p) => p.status === 'CONFIRMADO').reduce((s, p) => s + p.valor, 0);
+    const pago = this.i.pagamentos
+      .filter((p) => p.status === 'CONFIRMADO')
+      .reduce((s, p) => s + p.valor, 0);
     return Math.max(0, Math.round((this.i.valorFinal - pago) * 100) / 100);
   }
 

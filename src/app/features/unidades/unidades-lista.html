@@ -1,11 +1,10 @@
-<div class="cabecalho">
-  <h1>Unidades</h1>
+<app-page-header titulo="Unidades" subtitulo="Sede e subseções">
   @if (podeCriar()) {
-    <button mat-flat-button (click)="abrirFormulario()">
+    <button acoes mat-flat-button (click)="abrirFormulario()">
       <mat-icon>add</mat-icon> Nova unidade
     </button>
   }
-</div>
+</app-page-header>
 
 <form class="filtros" [formGroup]="filtros">
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
@@ -13,29 +12,37 @@
     <mat-icon matPrefix>search</mat-icon>
     <input matInput formControlName="nome" />
   </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Tipo</mat-label>
-    <mat-select formControlName="tipo">
-      <mat-option [value]="null">Todos</mat-option>
-      <mat-option value="SEDE">Sede</mat-option>
-      <mat-option value="SUBSECAO">Subseção</mat-option>
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Situação</mat-label>
-    <mat-select formControlName="ativo">
-      <mat-option [value]="null">Todas</mat-option>
-      <mat-option [value]="true">Ativas</mat-option>
-      <mat-option [value]="false">Inativas</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <app-filtro-chips
+    formControlName="tipo"
+    rotulo="Tipo"
+    [opcoes]="[
+      { valor: 'SEDE', rotulo: 'Sede' },
+      { valor: 'SUBSECAO', rotulo: 'Subseção' },
+    ]"
+  />
+  <app-filtro-chips
+    formControlName="ativo"
+    rotulo="Situação"
+    rotuloTodos="Todas"
+    [opcoes]="[
+      { valor: true, rotulo: 'Ativas' },
+      { valor: false, rotulo: 'Inativas' },
+    ]"
+  />
 </form>
 
 <div class="tabela-container">
   @if (carregando()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
-  <table mat-table [dataSource]="dados()" matSort matSortActive="nome" matSortDirection="asc" (matSortChange)="ordenar($event)">
+  <table
+    mat-table
+    [dataSource]="dados()"
+    matSort
+    matSortActive="nome"
+    matSortDirection="asc"
+    (matSortChange)="ordenar($event)"
+  >
     <ng-container matColumnDef="nome">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
       <td mat-cell *matCellDef="let u">{{ u.nome }}</td>
@@ -55,14 +62,22 @@
     <ng-container matColumnDef="ativo">
       <th mat-header-cell *matHeaderCellDef>Situação</th>
       <td mat-cell *matCellDef="let u">
-        <span class="status" [class.inativo]="!u.ativo">{{ u.ativo ? 'Ativa' : 'Inativa' }}</span>
+        <app-status-badge
+          [status]="u.ativo ? 'ATIVO' : 'INATIVO'"
+          [rotulo]="u.ativo ? 'Ativa' : 'Inativa'"
+        />
       </td>
     </ng-container>
     <ng-container matColumnDef="acoes">
       <th mat-header-cell *matHeaderCellDef class="acoes"></th>
       <td mat-cell *matCellDef="let u" class="acoes">
         @if (podeEditar(u)) {
-          <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(u)" aria-label="Editar">
+          <button
+            mat-icon-button
+            matTooltip="Editar"
+            (click)="abrirFormulario(u)"
+            aria-label="Editar"
+          >
             <mat-icon>edit</mat-icon>
           </button>
           <button
@@ -80,7 +95,11 @@
     <tr mat-header-row *matHeaderRowDef="colunas"></tr>
     <tr mat-row *matRowDef="let row; columns: colunas"></tr>
     <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell vazio" [attr.colspan]="colunas.length">Nenhuma unidade encontrada.</td>
+      <td class="mat-cell" [attr.colspan]="colunas.length">
+        @if (!carregando()) {
+          <app-empty-state compacto icone="apartment" [titulo]="'Nenhuma unidade encontrada.'" />
+        }
+      </td>
     </tr>
   </table>
   <mat-paginator

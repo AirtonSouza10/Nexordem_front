@@ -48,19 +48,59 @@ import { RegraDialog } from './regra-dialog';
   templateUrl: './aba-precos.html',
   styleUrl: './precos.scss',
   styles: `
-    :host { padding: 16px 0; max-width: 1040px; }
-    .lote-quando { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
-    .simulador { border: 1px solid var(--mat-sys-outline-variant); border-radius: 12px; padding: 16px;
-      background: var(--mat-sys-surface-container-low); }
-    .campos { display: flex; flex-wrap: wrap; gap: 0 12px; }
-    .campos > * { flex: 1 1 200px; }
-    .resultado { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-    .linha-valor { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .total { font: var(--mat-sys-title-large); color: var(--mat-sys-primary); border-top: 1px solid var(--mat-sys-outline-variant);
-      padding-top: 8px; margin-top: 4px; }
-    .alerta { color: var(--mat-sys-error); font: var(--mat-sys-body-small); }
-    .regras { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+    :host {
+      padding: 16px 0;
+      max-width: 1040px;
+    }
+    .lote-quando {
+      font: var(--mat-sys-body-small);
+      color: var(--nx-text-muted);
+    }
+    .simulador {
+      border: 1px solid var(--nx-border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--nx-surface-muted);
+    }
+    .campos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 12px;
+    }
+    .campos > * {
+      flex: 1 1 200px;
+    }
+    .resultado {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .linha-valor {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .total {
+      font: var(--mat-sys-title-large);
+      color: var(--nx-primary);
+      border-top: 1px solid var(--nx-border);
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+    .alerta {
+      color: var(--nx-error);
+      font: var(--mat-sys-body-small);
+    }
+    .regras {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    }
   `,
 })
 export class AbaPrecos {
@@ -106,7 +146,8 @@ export class AbaPrecos {
     });
     effect(() => {
       const primeira = this.precos.categoriasAtivas()[0];
-      if (primeira && !this.sim.controls.categoriaId.value) this.sim.controls.categoriaId.setValue(primeira.id);
+      if (primeira && !this.sim.controls.categoriaId.value)
+        this.sim.controls.categoriaId.setValue(primeira.id);
     });
   }
 

@@ -19,6 +19,7 @@ import { PessoaFormDialog } from './pessoa-form-dialog';
 import { PessoasService } from './pessoas.service';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
+import { EmptyState, FiltroChips, PageHeader, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-pessoas-lista',
@@ -35,6 +36,10 @@ import { TiposPessoaService } from '../tipos-pessoa/tipos-pessoa.service';
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    EmptyState,
   ],
   templateUrl: './pessoas-lista.html',
   styleUrl: '../../shared/lista.scss',

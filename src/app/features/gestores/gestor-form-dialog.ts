@@ -11,7 +11,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/models/auth.models';
-import { NOME_TIPO_UNIDADE, Unidade, Usuario, UsuarioRequest } from '../../core/models/cadastros.models';
+import {
+  NOME_TIPO_UNIDADE,
+  Unidade,
+  Usuario,
+  UsuarioRequest,
+} from '../../core/models/cadastros.models';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadesService } from '../unidades/unidades.service';
 import { GestoresService } from './gestores.service';
@@ -30,7 +35,7 @@ import { GestoresService } from './gestores.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ usuario ? 'Editar gestor' : 'Novo gestor' }}</h2>
     <mat-dialog-content>
@@ -58,14 +63,19 @@ import { GestoresService } from './gestores.service';
           <mat-select formControlName="perfil">
             <mat-option value="GESTOR">Gestor</mat-option>
             <mat-option value="SUPER_ADMIN">Super administrador</mat-option>
-            <mat-option value="EQUIPE_EVENTO">Equipe de evento (só os eventos em que está na equipe)</mat-option>
+            <mat-option value="EQUIPE_EVENTO"
+              >Equipe de evento (só os eventos em que está na equipe)</mat-option
+            >
           </mat-select>
           @if (proprio) {
             <mat-hint>Você não pode alterar o seu próprio perfil.</mat-hint>
           }
         </mat-form-field>
 
-        @if (form.controls.perfil.value === 'GESTOR' || form.controls.perfil.value === 'PRESIDENTE_COMISSAO') {
+        @if (
+          form.controls.perfil.value === 'GESTOR' ||
+          form.controls.perfil.value === 'PRESIDENTE_COMISSAO'
+        ) {
           <mat-form-field appearance="outline">
             <mat-label>Unidades que gerencia</mat-label>
             <mat-select formControlName="unidadeIds" multiple>
@@ -88,11 +98,20 @@ import { GestoresService } from './gestores.service';
             formControlName="senha"
             autocomplete="new-password"
           />
-          <button mat-icon-button matSuffix type="button" (click)="mostrarSenha.set(!mostrarSenha())"
-            [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'">
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="mostrarSenha.set(!mostrarSenha())"
+            [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+          >
             <mat-icon>{{ mostrarSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
-          <mat-hint>Mínimo de 8 caracteres{{ usuario ? '. Deixe em branco para manter a atual.' : '' }}</mat-hint>
+          <mat-hint
+            >Mínimo de 8 caracteres{{
+              usuario ? '. Deixe em branco para manter a atual.' : ''
+            }}</mat-hint
+          >
           @if (form.controls.senha.hasError('required')) {
             <mat-error>Informe a senha</mat-error>
           } @else if (form.controls.senha.hasError('minlength')) {
@@ -103,7 +122,9 @@ import { GestoresService } from './gestores.service';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-gestor" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-gestor" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -139,9 +160,15 @@ export class GestorFormDialog {
   protected readonly form = this.fb.group({
     nome: [this.usuario?.nome ?? '', Validators.required],
     email: [this.usuario?.email ?? '', [Validators.required, Validators.email]],
-    perfil: [{ value: this.usuario?.perfil ?? ('GESTOR' as Perfil), disabled: this.proprio }, Validators.required],
+    perfil: [
+      { value: this.usuario?.perfil ?? ('GESTOR' as Perfil), disabled: this.proprio },
+      Validators.required,
+    ],
     unidadeIds: [this.usuario?.unidades.map((u) => u.id) ?? ([] as number[])],
-    senha: ['', this.usuario ? [Validators.minLength(8)] : [Validators.required, Validators.minLength(8)]],
+    senha: [
+      '',
+      this.usuario ? [Validators.minLength(8)] : [Validators.required, Validators.minLength(8)],
+    ],
   });
 
   constructor() {
@@ -170,10 +197,13 @@ export class GestorFormDialog {
       email: v.email!.trim().toLowerCase(),
       perfil: v.perfil!,
       senha: v.senha ? v.senha : null,
-      unidadeIds: v.perfil === 'SUPER_ADMIN' || v.perfil === 'EQUIPE_EVENTO' ? [] : (v.unidadeIds ?? []),
+      unidadeIds:
+        v.perfil === 'SUPER_ADMIN' || v.perfil === 'EQUIPE_EVENTO' ? [] : (v.unidadeIds ?? []),
     };
     this.salvando.set(true);
-    const req = this.usuario ? this.service.atualizar(this.usuario.id, dados) : this.service.criar(dados);
+    const req = this.usuario
+      ? this.service.atualizar(this.usuario.id, dados)
+      : this.service.criar(dados);
     req.subscribe({
       next: (u) => {
         this.notificacao.sucesso(this.usuario ? 'Gestor atualizado.' : 'Gestor cadastrado.');

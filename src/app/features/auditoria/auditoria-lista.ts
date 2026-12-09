@@ -28,6 +28,7 @@ import {
   mudancas,
 } from './auditoria';
 import { AuditoriaService } from './auditoria.service';
+import { EmptyState, PageHeader } from '../../shared/ui';
 
 /** Historico de alteracoes (somente SUPER_ADMIN). Aceita ?entidade=Pessoa&entidadeId=10 na URL. */
 @Component({
@@ -45,6 +46,8 @@ import { AuditoriaService } from './auditoria.service';
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    EmptyState,
   ],
   templateUrl: './auditoria-lista.html',
   styleUrls: ['../../shared/lista.scss', './auditoria-lista.scss'],

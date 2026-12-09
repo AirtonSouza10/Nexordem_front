@@ -31,11 +31,21 @@ export class PublicoEventosService {
     return this.http.get<EventoPublico>(`${this.api}/eventos/${encodeURIComponent(slug)}`);
   }
 
-  simular(slug: string, dados: { categoriaId: number; cupom: string | null; cpf: string | null }): Observable<ResultadoPreco> {
-    return this.http.post<ResultadoPreco>(`${this.api}/eventos/${encodeURIComponent(slug)}/simular-preco`, dados);
+  simular(
+    slug: string,
+    dados: { categoriaId: number; cupom: string | null; cpf: string | null },
+  ): Observable<ResultadoPreco> {
+    return this.http.post<ResultadoPreco>(
+      `${this.api}/eventos/${encodeURIComponent(slug)}/simular-preco`,
+      dados,
+    );
   }
 
-  inscrever(slug: string, dados: InscricaoPublicaRequest, comprovante: File | null): Observable<MinhaInscricao> {
+  inscrever(
+    slug: string,
+    dados: InscricaoPublicaRequest,
+    comprovante: File | null,
+  ): Observable<MinhaInscricao> {
     return this.http.post<MinhaInscricao>(
       `${this.api}/eventos/${encodeURIComponent(slug)}/inscricoes`,
       comArquivo(dados, 'comprovante', comprovante),
@@ -43,11 +53,17 @@ export class PublicoEventosService {
   }
 
   consultar(codigo: string, cpf: string): Observable<MinhaInscricao> {
-    return this.http.post<MinhaInscricao>(`${this.api}/inscricoes-evento/consulta`, { codigo, cpf });
+    return this.http.post<MinhaInscricao>(`${this.api}/inscricoes-evento/consulta`, {
+      codigo,
+      cpf,
+    });
   }
 
   cancelar(codigo: string, cpf: string): Observable<MinhaInscricao> {
-    return this.http.post<MinhaInscricao>(`${this.api}/inscricoes-evento/cancelar`, { codigo, cpf });
+    return this.http.post<MinhaInscricao>(`${this.api}/inscricoes-evento/cancelar`, {
+      codigo,
+      cpf,
+    });
   }
 
   enviarComprovante(codigo: string, cpf: string, arquivo: File): Observable<MinhaInscricao> {

@@ -47,10 +47,20 @@ import { RegraDesconto, resumoCriterio, resumoDesconto } from '../../core/models
       </div>
       @if (podeEditar()) {
         <div class="acoes">
-          <button mat-icon-button matTooltip="Editar" aria-label="Editar desconto" (click)="editar.emit()">
+          <button
+            mat-icon-button
+            matTooltip="Editar"
+            aria-label="Editar desconto"
+            (click)="editar.emit()"
+          >
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button matTooltip="Excluir" aria-label="Excluir desconto" (click)="excluir.emit()">
+          <button
+            mat-icon-button
+            matTooltip="Excluir"
+            aria-label="Excluir desconto"
+            (click)="excluir.emit()"
+          >
             <mat-icon>delete</mat-icon>
           </button>
         </div>
@@ -59,7 +69,10 @@ import { RegraDesconto, resumoCriterio, resumoDesconto } from '../../core/models
   `,
   styleUrl: './precos.scss',
   styles: `
-    .cartao { height: 100%; box-sizing: border-box; }
+    .cartao {
+      height: 100%;
+      box-sizing: border-box;
+    }
   `,
 })
 export class RegraCartao {

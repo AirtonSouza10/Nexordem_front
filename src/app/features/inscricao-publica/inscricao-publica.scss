@@ -5,7 +5,12 @@
   align-items: center;
   padding: 32px 16px;
   box-sizing: border-box;
-  background: var(--mat-sys-surface-container-low);
+  background: var(--nx-surface-muted);
+}
+
+.topo {
+  width: min(640px, 100%);
+  margin-bottom: var(--nx-space-4);
 }
 
 .cartao {
@@ -22,7 +27,7 @@ form {
 h3 {
   margin: 16px 0 8px;
   font: var(--mat-sys-title-small);
-  color: var(--mat-sys-primary);
+  color: var(--nx-primary);
 }
 
 .linha {
@@ -51,7 +56,7 @@ h3 {
 }
 
 .erro {
-  color: var(--mat-sys-error);
+  color: var(--nx-error);
   font: var(--mat-sys-body-small);
   margin: -4px 0 8px;
 }
@@ -81,12 +86,12 @@ button[type='submit'] {
     font-size: 48px;
     width: 48px;
     height: 48px;
-    color: var(--mat-sys-primary);
+    color: var(--nx-primary);
   }
 }
 
 .voltar {
   margin-top: 16px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
   font: var(--mat-sys-body-small);
 }

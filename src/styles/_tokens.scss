@@ -1,0 +1,215 @@
+// =====================================================================================
+// Design tokens do Nexordem (CSS custom properties).
+// Cores da marca tiradas dos SVGs oficiais (public/assets/brand). Nada de cor, fonte ou
+// espacamento fixo nos componentes: use sempre estes tokens. Detalhes em docs/design-system.md.
+//
+// Contraste (WCAG AA) validado: texto comum >= 4.5:1, texto grande/icones/bordas >= 3:1.
+//   --nx-teal (#12A594) em branco = 3.07:1 -> so icones, bordas e texto grande.
+//   --nx-teal-700 (#0E7C70) em branco = 5.08:1 -> links e botoes teal com texto.
+// =====================================================================================
+
+:root {
+  // ---------- Marca ----------
+  --nx-navy: #0b1b3f; // cor principal: sidebar, titulos, botao primario
+  --nx-teal: #12a594; // destaque em fundo claro (icones, indicadores, bordas)
+  --nx-teal-bright: #3dd6c3; // destaque em fundo escuro (sidebar, item ativo, foco)
+  --nx-slate: #5b6475; // texto secundario em fundo claro
+  --nx-mist: #c9d2e3; // texto secundario em fundo escuro, bordas suaves
+  --nx-ink: #111827; // texto principal / versao monocromatica
+
+  // ---------- Escala navy (900 = cor da marca) ----------
+  --nx-navy-50: #eef1f8;
+  --nx-navy-100: #d5dceb;
+  --nx-navy-200: #aebad6;
+  --nx-navy-300: #8394bc;
+  --nx-navy-400: #5b6f9f;
+  --nx-navy-500: #3f5385;
+  --nx-navy-600: #2c3f6d;
+  --nx-navy-700: #1e3058;
+  --nx-navy-800: #142449;
+  --nx-navy-900: #0b1b3f;
+
+  // ---------- Escala teal (500 = cor da marca) ----------
+  --nx-teal-50: #e8f8f6;
+  --nx-teal-100: #c6eee9;
+  --nx-teal-200: #93e1d7;
+  --nx-teal-300: #5ed2c3;
+  --nx-teal-400: #2fbdab;
+  --nx-teal-500: #12a594;
+  --nx-teal-600: #0f9183;
+  --nx-teal-700: #0e7c70; // texto/links teal em fundo claro (5.08:1)
+  --nx-teal-800: #0c6359;
+  --nx-teal-900: #0a4d46;
+
+  // ---------- Neutros (harmonizados com slate/mist/ink) ----------
+  --nx-neutral-0: #ffffff;
+  --nx-neutral-25: #f6f8fb;
+  --nx-neutral-50: #f1f4f9;
+  --nx-neutral-100: #e6ebf2;
+  --nx-neutral-200: #d5dce7;
+  --nx-neutral-300: #c9d2e3;
+  --nx-neutral-400: #98a2b3;
+  --nx-neutral-500: #6b7487;
+  --nx-neutral-600: #5b6475;
+  --nx-neutral-700: #3f4757;
+  --nx-neutral-800: #263040;
+  --nx-neutral-900: #111827;
+
+  // ---------- Semanticas (texto sobre o fundo *-bg >= 4.5:1) ----------
+  --nx-success: #15803d;
+  --nx-success-text: #166534;
+  --nx-success-bg: #dcfce7;
+  --nx-warning: #d97706;
+  --nx-warning-text: #92400e;
+  --nx-warning-bg: #fef3c7;
+  --nx-error: #b42318;
+  --nx-error-text: #b42318;
+  --nx-error-bg: #fee4e2;
+  --nx-info: #2563eb;
+  --nx-info-text: #1d4ed8;
+  --nx-info-bg: #dbeafe;
+  --nx-neutral-text: var(--nx-neutral-700);
+  --nx-neutral-bg: var(--nx-neutral-100);
+
+  // ---------- Papeis (o que os componentes usam) ----------
+  --nx-bg: var(--nx-neutral-25); // fundo da area de conteudo
+  --nx-surface: var(--nx-neutral-0); // cards, tabelas, dialogos
+  --nx-surface-muted: var(--nx-neutral-50);
+  --nx-border: var(--nx-neutral-100);
+  --nx-border-strong: var(--nx-neutral-200);
+  --nx-text: var(--nx-ink);
+  --nx-text-muted: var(--nx-slate);
+  --nx-text-on-dark: #ffffff;
+  --nx-text-on-dark-muted: var(--nx-mist);
+  --nx-primary: var(--nx-navy);
+  --nx-on-primary: #ffffff;
+  --nx-accent: var(--nx-teal); // icones, indicadores, bordas
+  --nx-accent-text: var(--nx-teal-700); // links e textos teal
+  --nx-focus-ring: var(--nx-teal-700);
+
+  // Sidebar
+  --nx-sidebar-bg: var(--nx-navy);
+  --nx-sidebar-hover: var(--nx-navy-800);
+  --nx-sidebar-active: var(--nx-navy-700);
+  --nx-sidebar-text: var(--nx-mist);
+  --nx-sidebar-text-active: #ffffff;
+  --nx-sidebar-accent: var(--nx-teal-bright);
+  --nx-sidebar-width: 260px;
+  --nx-sidebar-width-collapsed: 72px;
+  --nx-topbar-height: 60px;
+
+  // ---------- Tipografia ----------
+  --nx-font-sans:
+    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --nx-font-display: 'Space Grotesk', var(--nx-font-sans);
+  --nx-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --nx-text-xs: 0.75rem; // 12
+  --nx-text-sm: 0.875rem; // 14
+  --nx-text-md: 1rem; // 16
+  --nx-text-lg: 1.125rem; // 18
+  --nx-text-xl: 1.25rem; // 20
+  --nx-text-2xl: 1.5rem; // 24
+  --nx-text-3xl: 1.875rem; // 30
+  --nx-text-4xl: 2.25rem; // 36
+
+  --nx-weight-regular: 400;
+  --nx-weight-medium: 500;
+  --nx-weight-semibold: 600;
+  --nx-weight-bold: 700;
+
+  --nx-leading-tight: 1.2;
+  --nx-leading-snug: 1.35;
+  --nx-leading-normal: 1.5;
+
+  --nx-tracking-tight: -0.01em;
+  --nx-tracking-wide: 0.04em;
+
+  // ---------- Espacamento (escala de 4px) ----------
+  --nx-space-0: 0;
+  --nx-space-1: 4px;
+  --nx-space-2: 8px;
+  --nx-space-3: 12px;
+  --nx-space-4: 16px;
+  --nx-space-5: 20px;
+  --nx-space-6: 24px;
+  --nx-space-8: 32px;
+  --nx-space-10: 40px;
+  --nx-space-12: 48px;
+  --nx-space-16: 64px;
+
+  // ---------- Raios (o simbolo usa cantos arredondados suaves) ----------
+  --nx-radius-sm: 6px;
+  --nx-radius-md: 8px;
+  --nx-radius-lg: 12px;
+  --nx-radius-xl: 16px;
+  --nx-radius-full: 999px;
+
+  // ---------- Sombras discretas ----------
+  --nx-shadow-xs: 0 1px 2px rgb(11 27 63 / 0.06);
+  --nx-shadow-sm: 0 1px 3px rgb(11 27 63 / 0.08), 0 1px 2px rgb(11 27 63 / 0.04);
+  --nx-shadow-md: 0 4px 12px rgb(11 27 63 / 0.08), 0 2px 4px rgb(11 27 63 / 0.04);
+  --nx-shadow-lg: 0 12px 32px rgb(11 27 63 / 0.12), 0 4px 8px rgb(11 27 63 / 0.04);
+
+  // ---------- Camadas ----------
+  --nx-z-base: 0;
+  --nx-z-sticky: 100;
+  --nx-z-sidebar: 200;
+  --nx-z-overlay: 900;
+  --nx-z-dialog: 1000;
+  --nx-z-toast: 1100;
+
+  // ---------- Graficos (validados: separacao CVD e contraste 3:1 sobre a superficie) ----------
+  // Serie principal teal, secundaria navy; trilho neutro para "restante".
+  --nx-chart-1: var(--nx-teal-500);
+  --nx-chart-2: var(--nx-navy-500);
+  --nx-chart-trilho: var(--nx-neutral-100);
+
+  // ---------- Movimento (150-250ms) ----------
+  --nx-duration-fast: 150ms;
+  --nx-duration-base: 200ms;
+  --nx-duration-slow: 250ms;
+  --nx-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// Estrutura do modo escuro (toggle sera ligado depois; basta <html data-theme="dark">)
+[data-theme='dark'] {
+  --nx-bg: #0a1020;
+  --nx-surface: #111a2e;
+  --nx-surface-muted: #16213a;
+  --nx-border: #1f2b45;
+  --nx-border-strong: #2c3a5a;
+  --nx-text: #e6ebf2;
+  --nx-text-muted: var(--nx-mist);
+  --nx-primary: var(--nx-teal-bright);
+  --nx-on-primary: var(--nx-navy);
+  --nx-accent: var(--nx-teal-bright);
+  --nx-accent-text: var(--nx-teal-300);
+  --nx-focus-ring: var(--nx-teal-bright);
+  --nx-sidebar-bg: #08132e;
+  --nx-sidebar-hover: var(--nx-navy-800);
+  --nx-sidebar-active: var(--nx-navy-700);
+
+  --nx-success-text: #86efac;
+  --nx-success-bg: rgb(21 128 61 / 0.22);
+  --nx-warning-text: #fcd34d;
+  --nx-warning-bg: rgb(217 119 6 / 0.22);
+  --nx-error-text: #fca5a5;
+  --nx-error-bg: rgb(180 35 24 / 0.25);
+  --nx-info-text: #93c5fd;
+  --nx-info-bg: rgb(37 99 235 / 0.22);
+  --nx-neutral-text: var(--nx-mist);
+  --nx-neutral-bg: #1f2b45;
+  --nx-chart-2: var(--nx-navy-200);
+  --nx-chart-trilho: #1f2b45;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nx-duration-fast: 0ms;
+    --nx-duration-base: 0ms;
+    --nx-duration-slow: 0ms;
+  }
+}

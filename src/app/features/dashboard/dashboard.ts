@@ -13,6 +13,14 @@ import { NOME_STATUS_DIRETORIA } from '../../core/models/comissoes.models';
 import { Dashboard, LinhaComissaoDashboard } from '../../core/models/dashboard.models';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
+import {
+  GraficoBarras,
+  ItemGraficoBarras,
+  PageHeader,
+  Skeleton,
+  StatCard,
+  StatusBadge,
+} from '../../shared/ui';
 
 type Coluna =
   'nome' | 'status' | 'advogados' | 'preenchidos' | 'vagos' | 'semCargo' | 'estudantes' | 'total';
@@ -40,6 +48,11 @@ const VALOR: Record<Coluna, (l: LinhaComissaoDashboard) => string | number> = {
     MatSortModule,
     MatIconModule,
     MatProgressBarModule,
+    PageHeader,
+    StatCard,
+    StatusBadge,
+    Skeleton,
+    GraficoBarras,
   ],
   templateUrl: './dashboard.html',
   styleUrls: ['../../shared/lista.scss', './dashboard.scss'],
@@ -80,6 +93,26 @@ export class DashboardUnidade {
       );
     });
   });
+
+  /** Comissoes com mais integrantes primeiro (ate 8), comparando com os advogados. */
+  protected readonly integrantesPorComissao = computed<ItemGraficoBarras[]>(() =>
+    [...(this.dados()?.comissoes ?? [])]
+      .sort((a, b) => b.contagem.totalGeral - a.contagem.totalGeral)
+      .slice(0, 8)
+      .map((c) => ({
+        rotulo: c.nome.replace(/^Comiss[aã]o d[eao]s? /i, ''),
+        valor: c.contagem.totalGeral,
+        valor2: c.contagem.totalAdvogados,
+      })),
+  );
+
+  protected readonly pessoasPorTipo = computed<ItemGraficoBarras[]>(() =>
+    (this.dados()?.pessoasPorTipo ?? []).map((t) => ({ rotulo: t.tipoNome, valor: t.quantidade })),
+  );
+
+  protected readonly atencao = computed(() =>
+    (this.dados()?.comissoes ?? []).filter((c) => c.statusDiretoria !== 'OK').slice(0, 5),
+  );
 
   constructor() {
     effect(() => {

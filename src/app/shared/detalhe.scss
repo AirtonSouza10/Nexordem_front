@@ -1,0 +1,68 @@
+@use 'telas';
+
+// ---------- Telas de detalhe (comissao, pessoa): cabecalho-resumo em cartao + abas ----------
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-1);
+  margin-bottom: var(--nx-space-3);
+  color: var(--nx-text-muted);
+  font-size: var(--nx-text-sm);
+  text-decoration: none;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    color: var(--nx-accent-text);
+  }
+}
+
+.cabecalho-detalhe {
+  @include telas.cartao;
+  margin-bottom: var(--nx-space-4);
+  padding: var(--nx-space-5) var(--nx-space-6) var(--nx-space-1);
+  border-left: 4px solid var(--nx-teal);
+
+  .cabecalho {
+    align-items: flex-start;
+    margin-bottom: var(--nx-space-4);
+  }
+
+  .titulos {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--nx-space-2);
+    margin-top: var(--nx-space-2);
+  }
+
+  .secundario {
+    font-size: var(--nx-text-sm);
+  }
+
+  // dentro do cartao o resumo vira uma faixa de numeros, sem cartoes internos
+  .resumo {
+    gap: 0;
+    margin: 0 calc(-1 * var(--nx-space-6));
+    padding: var(--nx-space-1) var(--nx-space-2);
+    border-top: 1px solid var(--nx-border);
+
+    > * {
+      border: none;
+      background: none;
+    }
+  }
+}

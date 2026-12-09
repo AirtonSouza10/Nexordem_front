@@ -27,7 +27,7 @@ import { UnidadesService } from './unidades.service';
   ],
   template: `
     @if (salvando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <h2 mat-dialog-title>{{ unidade ? 'Editar unidade' : 'Nova unidade' }}</h2>
     <mat-dialog-content>
@@ -81,7 +81,9 @@ import { UnidadesService } from './unidades.service';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close type="button">Cancelar</button>
-      <button mat-flat-button type="submit" form="form-unidade" [disabled]="salvando()">Salvar</button>
+      <button mat-flat-button type="submit" form="form-unidade" [disabled]="salvando()">
+        Salvar
+      </button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -167,7 +169,9 @@ export class UnidadeFormDialog {
       uf: v.uf!.toUpperCase(),
     };
     this.salvando.set(true);
-    const req = this.unidade ? this.service.atualizar(this.unidade.id, dados) : this.service.criar(dados);
+    const req = this.unidade
+      ? this.service.atualizar(this.unidade.id, dados)
+      : this.service.criar(dados);
     req.subscribe({
       next: (u) => {
         this.notificacao.sucesso(this.unidade ? 'Unidade atualizada.' : 'Unidade cadastrada.');

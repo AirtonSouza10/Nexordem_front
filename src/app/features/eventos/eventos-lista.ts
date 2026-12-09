@@ -24,6 +24,7 @@ import { urlArquivo } from '../../shared/arquivos';
 import { formatarCargaHoraria } from '../../shared/formatos';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { EventosService } from './eventos.service';
+import { EmptyState, FiltroChips, PageHeader, Skeleton, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-eventos-lista',
@@ -39,6 +40,11 @@ import { EventosService } from './eventos.service';
     MatIconModule,
     MatProgressBarModule,
     MatPaginatorModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    EmptyState,
+    Skeleton,
   ],
   templateUrl: './eventos-lista.html',
   styleUrls: ['../../shared/lista.scss', './eventos.scss'],
@@ -54,6 +60,10 @@ export class EventosLista {
   protected readonly nomePapel = NOME_PAPEL;
   protected readonly status = Object.keys(NOME_STATUS_EVENTO) as StatusEvento[];
   protected readonly tipos = Object.keys(NOME_TIPO_EVENTO) as TipoEvento[];
+  protected readonly opcoesStatus = this.status.map((s) => ({
+    valor: s,
+    rotulo: NOME_STATUS_EVENTO[s],
+  }));
   protected readonly carga = formatarCargaHoraria;
   protected readonly url = urlArquivo;
   protected readonly podeCriar = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR');

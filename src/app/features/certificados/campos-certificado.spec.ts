@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { alturaEmPercentual, camposPadrao, comExemplos, emPercentual, novoCampo } from './campos-certificado';
+import { LogotipoEfetivo, LogotiposEfetivos } from '../../core/models/logotipos.models';
+import {
+  alturaDoLogotipo,
+  alturaEmPercentual,
+  camposPadrao,
+  comExemplos,
+  emPercentual,
+  novoCampo,
+  opcoesLogotipo,
+} from './campos-certificado';
+
+const ef = (
+  v: LogotipoEfetivo['variante'],
+  extra: Partial<LogotipoEfetivo> = {},
+): LogotipoEfetivo => ({
+  variante: v,
+  origem: 'NEXORDEM',
+  logotipoId: null,
+  unidadeId: null,
+  nome: 'Nexordem',
+  url: null,
+  pngUrl: null,
+  larguraPx: null,
+  alturaPx: null,
+  ...extra,
+});
 
 describe('campos do certificado com fundo', () => {
   it('converte pixels em % com duas casas e limites', () => {
@@ -32,5 +57,59 @@ describe('campos do certificado com fundo', () => {
         expect(c.y + alturaEmPercentual(c, o)).toBeLessThanOrEqual(100);
       }
     }
+  });
+
+  describe('campo Logotipo', () => {
+    const efetivos: LogotiposEfetivos = {
+      unidadeId: 2,
+      unidadeNome: 'Ceilândia',
+      principal: ef('PRINCIPAL', {
+        origem: 'CLIENTE',
+        url: '/api/v1/publico/arquivos/a',
+        larguraPx: 400,
+        alturaPx: 100,
+      }),
+      fundoEscuro: ef('FUNDO_ESCURO'),
+      simbolo: ef('SIMBOLO'),
+      monocromatico: ef('MONOCROMATICO'),
+      parceiros: [
+        ef('PARCEIRO', {
+          origem: 'CLIENTE',
+          logotipoId: 9,
+          nome: 'Apoio X',
+          url: '/api/v1/publico/arquivos/p',
+          larguraPx: 200,
+          alturaPx: 200,
+        }),
+      ],
+    };
+
+    it('lista as variantes, o Nexordem e os parceiros, com fallback no Nexordem', () => {
+      const opcoes = opcoesLogotipo(efetivos);
+      expect(opcoes.map((o) => o.chave)).toEqual([
+        'unidade.logo',
+        'unidade.logoFundoEscuro',
+        'unidade.simbolo',
+        'unidade.logoMonocromatico',
+        'sistema.logo',
+        'evento.parceiros',
+        'parceiro:9',
+      ]);
+      expect(opcoes[0].imagens[0].src).toContain('/publico/arquivos/a');
+      expect(opcoes[0].imagens[0].proporcao).toBe(4);
+      expect(opcoes[1].imagens[0].src).toContain('nexordem-horizontal-branco');
+      expect(opcoes[6].rotulo).toBe('Parceiro: Apoio X');
+      // sem efetivos (carregando): so os do Nexordem e nenhum parceiro
+      expect(opcoesLogotipo(null).find((o) => o.chave === 'evento.parceiros')!.imagens).toEqual([]);
+    });
+
+    it('a caixa acompanha a proporcao do logo', () => {
+      // 20% da largura de uma pagina paisagem com logo 4:1 => 20 * (297/210) / 4
+      expect(alturaDoLogotipo(20, 4, 'PAISAGEM')).toBeCloseTo(7.07, 2);
+      expect(alturaDoLogotipo(90, 0.1, 'RETRATO')).toBe(100);
+      const novo = novoCampo('LOGOTIPO');
+      expect(novo.conteudo).toBe('unidade.logo');
+      expect(novo.x + novo.largura).toBeLessThanOrEqual(100);
+    });
   });
 });

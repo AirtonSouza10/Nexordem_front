@@ -1,0 +1,69 @@
+<div class="marca">
+  @if (recolhida()) {
+    <span class="simbolo" [class.chip]="simbolo().emChip">
+      <img [src]="simbolo().src" [alt]="nomeMarca()" />
+    </span>
+  } @else {
+    <span class="logo" [class.chip]="logo().emChip" [class.cliente]="logo().doCliente">
+      <img [src]="logo().src" [alt]="nomeMarca()" />
+    </span>
+  }
+</div>
+
+<div class="itens">
+  @for (secao of secoes(); track secao.titulo) {
+    <div class="secao" role="group" [attr.aria-label]="secao.titulo">
+      @if (!recolhida()) {
+        <div class="titulo-secao" aria-hidden="true">{{ secao.titulo }}</div>
+      } @else if (!$first) {
+        <hr class="divisor" aria-hidden="true" />
+      }
+      @for (item of secao.itens; track item.rota) {
+        <a
+          class="item"
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          [matTooltip]="item.rotulo"
+          matTooltipPosition="right"
+          [matTooltipDisabled]="!recolhida()"
+          [attr.aria-label]="recolhida() ? item.rotulo : null"
+          (click)="navegou.emit()"
+        >
+          <mat-icon class="icone" aria-hidden="true">{{ item.icone }}</mat-icon>
+          <span class="rotulo">{{ item.rotulo }}</span>
+        </a>
+      }
+    </div>
+  }
+</div>
+
+@if (usuario(); as u) {
+  <div class="rodape">
+    <div
+      class="usuario"
+      [matTooltip]="u.nome + ' · ' + nomePerfil[u.perfil]"
+      matTooltipPosition="right"
+      [matTooltipDisabled]="!recolhida()"
+    >
+      <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+      <span class="dados">
+        <span class="nome">{{ u.nome }}</span>
+        <span class="detalhe">
+          {{ nomePerfil[u.perfil] }}
+          @if (unidadeAtiva()) {
+            · {{ unidadeAtiva() }}
+          }
+        </span>
+      </span>
+    </div>
+    <div class="assinatura">
+      @if (logo().doCliente) {
+        via <strong>Nexordem</strong>
+      } @else {
+        Nexordem
+      }
+      <span>v{{ versao }}</span>
+    </div>
+  </div>
+}

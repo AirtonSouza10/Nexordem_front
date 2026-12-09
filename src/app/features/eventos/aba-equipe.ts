@@ -5,7 +5,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { forkJoin, filter, switchMap } from 'rxjs';
-import { Evento, FuncaoEquipe, MembroEquipe, NOME_FUNCAO, SessaoEvento } from '../../core/models/eventos.models';
+import {
+  Evento,
+  FuncaoEquipe,
+  MembroEquipe,
+  NOME_FUNCAO,
+  SessaoEvento,
+} from '../../core/models/eventos.models';
 import { urlArquivo } from '../../shared/arquivos';
 import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
@@ -32,15 +38,15 @@ const ORDEM: FuncaoEquipe[] = [
   template: `
     <div class="topo-aba">
       <p class="secundario">
-        Palestrantes, organizadores e apoio não precisam se inscrever. Organizador e check-in podem receber acesso ao
-        sistema só para este evento.
+        Palestrantes, organizadores e apoio não precisam se inscrever. Organizador e check-in podem
+        receber acesso ao sistema só para este evento.
       </p>
       @if (podeEditar()) {
         <button mat-flat-button (click)="abrir()"><mat-icon>person_add</mat-icon> Adicionar</button>
       }
     </div>
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     @for (g of grupos(); track g.funcao) {
       <h3 class="grupo">{{ nomeFuncao[g.funcao] }} ({{ g.membros.length }})</h3>
@@ -76,9 +82,12 @@ const ORDEM: FuncaoEquipe[] = [
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
-                  <button mat-menu-item (click)="abrir(m)"><mat-icon>edit</mat-icon><span>Editar</span></button>
+                  <button mat-menu-item (click)="abrir(m)">
+                    <mat-icon>edit</mat-icon><span>Editar</span>
+                  </button>
                   <button mat-menu-item (click)="foto.click()">
-                    <mat-icon>photo_camera</mat-icon><span>{{ m.fotoUrl ? 'Trocar foto' : 'Enviar foto' }}</span>
+                    <mat-icon>photo_camera</mat-icon
+                    ><span>{{ m.fotoUrl ? 'Trocar foto' : 'Enviar foto' }}</span>
                   </button>
                   @if (m.fotoUrl) {
                     <button mat-menu-item (click)="removerFoto(m)">
@@ -94,8 +103,13 @@ const ORDEM: FuncaoEquipe[] = [
                     <mat-icon>person_remove</mat-icon><span>Remover da equipe</span>
                   </button>
                 </mat-menu>
-                <input #foto type="file" accept="image/png,image/jpeg,image/webp" hidden
-                       (change)="enviarFoto(m, $event)" />
+                <input
+                  #foto
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  (change)="enviarFoto(m, $event)"
+                />
               </div>
             }
           </div>
@@ -125,9 +139,10 @@ export class AbaEquipe {
   protected readonly carregando = signal(false);
 
   protected readonly grupos = computed(() =>
-    ORDEM.map((funcao) => ({ funcao, membros: this.membros().filter((m) => m.funcao === funcao) })).filter(
-      (g) => g.membros.length,
-    ),
+    ORDEM.map((funcao) => ({
+      funcao,
+      membros: this.membros().filter((m) => m.funcao === funcao),
+    })).filter((g) => g.membros.length),
   );
 
   constructor() {
@@ -156,7 +171,9 @@ export class AbaEquipe {
 
   abrir(membro?: MembroEquipe): void {
     this.dialog
-      .open(EquipeDialog, { data: { evento: this.evento(), sessoes: this.sessoes(), membro: membro ?? null } })
+      .open(EquipeDialog, {
+        data: { evento: this.evento(), sessoes: this.sessoes(), membro: membro ?? null },
+      })
       .afterClosed()
       .pipe(filter(Boolean))
       .subscribe(() => this.recarregar());

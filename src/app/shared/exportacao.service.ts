@@ -27,7 +27,12 @@ export class ExportacaoService {
   }
 
   /** Baixa um arquivo de qualquer endpoint da API (url completa). */
-  baixarDe(url: string, filtros: Record<string, unknown>, nomePadrao: string, mensagem = 'Planilha gerada.'): void {
+  baixarDe(
+    url: string,
+    filtros: Record<string, unknown>,
+    nomePadrao: string,
+    mensagem = 'Planilha gerada.',
+  ): void {
     this.baixar(url, filtros, nomePadrao, true, mensagem);
   }
 

@@ -20,6 +20,7 @@ import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeFormDialog } from './unidade-form-dialog';
 import { UnidadesService } from './unidades.service';
+import { EmptyState, FiltroChips, PageHeader, StatusBadge } from '../../shared/ui';
 
 @Component({
   selector: 'app-unidades-lista',
@@ -36,6 +37,10 @@ import { UnidadesService } from './unidades.service';
     MatChipsModule,
     MatTooltipModule,
     MatProgressBarModule,
+    PageHeader,
+    FiltroChips,
+    StatusBadge,
+    EmptyState,
   ],
   templateUrl: './unidades-lista.html',
   styleUrl: '../../shared/lista.scss',
@@ -105,7 +110,11 @@ export class UnidadesLista {
   }
 
   ordenar(s: Sort): void {
-    this.pagina.update((p) => ({ ...p, page: 0, sort: s.direction ? `${s.active},${s.direction}` : 'nome,asc' }));
+    this.pagina.update((p) => ({
+      ...p,
+      page: 0,
+      sort: s.direction ? `${s.active},${s.direction}` : 'nome,asc',
+    }));
     this.carregar();
   }
 

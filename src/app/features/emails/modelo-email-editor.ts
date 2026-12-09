@@ -1,6 +1,11 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -27,6 +32,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { EmailsService } from './emails.service';
 import { PreviaEmail } from './previa-email';
+import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
 const BARRA = [
   ['bold', 'italic', 'underline'],
@@ -128,6 +134,7 @@ export class ModeloEmailEditor {
 
   protected editorCriado(quill: Quill): void {
     this.quill = quill;
+    rotularBarraQuill(quill);
     quill.on('selection-change', (r) => {
       if (r) this.alvo = 'corpo';
     });
@@ -167,7 +174,12 @@ export class ModeloEmailEditor {
     }
     this.gerandoPrevia.set(true);
     this.service
-      .previa({ assunto: v.assunto, corpoHtml: v.corpoHtml, codigoInscricao: this.codigoInscricao.trim() || null })
+      .previa({
+        assunto: v.assunto,
+        corpoHtml: v.corpoHtml,
+        codigoInscricao: this.codigoInscricao.trim() || null,
+        unidadeId: v.unidadeId ?? this.unidadeAtual.id() ?? null,
+      })
       .subscribe({
         next: (p) => {
           this.previa.set(p);

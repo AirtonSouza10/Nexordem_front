@@ -1,11 +1,11 @@
 :host {
   display: block;
-  max-width: 1000px;
+  max-width: 1100px;
 }
 
 .secundario {
-  font: var(--mat-sys-body-small);
-  color: var(--mat-sys-on-surface-variant);
+  font-size: var(--nx-text-sm);
+  color: var(--nx-text-muted);
   margin: 0;
 }
 
@@ -16,7 +16,7 @@
 .vazio {
   padding: 24px 16px;
   text-align: center;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
 }
 
 .botoes {
@@ -40,16 +40,18 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 12px;
-  background: var(--mat-sys-surface);
+  padding: var(--nx-space-4) var(--nx-space-5);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-surface);
+  box-shadow: var(--nx-shadow-xs);
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition: border-color var(--nx-duration-fast) var(--nx-ease);
 
   &:hover {
-    border-color: var(--mat-sys-primary);
+    border-color: var(--nx-accent);
   }
 }
 
@@ -71,27 +73,27 @@
   padding: 2px 8px;
   border-radius: 8px;
   font: var(--mat-sys-label-small);
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  background: var(--nx-navy-50);
+  color: var(--nx-navy);
 
   &.apagado {
-    background: var(--mat-sys-surface-container-high);
-    color: var(--mat-sys-on-surface-variant);
+    background: var(--nx-surface-muted);
+    color: var(--nx-text-muted);
   }
 
   &.e-CONCLUIDO {
-    background: var(--mat-sys-tertiary-container);
-    color: var(--mat-sys-on-tertiary-container);
+    background: var(--nx-teal-50);
+    color: var(--nx-teal-700);
   }
 
   &.e-CONCLUIDO_COM_FALHAS {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    background: var(--nx-error-bg);
+    color: var(--nx-error-text);
   }
 
   &.e-CANCELADO {
-    background: var(--mat-sys-surface-container-highest);
-    color: var(--mat-sys-on-surface-variant);
+    background: var(--nx-neutral-bg);
+    color: var(--nx-text-muted);
   }
 }
 
@@ -101,7 +103,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--nx-border);
   border-radius: 12px;
   margin-bottom: 12px;
 }
@@ -113,7 +115,7 @@
   margin: 0;
 
   dt {
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--nx-text-muted);
     font: var(--mat-sys-body-small);
     padding-top: 2px;
   }

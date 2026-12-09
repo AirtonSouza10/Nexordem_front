@@ -29,14 +29,27 @@ export class PresencaService {
 
   listar(
     eventoId: number,
-    filtros: { sessaoId: number | null; termo?: string | null; filtro?: FiltroPresenca; page?: number; size?: number },
+    filtros: {
+      sessaoId: number | null;
+      termo?: string | null;
+      filtro?: FiltroPresenca;
+      page?: number;
+      size?: number;
+    },
   ): Observable<Pagina<ParticipantePresenca>> {
-    return this.http.get<Pagina<ParticipantePresenca>>(this.url(eventoId), { params: montarParams(filtros) });
+    return this.http.get<Pagina<ParticipantePresenca>>(this.url(eventoId), {
+      params: montarParams(filtros),
+    });
   }
 
   checkin(
     eventoId: number,
-    dados: { codigo?: string; inscricaoId?: number; sessaoId: number | null; metodo: MetodoPresenca },
+    dados: {
+      codigo?: string;
+      inscricaoId?: number;
+      sessaoId: number | null;
+      metodo: MetodoPresenca;
+    },
   ): Observable<ResultadoCheckin> {
     return this.http.post<ResultadoCheckin>(`${this.url(eventoId)}/checkin`, dados);
   }

@@ -16,6 +16,7 @@ import { ComissaoPublica } from '../../core/models/inscricoes.models';
 import { somenteDigitos } from '../../shared/formatos';
 import { MascaraDirective } from '../../shared/mascara.directive';
 import { validadorCpf } from '../../shared/validadores';
+import { LogoPublico } from '../agenda/logo-publico';
 import { InscricoesService } from '../inscricoes/inscricoes.service';
 
 /** Formulario publico (sem login) de inscricao em comissoes. */
@@ -34,6 +35,7 @@ import { InscricoesService } from '../inscricoes/inscricoes.service';
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    LogoPublico,
   ],
   templateUrl: './inscricao-publica.html',
   styleUrl: './inscricao-publica.scss',
@@ -62,6 +64,11 @@ export class InscricaoPublica {
     telefone: ['', [Validators.required, Validators.minLength(14)]],
     consentimento: [false, Validators.requiredTrue],
     site: [''],
+  });
+
+  /** Logo do topo acompanha a unidade escolhida (sem escolha, o logo geral do cliente). */
+  protected readonly unidadeDoLogo = toSignal(this.form.controls.unidadeId.valueChanges, {
+    initialValue: null,
   });
 
   constructor() {
@@ -123,7 +130,8 @@ export class InscricaoPublica {
         telefone: somenteDigitos(v.telefone),
         oabNumero: this.exigeOab(v.tipo) || v.licenciadoOab ? v.oabNumero || null : null,
         oabUf: v.oabUf || 'DF',
-        instituicaoEnsino: this.cargoPadrao(v.tipo) === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
+        instituicaoEnsino:
+          this.cargoPadrao(v.tipo) === 'ESTUDANTE' ? v.instituicaoEnsino || null : null,
       })
       .subscribe({
         next: (r) => {

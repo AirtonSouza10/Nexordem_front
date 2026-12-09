@@ -1,17 +1,19 @@
 @if (carregando() || salvando()) {
-  <mat-progress-bar mode="indeterminate" class="barra-topo" />
+  <mat-progress-bar mode="indeterminate" class="barra-topo" aria-label="Carregando" />
 }
 
 <div class="cabecalho-evento">
-  <a mat-icon-button routerLink="/eventos" aria-label="Voltar para eventos"><mat-icon>arrow_back</mat-icon></a>
+  <a mat-icon-button routerLink="/eventos" aria-label="Voltar para eventos"
+    ><mat-icon>arrow_back</mat-icon></a
+  >
   <div class="titulos">
     <h1>{{ novo() ? 'Novo evento' : (evento()?.titulo ?? '') }}</h1>
     @if (evento(); as e) {
       <div class="meta">
-        <span class="status-evento" [class]="'status-evento st-' + e.status">{{ nomeStatus[e.status] }}</span>
+        <app-status-badge [status]="e.status" [rotulo]="nomeStatus[e.status]" />
         <span class="secundario">
-          {{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }}
-          · {{ e.dataInicio | date: 'dd/MM/yyyy HH:mm' }}
+          {{ e.unidadeNome }}{{ e.comissaoNome ? ' · ' + e.comissaoNome : '' }} ·
+          {{ e.dataInicio | date: 'dd/MM/yyyy HH:mm' }}
           @if (e.cargaHorariaTotal) {
             · {{ carga(e.cargaHorariaTotal) }}
           }
@@ -24,14 +26,22 @@
   </div>
   @if (evento(); as e) {
     @if (e.status !== 'RASCUNHO' && e.status !== 'CANCELADO') {
-      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'checkin']"><mat-icon>qr_code_scanner</mat-icon> Check-in</a>
+      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'checkin']"
+        ><mat-icon>qr_code_scanner</mat-icon> Check-in</a
+      >
     }
     @if (e.papel !== 'CHECKIN') {
       @if (e.status !== 'RASCUNHO') {
-        <a mat-stroked-button [routerLink]="['/eventos', e.id, 'presenca']"><mat-icon>fact_check</mat-icon> Presença</a>
+        <a mat-stroked-button [routerLink]="['/eventos', e.id, 'presenca']"
+          ><mat-icon>fact_check</mat-icon> Presença</a
+        >
       }
-      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'relatorios']"><mat-icon>insights</mat-icon> Painel</a>
-      <a mat-flat-button [routerLink]="['/eventos', e.id, 'inscricoes']"><mat-icon>groups</mat-icon> Inscrições</a>
+      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'relatorios']"
+        ><mat-icon>insights</mat-icon> Painel</a
+      >
+      <a mat-flat-button [routerLink]="['/eventos', e.id, 'inscricoes']"
+        ><mat-icon>groups</mat-icon> Inscrições</a
+      >
     }
     @if (e.papel === 'GESTAO') {
       <button mat-stroked-button [matMenuTriggerFor]="menuAcoes">
@@ -43,14 +53,18 @@
             <mat-icon>{{ a.icone }}</mat-icon><span>{{ a.rotulo }}</span>
           </button>
         }
-        <button mat-menu-item (click)="duplicar()"><mat-icon>content_copy</mat-icon><span>Duplicar</span></button>
+        <button mat-menu-item (click)="duplicar()">
+          <mat-icon>content_copy</mat-icon><span>Duplicar</span>
+        </button>
         @if (e.status !== 'CANCELADO' && e.status !== 'FINALIZADO') {
           <button mat-menu-item (click)="cancelarEvento()">
             <mat-icon>cancel</mat-icon><span>Cancelar evento</span>
           </button>
         }
         @if (e.status === 'RASCUNHO') {
-          <button mat-menu-item (click)="excluir()"><mat-icon>delete</mat-icon><span>Excluir rascunho</span></button>
+          <button mat-menu-item (click)="excluir()">
+            <mat-icon>delete</mat-icon><span>Excluir rascunho</span>
+          </button>
         }
       </mat-menu>
     }
@@ -64,7 +78,12 @@
   </div>
 }
 
-<mat-tab-group [selectedIndex]="aba()" (selectedIndexChange)="aba.set($event)" mat-stretch-tabs="false" dynamicHeight>
+<mat-tab-group
+  [selectedIndex]="aba()"
+  (selectedIndexChange)="aba.set($event)"
+  mat-stretch-tabs="false"
+  dynamicHeight
+>
   <mat-tab label="Dados gerais">
     <form class="form-evento" [formGroup]="form" (ngSubmit)="salvar()">
       <section>
@@ -133,6 +152,7 @@
           [readOnly]="!podeEditar()"
           placeholder="Apresente o evento: objetivo, público, conteúdo..."
           class="editor-rico"
+          (onEditorCreated)="rotularBarra($event)"
         />
       </section>
 
@@ -158,7 +178,12 @@
           <div class="linha">
             <mat-form-field appearance="outline">
               <mat-label>Local</mat-label>
-              <input matInput formControlName="local" maxlength="200" placeholder="Ex.: Auditório da subseção" />
+              <input
+                matInput
+                formControlName="local"
+                maxlength="200"
+                placeholder="Ex.: Auditório da subseção"
+              />
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Endereço</mat-label>
@@ -169,25 +194,40 @@
         @if (form.controls.modalidade.value !== 'PRESENCIAL') {
           <mat-form-field appearance="outline" class="inteiro">
             <mat-label>Link da transmissão</mat-label>
-            <input matInput formControlName="linkTransmissao" maxlength="500" placeholder="https://" />
+            <input
+              matInput
+              formControlName="linkTransmissao"
+              maxlength="500"
+              placeholder="https://"
+            />
             @if (form.controls.linkTransmissao.hasError('pattern')) {
               <mat-error>Comece com http:// ou https://</mat-error>
             }
           </mat-form-field>
         }
         <div class="linha">
-          <mat-slide-toggle formControlName="cargaHorariaManual">Informar a carga horária manualmente</mat-slide-toggle>
+          <mat-slide-toggle formControlName="cargaHorariaManual"
+            >Informar a carga horária manualmente</mat-slide-toggle
+          >
           @if (form.controls.cargaHorariaManual.value) {
             <mat-form-field appearance="outline" class="curto">
               <mat-label>Carga horária (horas)</mat-label>
-              <input matInput type="number" min="0" step="0.5" formControlName="cargaHorariaHoras" />
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="0.5"
+                formControlName="cargaHorariaHoras"
+              />
               @if (form.controls.cargaHorariaHoras.hasError('required')) {
                 <mat-error>Informe as horas</mat-error>
               }
             </mat-form-field>
           } @else {
             <span class="secundario">
-              Soma das sessões da programação{{ evento() ? ': ' + carga(evento()!.cargaHorariaTotal) : '' }}.
+              Soma das sessões da programação{{
+                evento() ? ': ' + carga(evento()!.cargaHorariaTotal) : ''
+              }}.
             </span>
           }
         </div>
@@ -214,18 +254,32 @@
             <mat-hint>Vazio: ilimitado</mat-hint>
           </mat-form-field>
           @if (form.controls.capacidade.value) {
-            <mat-checkbox formControlName="permiteListaEspera">Abrir lista de espera quando lotar</mat-checkbox>
+            <mat-checkbox formControlName="permiteListaEspera"
+              >Abrir lista de espera quando lotar</mat-checkbox
+            >
           }
         </div>
         <div class="linha">
           <mat-form-field appearance="outline" class="curto">
             <mat-label>Cancelamento pelo participante até</mat-label>
-            <input matInput type="number" min="0" max="720" formControlName="horasLimiteCancelamento" />
-            <span matTextSuffix>h antes</span>
+            <input
+              matInput
+              type="number"
+              min="0"
+              max="720"
+              formControlName="horasLimiteCancelamento"
+            />
+            <span matTextSuffix class="sufixo">h antes</span>
           </mat-form-field>
           <mat-form-field appearance="outline" class="curto">
             <mat-label>Frequência mínima para certificado</mat-label>
-            <input matInput type="number" min="0" max="100" formControlName="frequenciaMinimaCertificado" />
+            <input
+              matInput
+              type="number"
+              min="0"
+              max="100"
+              formControlName="frequenciaMinimaCertificado"
+            />
             <span matTextSuffix>%</span>
           </mat-form-field>
         </div>
@@ -248,7 +302,12 @@
           </div>
           <mat-form-field appearance="outline" class="inteiro">
             <mat-label>Instruções de pagamento (chave PIX, conta...)</mat-label>
-            <textarea matInput formControlName="instrucoesPagamento" rows="3" maxlength="5000"></textarea>
+            <textarea
+              matInput
+              formControlName="instrucoesPagamento"
+              rows="3"
+              maxlength="5000"
+            ></textarea>
           </mat-form-field>
         }
       </section>
@@ -260,7 +319,9 @@
             @if (e.bannerUrl) {
               <img [src]="url(e.bannerUrl)" alt="Banner do evento" />
             } @else {
-              <span class="secundario">Sem banner. Use uma imagem larga (ex.: 1600 × 700), até 5 MB.</span>
+              <span class="secundario"
+                >Sem banner. Use uma imagem larga (ex.: 1600 × 700), até 5 MB.</span
+              >
             }
             @if (podeEditar()) {
               <div class="acoes-banner">
@@ -270,8 +331,13 @@
                 @if (e.bannerUrl) {
                   <button mat-button type="button" (click)="removerBanner()">Remover</button>
                 }
-                <input #inputBanner type="file" accept="image/png,image/jpeg,image/webp" hidden
-                       (change)="enviarBanner($event)" />
+                <input
+                  #inputBanner
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  (change)="enviarBanner($event)"
+                />
               </div>
             }
           </div>
@@ -291,7 +357,11 @@
   <mat-tab label="Programação" [disabled]="!evento()">
     <ng-template matTabContent>
       @if (evento(); as e) {
-        <app-aba-programacao [evento]="e" [podeEditar]="podeEditar()" (alterado)="atualizarEvento()" />
+        <app-aba-programacao
+          [evento]="e"
+          [podeEditar]="podeEditar()"
+          (alterado)="atualizarEvento()"
+        />
       }
     </ng-template>
   </mat-tab>
@@ -338,7 +408,12 @@
   <mat-tab label="Publicação" [disabled]="!evento()">
     <ng-template matTabContent>
       @if (evento(); as e) {
-        <app-aba-publicacao [evento]="e" [podeEditar]="podeEditar()" [form]="form" (salvar)="salvar()" />
+        <app-aba-publicacao
+          [evento]="e"
+          [podeEditar]="podeEditar()"
+          [form]="form"
+          (salvar)="salvar()"
+        />
       }
     </ng-template>
   </mat-tab>

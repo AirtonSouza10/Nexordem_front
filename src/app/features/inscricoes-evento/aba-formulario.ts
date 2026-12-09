@@ -18,14 +18,14 @@ import { PerguntaDialog } from './pergunta-dialog';
   imports: [MatButtonModule, MatIconModule, MatTooltipModule, MatProgressBarModule],
   template: `
     @if (carregando()) {
-      <mat-progress-bar mode="indeterminate" />
+      <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
     }
     <div class="topo-secao">
       <div>
         <h2>Perguntas extras</h2>
         <p class="ajuda">
-          Nome, CPF, e-mail, telefone, OAB e categoria já fazem parte do formulário. Aqui entram as perguntas
-          específicas deste evento.
+          Nome, CPF, e-mail, telefone, OAB e categoria já fazem parte do formulário. Aqui entram as
+          perguntas específicas deste evento.
         </p>
       </div>
       @if (podeEditar()) {
@@ -50,10 +50,20 @@ import { PerguntaDialog } from './pergunta-dialog';
           </div>
           @if (podeEditar()) {
             <div class="acoes">
-              <button mat-icon-button matTooltip="Editar" aria-label="Editar pergunta" (click)="abrir(p)">
+              <button
+                mat-icon-button
+                matTooltip="Editar"
+                aria-label="Editar pergunta"
+                (click)="abrir(p)"
+              >
                 <mat-icon>edit</mat-icon>
               </button>
-              <button mat-icon-button matTooltip="Excluir" aria-label="Excluir pergunta" (click)="excluir(p)">
+              <button
+                mat-icon-button
+                matTooltip="Excluir"
+                aria-label="Excluir pergunta"
+                (click)="excluir(p)"
+              >
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
@@ -65,7 +75,12 @@ import { PerguntaDialog } from './pergunta-dialog';
     </ul>
   `,
   styleUrl: '../precos/precos.scss',
-  styles: `:host { padding: 16px 0; max-width: 1040px; }`,
+  styles: `
+    :host {
+      padding: 16px 0;
+      max-width: 1040px;
+    }
+  `,
 })
 export class AbaFormulario {
   readonly evento = input.required<Evento>();

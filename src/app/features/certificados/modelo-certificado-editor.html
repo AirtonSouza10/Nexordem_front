@@ -1,10 +1,14 @@
 <div class="cabecalho">
-  <a mat-icon-button routerLink="/modelos-certificado" aria-label="Voltar para os modelos"><mat-icon>arrow_back</mat-icon></a>
+  <a mat-icon-button routerLink="/modelos-certificado" aria-label="Voltar para os modelos"
+    ><mat-icon>arrow_back</mat-icon></a
+  >
   <h1>{{ modelo()?.nome ?? 'Novo modelo de certificado' }}</h1>
   @if (podeEditar()) {
     <div class="botoes">
       @if (modelo() && !modelo()!.padrao) {
-        <button mat-button type="button" (click)="excluir()"><mat-icon>delete</mat-icon> Excluir</button>
+        <button mat-button type="button" (click)="excluir()">
+          <mat-icon>delete</mat-icon> Excluir
+        </button>
       }
       <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">
         <mat-icon>save</mat-icon> Salvar
@@ -14,15 +18,19 @@
 </div>
 
 @if (carregando()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
 }
 
 @if (!podeEditar()) {
-  <p class="aviso"><mat-icon>lock</mat-icon> Modelo do sistema: só o administrador geral altera. Para ajustar na sua
-    unidade, crie um modelo novo (copie o HTML e o CSS deste).</p>
+  <p class="aviso">
+    <mat-icon>lock</mat-icon> Modelo do sistema: só o administrador geral altera. Para ajustar na
+    sua unidade, crie um modelo novo (copie o HTML e o CSS deste).
+  </p>
 }
 @if (modelo()?.padrao && podeEditar()) {
-  <p class="aviso"><mat-icon>info</mat-icon> Modelo padrão do sistema: pode ser alterado, mas não excluído.</p>
+  <p class="aviso">
+    <mat-icon>info</mat-icon> Modelo padrão do sistema: pode ser alterado, mas não excluído.
+  </p>
 }
 
 <div class="grade">
@@ -64,7 +72,9 @@
         <strong>{{ comFundo ? 'Imagem de fundo (editor visual)' : 'HTML e CSS' }}</strong>
       } @else {
         <mat-button-toggle-group formControlName="tipo" aria-label="Formato do modelo">
-          <mat-button-toggle value="IMAGEM_FUNDO"><mat-icon>wallpaper</mat-icon> Imagem de fundo</mat-button-toggle>
+          <mat-button-toggle value="IMAGEM_FUNDO"
+            ><mat-icon>wallpaper</mat-icon> Imagem de fundo</mat-button-toggle
+          >
           <mat-button-toggle value="HTML"><mat-icon>code</mat-icon> HTML e CSS</mat-button-toggle>
         </mat-button-toggle-group>
       }
@@ -72,16 +82,28 @@
 
     @if (comFundo) {
       <div class="fundo">
-        <input #arquivoFundo type="file" accept="image/png,image/jpeg,application/pdf" hidden
-          (change)="escolherFundo($event)" />
-        <button mat-stroked-button type="button" (click)="arquivoFundo.click()"
-          [disabled]="!podeEditar() || enviandoFundo()">
-          <mat-icon>upload</mat-icon> {{ fundoId() ? 'Trocar imagem de fundo' : 'Enviar imagem de fundo' }}
+        <input
+          #arquivoFundo
+          type="file"
+          accept="image/png,image/jpeg,application/pdf"
+          hidden
+          (change)="escolherFundo($event)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="arquivoFundo.click()"
+          [disabled]="!podeEditar() || enviandoFundo()"
+        >
+          <mat-icon>upload</mat-icon>
+          {{ fundoId() ? 'Trocar imagem de fundo' : 'Enviar imagem de fundo' }}
         </button>
-        <span class="secundario">PNG, JPG ou PDF de uma página, até 10 MB, na proporção A4 da orientação escolhida.</span>
+        <span class="secundario"
+          >PNG, JPG ou PDF de uma página, até 10 MB, na proporção A4 da orientação escolhida.</span
+        >
       </div>
       @if (enviandoFundo()) {
-        <mat-progress-bar mode="indeterminate" />
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
       }
       <h3 class="titulo-verso">Verso (opcional, em HTML)</h3>
       <textarea
@@ -93,43 +115,46 @@
         (focus)="foco('versoHtml', $event)"
       ></textarea>
     } @else {
-    <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" class="abas-codigo">
-      <mat-tab label="Frente (HTML)">
-        <textarea
-          class="codigo"
-          formControlName="htmlConteudo"
-          spellcheck="false"
-          aria-label="HTML da frente"
-          (focus)="foco('htmlConteudo', $event)"
-        ></textarea>
-        @if (form.controls.htmlConteudo.touched && form.controls.htmlConteudo.hasError('required')) {
-          <p class="erro">Informe o HTML da frente.</p>
-        }
-      </mat-tab>
-      <mat-tab label="Estilo (CSS)">
-        <textarea
-          class="codigo"
-          formControlName="cssConteudo"
-          spellcheck="false"
-          aria-label="CSS"
-          (focus)="foco('cssConteudo', $event)"
-        ></textarea>
-      </mat-tab>
-      <mat-tab label="Verso (opcional)">
-        <textarea
-          class="codigo"
-          formControlName="versoHtml"
-          spellcheck="false"
-          aria-label="HTML do verso"
-          [placeholder]="exemploVerso"
-          (focus)="foco('versoHtml', $event)"
-        ></textarea>
-      </mat-tab>
-    </mat-tab-group>
-    <p class="secundario">
-      Use medidas em mm e posição absoluta (a página tem margem zero). Fontes: serif, sans-serif ou monospace.
-      Os blocos prontos (texto, QR code, assinaturas, programação) usam três chaves: <code>{{ '{{{assinaturas}}}' }}</code>.
-    </p>
+      <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" class="abas-codigo">
+        <mat-tab label="Frente (HTML)">
+          <textarea
+            class="codigo"
+            formControlName="htmlConteudo"
+            spellcheck="false"
+            aria-label="HTML da frente"
+            (focus)="foco('htmlConteudo', $event)"
+          ></textarea>
+          @if (
+            form.controls.htmlConteudo.touched && form.controls.htmlConteudo.hasError('required')
+          ) {
+            <p class="erro">Informe o HTML da frente.</p>
+          }
+        </mat-tab>
+        <mat-tab label="Estilo (CSS)">
+          <textarea
+            class="codigo"
+            formControlName="cssConteudo"
+            spellcheck="false"
+            aria-label="CSS"
+            (focus)="foco('cssConteudo', $event)"
+          ></textarea>
+        </mat-tab>
+        <mat-tab label="Verso (opcional)">
+          <textarea
+            class="codigo"
+            formControlName="versoHtml"
+            spellcheck="false"
+            aria-label="HTML do verso"
+            [placeholder]="exemploVerso"
+            (focus)="foco('versoHtml', $event)"
+          ></textarea>
+        </mat-tab>
+      </mat-tab-group>
+      <p class="secundario">
+        Use medidas em mm e posição absoluta (a página tem margem zero). Fontes: serif, sans-serif
+        ou monospace. Os blocos prontos (texto, QR code, assinaturas, programação) usam três chaves:
+        <code>{{ '{{{assinaturas}}}' }}</code>.
+      </p>
     }
   </form>
 
@@ -162,6 +187,7 @@
       [orientacao]="form.controls.orientacao.value"
       [fundoUrl]="fundoUrl()"
       [variaveis]="variaveis()"
+      [logotipos]="logotipos()"
       [desabilitado]="!podeEditar()"
       [campos]="campos()"
       (camposChange)="alterarCampos($event)"
@@ -179,9 +205,11 @@
       </button>
     </div>
   </div>
-  <p class="secundario">Com dados de exemplo. A prévia é refeita sozinha quando você para de digitar.</p>
+  <p class="secundario">
+    Com dados de exemplo. A prévia é refeita sozinha quando você para de digitar.
+  </p>
   @if (gerandoPrevia()) {
-    <mat-progress-bar mode="indeterminate" />
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
   }
   @if (erroPrevia(); as e) {
     <p class="aviso erro-previa"><mat-icon>error</mat-icon> {{ e }}</p>

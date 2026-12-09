@@ -32,11 +32,13 @@ import { PreviaEmail } from './previa-email';
   template: `
     <h2 mat-dialog-title>{{ data.mensagem.assunto }}</h2>
     <mat-dialog-content>
-      <p class="para">Para: {{ data.mensagem.nomeDestinatario ?? '' }} &lt;{{ data.mensagem.destinatario }}&gt;</p>
+      <p class="para">
+        Para: {{ data.mensagem.nomeDestinatario ?? '' }} &lt;{{ data.mensagem.destinatario }}&gt;
+      </p>
       @if (html(); as h) {
         <app-previa-email [html]="h" />
       } @else {
-        <mat-progress-bar mode="indeterminate" />
+        <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
@@ -44,8 +46,14 @@ import { PreviaEmail } from './previa-email';
     </mat-dialog-actions>
   `,
   styles: `
-    .para { margin: 0 0 8px; overflow-wrap: anywhere; font: var(--mat-sys-body-small); }
-    app-previa-email { --altura: 60vh; }
+    .para {
+      margin: 0 0 8px;
+      overflow-wrap: anywhere;
+      font: var(--mat-sys-body-small);
+    }
+    app-previa-email {
+      --altura: 60vh;
+    }
   `,
 })
 export class EmailDialog {
@@ -98,12 +106,32 @@ export class AbaEmails {
   protected readonly nomeStatus = NOME_STATUS_EMAIL;
   protected readonly statusLista = STATUS;
   protected readonly opcoes: OpcaoAutomatica[] = [
-    { campo: 'inscricaoRecebida', rotulo: 'Inscrição recebida', ajuda: 'Quando ainda falta pagamento, comprovante ou aprovação, e na lista de espera.' },
-    { campo: 'confirmacao', rotulo: 'Inscrição confirmada', ajuda: 'Com o QR code de entrada, quando não há pagamento a confirmar.' },
-    { campo: 'pagamentoConfirmado', rotulo: 'Pagamento confirmado', ajuda: 'Com o QR code de entrada, quando a equipe confirma o pagamento.' },
+    {
+      campo: 'inscricaoRecebida',
+      rotulo: 'Inscrição recebida',
+      ajuda: 'Quando ainda falta pagamento, comprovante ou aprovação, e na lista de espera.',
+    },
+    {
+      campo: 'confirmacao',
+      rotulo: 'Inscrição confirmada',
+      ajuda: 'Com o QR code de entrada, quando não há pagamento a confirmar.',
+    },
+    {
+      campo: 'pagamentoConfirmado',
+      rotulo: 'Pagamento confirmado',
+      ajuda: 'Com o QR code de entrada, quando a equipe confirma o pagamento.',
+    },
     { campo: 'vagaLiberada', rotulo: 'Vaga liberada', ajuda: 'Para quem sai da lista de espera.' },
-    { campo: 'cancelamento', rotulo: 'Cancelamento', ajuda: 'Quando a inscrição é cancelada ou recusada.' },
-    { campo: 'lembrete', rotulo: 'Lembrete', ajuda: 'Para os confirmados, alguns dias antes do início.' },
+    {
+      campo: 'cancelamento',
+      rotulo: 'Cancelamento',
+      ajuda: 'Quando a inscrição é cancelada ou recusada.',
+    },
+    {
+      campo: 'lembrete',
+      rotulo: 'Lembrete',
+      ajuda: 'Para os confirmados, alguns dias antes do início.',
+    },
   ];
 
   protected readonly config = signal<ConfiguracaoEmailEvento | null>(null);
@@ -179,7 +207,10 @@ export class AbaEmails {
   }
 
   protected ver(m: EmailMensagem): void {
-    this.dialog.open(EmailDialog, { data: { eventoId: this.evento().id, mensagem: m }, width: '720px' });
+    this.dialog.open(EmailDialog, {
+      data: { eventoId: this.evento().id, mensagem: m },
+      width: '720px',
+    });
   }
 
   protected reenviar(m: EmailMensagem): void {

@@ -1,3 +1,5 @@
+@use 'telas';
+
 :host {
   display: block;
   max-width: 1200px;
@@ -11,7 +13,7 @@
   margin-bottom: 16px;
 
   h1 {
-    font: var(--mat-sys-headline-small);
+    @include telas.titulo-pagina;
     margin: 0;
     flex: 1;
     min-width: 0;
@@ -32,8 +34,8 @@
   align-items: center;
   padding: 8px 12px;
   border-radius: 8px;
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  background: var(--nx-navy-50);
+  color: var(--nx-navy);
   font: var(--mat-sys-body-medium);
 }
 
@@ -74,7 +76,7 @@
 
 .rotulo-campo {
   font: var(--mat-sys-body-small);
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
   margin: 8px 0 4px;
 }
 
@@ -88,18 +90,18 @@
 }
 
 .erro {
-  color: var(--mat-sys-error);
+  color: var(--nx-error);
   font: var(--mat-sys-body-small);
 }
 
 .secundario {
   font: var(--mat-sys-body-small);
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--nx-text-muted);
   margin: 0 0 8px;
 }
 
 .variaveis {
-  border: 1px solid var(--mat-sys-outline-variant);
+  border: 1px solid var(--nx-border);
   border-radius: 12px;
   padding: 12px;
   position: sticky;
@@ -143,7 +145,7 @@
   overflow-wrap: anywhere;
 
   &:hover:not(:disabled) {
-    background: var(--mat-sys-surface-container-high);
+    background: var(--nx-surface-muted);
   }
 
   &:disabled {
@@ -153,12 +155,12 @@
 
   code {
     font-size: 12px;
-    color: var(--mat-sys-primary);
+    color: var(--nx-primary);
   }
 
   span {
     font: var(--mat-sys-body-small);
-    color: var(--mat-sys-on-surface-variant);
+    color: var(--nx-text-muted);
   }
 }
 
