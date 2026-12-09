@@ -28,13 +28,17 @@ import {
   TipoCampo,
 } from '../../core/models/certificados.models';
 import { VariavelEmail } from '../../core/models/emails.models';
+import { LogotiposEfetivos } from '../../core/models/logotipos.models';
 import {
+  alturaDoLogotipo,
   alturaEmPercentual,
   comExemplos,
   emPercentual,
   larguraEmPontos,
   NOME_TIPO_CAMPO,
   novoCampo,
+  OpcaoLogotipo,
+  opcoesLogotipo,
   proporcao,
 } from './campos-certificado';
 
@@ -45,7 +49,17 @@ const FAMILIA: Record<CampoPosicionado['fonte'], string> = {
 };
 
 /** Blocos que nao cabem num campo de texto (tem campo proprio ou sao do verso). */
-const FORA_DO_TEXTO = ['certificado.qrcode', 'assinaturas', 'evento.programacao'];
+const FORA_DO_TEXTO = [
+  'certificado.qrcode',
+  'assinaturas',
+  'evento.programacao',
+  'unidade.logo',
+  'unidade.logoFundoEscuro',
+  'unidade.simbolo',
+  'unidade.logoMonocromatico',
+  'sistema.logo',
+  'evento.parceiros',
+];
 
 /**
  * Pagina com o fundo e os campos posicionados: arrasta para mover, puxa o canto para redimensionar e
@@ -74,6 +88,8 @@ export class EditorVisualCertificado {
   readonly orientacao = input.required<OrientacaoCertificado>();
   readonly fundoUrl = input<string | null>(null);
   readonly variaveis = input<VariavelEmail[]>([]);
+  /** Logotipos da unidade do modelo (para mostrar e escolher no campo Logotipo). */
+  readonly logotipos = input<LogotiposEfetivos | null>(null);
   readonly desabilitado = input(false);
   readonly campos = model<CampoPosicionado[]>([]);
 
@@ -92,6 +108,7 @@ export class EditorVisualCertificado {
       'participou do evento “Seminário de Direito Digital”, promovido pela Subseção de Ceilândia, realizado de 7 a 9 de dezembro de 2026, com carga horária de 12 horas.';
     return r;
   });
+  protected readonly opcoesLogotipo = computed(() => opcoesLogotipo(this.logotipos()));
   protected readonly proporcaoPagina = computed(() => proporcao(this.orientacao()));
   /** Pixels por ponto na pagina como esta na tela. */
   private readonly escala = computed(
@@ -117,6 +134,39 @@ export class EditorVisualCertificado {
     return comExemplos(c.conteudo, this.exemplos());
   }
 
+  /** Opcao do campo Logotipo (chave desconhecida, ex.: parceiro removido: sem imagens). */
+  protected opcao(c: CampoPosicionado): OpcaoLogotipo {
+    return (
+      this.opcoesLogotipo().find((o) => o.chave === c.conteudo) ?? {
+        chave: c.conteudo ?? '',
+        rotulo: 'Logotipo não encontrado',
+        imagens: [],
+      }
+    );
+  }
+
+  /** Proporcao (largura/altura) da imagem do campo, se conhecida e unica. */
+  private proporcaoLogo(c: CampoPosicionado): number | null {
+    const imgs = this.opcao(c).imagens;
+    return imgs.length === 1 ? imgs[0].proporcao : null;
+  }
+
+  /** Deixa a caixa com a proporcao do logotipo (ele passa a ocupar a caixa toda). */
+  protected ajustarProporcao(): void {
+    const c = this.campo();
+    const p = c && this.proporcaoLogo(c);
+    if (c && p)
+      this.alterarSelecionado({ altura: alturaDoLogotipo(c.largura, p, this.orientacao()) });
+  }
+
+  protected trocarLogotipo(chave: string): void {
+    const c = this.campo();
+    if (!c) return;
+    this.alterarSelecionado({ conteudo: chave });
+    const p = this.proporcaoLogo({ ...c, conteudo: chave });
+    if (p) this.alterarSelecionado({ altura: alturaDoLogotipo(c.largura, p, this.orientacao()) });
+  }
+
   protected estilo(c: CampoPosicionado): Record<string, string> {
     const e: Record<string, string> = {
       left: `${c.x}%`,
@@ -132,6 +182,14 @@ export class EditorVisualCertificado {
       e['font-style'] = c.italico ? 'italic' : 'normal';
       e['text-align'] =
         c.alinhamento === 'CENTRO' ? 'center' : c.alinhamento === 'DIREITA' ? 'right' : 'left';
+    }
+    if (c.tipo === 'LOGOTIPO') {
+      e['justify-content'] =
+        c.alinhamento === 'ESQUERDA'
+          ? 'flex-start'
+          : c.alinhamento === 'DIREITA'
+            ? 'flex-end'
+            : 'center';
     }
     return e;
   }
@@ -178,7 +236,11 @@ export class EditorVisualCertificado {
         ),
       );
       const parcial: Partial<CampoPosicionado> = { largura: Math.round(largura * 100) / 100 };
-      if (inicio.tipo === 'ASSINATURAS') {
+      const proporcaoLogo = inicio.tipo === 'LOGOTIPO' ? this.proporcaoLogo(inicio) : null;
+      if (proporcaoLogo) {
+        // logotipo: a caixa acompanha a proporcao da imagem
+        parcial.altura = alturaDoLogotipo(parcial.largura!, proporcaoLogo, this.orientacao());
+      } else if (inicio.tipo === 'ASSINATURAS' || inicio.tipo === 'LOGOTIPO') {
         const altura = inicio.altura + emPercentual(m.clientY - y0, pagina.height, -100, 100);
         parcial.altura = Math.round(Math.max(5, Math.min(100 - inicio.y, altura)) * 100) / 100;
       }
@@ -216,7 +278,10 @@ export class EditorVisualCertificado {
 
   protected adicionar(tipo: TipoCampo): void {
     const conteudo = tipo === 'TEXTO' ? 'Novo texto' : null;
-    this.campos.update((l) => [...l, novoCampo(tipo, conteudo)]);
+    let novo = novoCampo(tipo, conteudo);
+    const p = tipo === 'LOGOTIPO' ? this.proporcaoLogo(novo) : null;
+    if (p) novo = { ...novo, altura: alturaDoLogotipo(novo.largura, p, this.orientacao()) };
+    this.campos.update((l) => [...l, novo]);
     this.selecionado.set(this.campos().length - 1);
   }
 

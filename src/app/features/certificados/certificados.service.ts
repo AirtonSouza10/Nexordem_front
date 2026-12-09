@@ -78,6 +78,8 @@ export class CertificadosService {
     imagemFundoId: string | null;
     campos: CampoPosicionado[] | null;
     verso: boolean;
+    /** Logotipos de qual unidade (nulo = os gerais do cliente). */
+    unidadeId: number | null;
   }): Observable<Blob> {
     return this.http.post(`${this.api}/modelos-certificado/pre-visualizar`, dados, {
       responseType: 'blob',

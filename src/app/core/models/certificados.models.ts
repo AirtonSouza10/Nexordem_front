@@ -18,11 +18,14 @@ export const NOME_STATUS_CERTIFICADO: Record<StatusCertificado, string> = {
 };
 
 export type TipoModelo = 'HTML' | 'IMAGEM_FUNDO';
-export type TipoCampo = 'TEXTO' | 'QRCODE' | 'ASSINATURAS';
+export type TipoCampo = 'TEXTO' | 'QRCODE' | 'ASSINATURAS' | 'LOGOTIPO';
 export type FonteCampo = 'SERIF' | 'SANS' | 'MONO';
 export type AlinhamentoCampo = 'ESQUERDA' | 'CENTRO' | 'DIREITA';
 
-/** Campo do modelo com fundo: posicao e tamanho em % da pagina, a partir do canto superior esquerdo. */
+/**
+ * Campo do modelo com fundo: posicao e tamanho em % da pagina, a partir do canto superior esquerdo.
+ * No LOGOTIPO, conteudo diz qual logo (ver CHAVES_LOGOTIPO) e o logo cabe na caixa sem distorcer.
+ */
 export interface CampoPosicionado {
   tipo: TipoCampo;
   conteudo: string | null;

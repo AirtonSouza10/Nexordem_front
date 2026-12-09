@@ -19,8 +19,10 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { debounceTime, filter, merge, skip, switchMap } from 'rxjs';
+import { catchError, debounceTime, filter, merge, of, skip, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { LogotiposEfetivos } from '../../core/models/logotipos.models';
+import { LogotiposService } from '../identidade-visual/logotipos.service';
 import {
   CampoPosicionado,
   ModeloCertificado,
@@ -112,6 +114,27 @@ export class ModeloCertificadoEditor {
     versoHtml: [''],
     ativo: [true],
   });
+
+  /**
+   * De quem sao os logotipos da previa e do editor visual: a unidade do modelo; num modelo geral, a unidade
+   * em uso (sem ela, os logotipos gerais do cliente).
+   */
+  private readonly unidadeDaPrevia = toSignal(
+    this.form.controls.unidadeId.valueChanges.pipe(
+      startWith(null),
+      switchMap(() => of(this.form.controls.unidadeId.value ?? this.unidadeAtual.id() ?? null)),
+    ),
+    { initialValue: null },
+  );
+  private readonly logotiposApi = inject(LogotiposService);
+  protected readonly logotipos = toSignal(
+    toObservable(this.unidadeDaPrevia).pipe(
+      switchMap((id) =>
+        this.logotiposApi.efetivos(id).pipe(catchError(() => of(null as LogotiposEfetivos | null))),
+      ),
+    ),
+    { initialValue: null },
+  );
 
   protected readonly podeEditar = computed(() => {
     const m = this.modelo();
@@ -216,6 +239,12 @@ export class ModeloCertificadoEditor {
       'certificado.qrcode',
       'assinaturas',
       'evento.programacao',
+      'unidade.logo',
+      'unidade.logoFundoEscuro',
+      'unidade.simbolo',
+      'unidade.logoMonocromatico',
+      'sistema.logo',
+      'evento.parceiros',
     ].includes(nome);
     const texto = bruta ? `{{{${nome}}}}` : `{{${nome}}}`;
     const alvo = this.alvo ?? null;
@@ -247,6 +276,7 @@ export class ModeloCertificadoEditor {
         imagemFundoId: v.tipo === 'IMAGEM_FUNDO' ? this.fundoId() : null,
         campos: v.tipo === 'IMAGEM_FUNDO' ? this.campos() : null,
         verso: this.comVerso && !!v.versoHtml,
+        unidadeId: this.unidadeDaPrevia(),
       })
       .subscribe({
         next: (b) => {
