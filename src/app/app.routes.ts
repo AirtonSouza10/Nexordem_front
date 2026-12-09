@@ -49,6 +49,13 @@ export const routes: Routes = [
       import('./features/inscricao-publica/inscricao-publica').then((m) => m.InscricaoPublica),
   },
   {
+    // editor de e-mail em tela cheia (fora do shell)
+    path: 'mailing/editor',
+    title: 'Editor de e-mail',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
@@ -228,6 +235,12 @@ export const routes: Routes = [
             title: 'Categorias de contato',
             loadComponent: () =>
               import('./features/mailing/categorias-lista').then((m) => m.CategoriasLista),
+          },
+          {
+            path: 'midias',
+            title: 'Mídias',
+            loadComponent: () =>
+              import('./features/mailing/midias-lista').then((m) => m.MidiasLista),
           },
           {
             path: 'supressao',

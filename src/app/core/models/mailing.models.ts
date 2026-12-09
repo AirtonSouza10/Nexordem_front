@@ -234,3 +234,56 @@ export function corTextoSobre(hex: string): string {
   const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return l > 0.4 ? '#0b1b3f' : '#ffffff';
 }
+
+// ------------------------------ fase 2: midias e editor ------------------------------
+
+export interface Midia {
+  id: number;
+  unidadeId: number;
+  nomeArquivo: string;
+  /** Endereco publico absoluto, pronto para o e-mail. */
+  url: string;
+  largura: number;
+  altura: number;
+  tamanhoBytes: number;
+  tipo: string;
+  criadoEm: string;
+}
+
+/** E-mail montado no editor (HTML compilado), para previa, checagens e teste. */
+export interface EmailEditorRequest {
+  unidadeId: number;
+  assunto: string;
+  preHeader?: string | null;
+  html: string;
+  contatoId?: number | null;
+}
+
+export interface EnvioTesteRequest extends EmailEditorRequest {
+  emails: string[];
+}
+
+export type NivelChecagem = 'ERRO' | 'ALERTA';
+
+export interface ChecagemEmail {
+  nivel: NivelChecagem;
+  codigo: string;
+  mensagem: string;
+  exemplos: string[];
+}
+
+export interface VerificacaoEmail {
+  podeEnviar: boolean;
+  itens: ChecagemEmail[];
+  tamanhoBytes: number;
+  textoPlano: string;
+}
+
+export interface EnvioTeste {
+  enviadosPara: string[];
+  verificacao: VerificacaoEmail;
+}
+
+/** Limite em que o Gmail corta a mensagem. */
+export const LIMITE_GMAIL_BYTES = 102 * 1024;
+export const MAX_EMAILS_TESTE = 5;

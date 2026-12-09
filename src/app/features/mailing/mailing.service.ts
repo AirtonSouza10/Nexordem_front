@@ -7,6 +7,11 @@ import { Pagina } from '../../core/models/auth.models';
 import {
   CategoriaContato,
   CategoriaContatoRequest,
+  EmailEditorRequest,
+  EnvioTeste,
+  EnvioTesteRequest,
+  Midia,
+  VerificacaoEmail,
   ConfiguracaoImportacao,
   Contato,
   ContatoRequest,
@@ -20,6 +25,7 @@ import {
   StatusContato,
   Supressao,
 } from '../../core/models/mailing.models';
+import { PreviaEmail, VariavelEmail } from '../../core/models/emails.models';
 import { ExportacaoService } from '../../shared/exportacao.service';
 
 /** API do Mailing (/mailing): categorias, contatos, importacao e supressao. */
@@ -198,5 +204,45 @@ export class MailingService {
 
   removerSupressao(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/supressao/${id}`);
+  }
+
+  // ------------------------------ midias ------------------------------
+
+  midias(unidadeId: number, termo = '', page = 0, size = 24): Observable<Pagina<Midia>> {
+    return this.http.get<Pagina<Midia>>(`${this.url}/midias`, {
+      params: montarParams({ unidadeId, termo, page, size }),
+    });
+  }
+
+  enviarMidia(unidadeId: number, arquivo: File): Observable<Midia> {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    return this.http.post<Midia>(`${this.url}/midias`, form, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  excluirMidia(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/midias/${id}`);
+  }
+
+  // ------------------------------ editor ------------------------------
+
+  variaveis(unidadeId: number): Observable<VariavelEmail[]> {
+    return this.http.get<VariavelEmail[]>(`${this.url}/editor/variaveis`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  previa(dados: EmailEditorRequest): Observable<PreviaEmail> {
+    return this.http.post<PreviaEmail>(`${this.url}/editor/previa`, dados);
+  }
+
+  verificar(dados: EmailEditorRequest): Observable<VerificacaoEmail> {
+    return this.http.post<VerificacaoEmail>(`${this.url}/editor/verificar`, dados);
+  }
+
+  enviarTeste(dados: EnvioTesteRequest): Observable<EnvioTeste> {
+    return this.http.post<EnvioTeste>(`${this.url}/editor/teste`, dados);
   }
 }
