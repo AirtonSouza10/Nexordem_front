@@ -1,11 +1,12 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { LogotiposAtivosService } from '../../core/logotipos/logotipos-ativos.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { BuscaGlobal } from './busca-global/busca-global';
 import { PreferenciasLayoutService } from './preferencias-layout.service';
@@ -27,6 +28,7 @@ export const CONSULTA_DRAWER = '(max-width: 1023.98px)';
 export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly preferencias = inject(PreferenciasLayoutService);
+  protected readonly logotipos = inject(LogotiposAtivosService);
   private readonly dialog = inject(MatDialog);
 
   /** So quem gerencia unidades carrega a lista (os demais perfis nao tem acesso a ela). */
@@ -58,7 +60,16 @@ export class Shell {
     () => this.unidadeAtual?.unidade()?.nome ?? this.auth.usuario()?.unidades[0]?.nome ?? null,
   );
 
+  /** Unidade cujos logotipos aparecem no menu: a selecionada (gestao) ou a primeira do usuario. */
+  private readonly unidadeDoLogo = computed(() => {
+    if (!this.unidadeAtual) return this.auth.usuario()?.unidades[0]?.id ?? null;
+    // Espera a lista de unidades para nao piscar o logo geral antes do da unidade
+    return this.unidadeAtual.unidades().length ? this.unidadeAtual.id() : undefined;
+  });
+
   constructor() {
+    effect(() => this.logotipos.usarUnidade(this.unidadeDoLogo()));
+
     // No modo drawer, navegar fecha o menu
     inject(Router)
       .events.pipe(

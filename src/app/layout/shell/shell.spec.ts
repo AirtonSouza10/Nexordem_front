@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { UsuarioLogado } from '../../core/models/auth.models';
+import { LogotipoEfetivo, LogotiposEfetivos } from '../../core/models/logotipos.models';
 import { itemDaUrl, menuDoPerfil } from './menu';
 import { CHAVE_SIDEBAR, PreferenciasLayoutService } from './preferencias-layout.service';
 import { Shell } from './shell';
@@ -21,6 +22,28 @@ const usuario = (extra: Partial<UsuarioLogado> = {}): UsuarioLogado => ({
   perfil: 'EQUIPE_EVENTO',
   unidades: [{ id: 2, nome: 'Subseção de Ceilândia', tipo: 'SUBSECAO' }],
   ...extra,
+});
+
+const nexordem = (variante: LogotipoEfetivo['variante']): LogotipoEfetivo => ({
+  variante,
+  origem: 'NEXORDEM',
+  logotipoId: null,
+  unidadeId: null,
+  nome: 'Nexordem',
+  url: null,
+  pngUrl: null,
+  larguraPx: null,
+  alturaPx: null,
+});
+
+const semLogoDoCliente = (): LogotiposEfetivos => ({
+  unidadeId: 2,
+  unidadeNome: 'Subseção de Ceilândia',
+  principal: nexordem('PRINCIPAL'),
+  fundoEscuro: nexordem('FUNDO_ESCURO'),
+  simbolo: nexordem('SIMBOLO'),
+  monocromatico: nexordem('MONOCROMATICO'),
+  parceiros: [],
 });
 
 describe('Shell (menu lateral)', () => {
@@ -56,7 +79,65 @@ describe('Shell (menu lateral)', () => {
     telaPequena = new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} });
   });
 
-  afterEach(() => http.verify());
+  const logosPendentes = () => http.match((r) => r.url.endsWith('/logotipos/efetivos'));
+
+  afterEach(() => {
+    logosPendentes().forEach((r) => r.flush(semLogoDoCliente()));
+    http.verify();
+  });
+
+  describe('logotipo no topo do menu', () => {
+    const marca = (el: HTMLElement) =>
+      el.querySelector('app-sidebar .marca img') as HTMLImageElement;
+    const assinatura = (el: HTMLElement) =>
+      (el.querySelector('app-sidebar .assinatura') as HTMLElement).textContent ?? '';
+
+    it('busca os logotipos da unidade do usuario e, sem logo do cliente, mostra o Nexordem', async () => {
+      const f = montar();
+      const req = http.expectOne((r) => r.url.endsWith('/logotipos/efetivos'));
+      expect(req.request.params.get('unidadeId')).toBe('2');
+      req.flush(semLogoDoCliente());
+      await f.whenStable();
+      expect(marca(f.nativeElement).getAttribute('src')).toContain('nexordem-horizontal-branco');
+      expect(assinatura(f.nativeElement)).not.toContain('via');
+    });
+
+    it('com logo do cliente: usa a versao para fundo escuro e assina "via Nexordem"', async () => {
+      const f = montar();
+      const efetivos = semLogoDoCliente();
+      efetivos.fundoEscuro = {
+        ...efetivos.fundoEscuro,
+        origem: 'CLIENTE',
+        nome: 'OAB branco',
+        url: '/api/v1/publico/arquivos/abc',
+      };
+      http.expectOne((r) => r.url.endsWith('/logotipos/efetivos')).flush(efetivos);
+      await f.whenStable();
+      const el = f.nativeElement as HTMLElement;
+      expect(marca(el).getAttribute('src')).toContain('/publico/arquivos/abc');
+      expect(marca(el).alt).toBe('Subseção de Ceilândia');
+      expect(el.querySelector('app-sidebar .marca .chip')).toBeNull();
+      expect(assinatura(el)).toContain('via');
+    });
+
+    it('so a versao principal do cliente: exibe num chip claro', async () => {
+      const f = montar();
+      const efetivos = semLogoDoCliente();
+      efetivos.principal = { ...efetivos.principal, origem: 'UNIDADE', url: '/x/logo.png' };
+      http.expectOne((r) => r.url.endsWith('/logotipos/efetivos')).flush(efetivos);
+      await f.whenStable();
+      expect(f.nativeElement.querySelector('app-sidebar .marca .logo.chip')).not.toBeNull();
+    });
+
+    it('se a consulta falhar, fica o Nexordem (sem aviso de erro)', async () => {
+      const f = montar();
+      http
+        .expectOne((r) => r.url.endsWith('/logotipos/efetivos'))
+        .flush('erro', { status: 500, statusText: 'Erro' });
+      await f.whenStable();
+      expect(marca(f.nativeElement).getAttribute('src')).toContain('nexordem-horizontal-branco');
+    });
+  });
 
   it('alterna entre expandida e recolhida e atualiza aria-expanded', () => {
     const f = montar();

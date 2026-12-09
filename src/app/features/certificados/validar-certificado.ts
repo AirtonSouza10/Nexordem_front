@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,7 +26,7 @@ import { CertificadosService } from './certificados.service';
     TopoPublico,
   ],
   template: `
-    <app-topo-publico />
+    <app-topo-publico [unidadeId]="unidadeDoTopo()" />
     @if (carregando()) {
       <mat-progress-bar mode="indeterminate" />
     }
@@ -204,6 +204,10 @@ export class ValidarCertificado {
   protected readonly resultado = signal<ValidacaoCertificado | null>(null);
   protected readonly naoEncontrado = signal(false);
   protected readonly carregando = signal(false);
+  /** Com um certificado encontrado, o topo mostra o logo da unidade que o emitiu. */
+  protected readonly unidadeDoTopo = computed(() =>
+    this.carregando() ? undefined : (this.resultado()?.unidadeId ?? null),
+  );
 
   constructor() {
     effect(() => {

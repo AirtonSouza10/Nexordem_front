@@ -20,14 +20,60 @@
   padding: 0 var(--nx-space-5);
   flex-shrink: 0;
 
-  .logo {
-    height: 36px;
-    width: auto;
+  .logo,
+  .simbolo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+
+    img {
+      display: block;
+      object-fit: contain;
+      object-position: left center;
+    }
   }
 
-  .simbolo {
+  .logo {
+    max-width: 100%;
+
+    img {
+      height: 36px;
+      width: auto;
+      max-width: 100%;
+    }
+  }
+
+  // Logo do cliente: alguns sao mais altos (brasoes); deixa crescer um pouco
+  .logo.cliente img {
+    height: auto;
+    max-height: 44px;
+  }
+
+  .simbolo img {
     height: 36px;
     width: 36px;
+    object-position: center;
+  }
+
+  // Logo pensado para fundo claro: vai num "chip" claro para manter o contraste sobre o navy
+  .chip {
+    padding: var(--nx-space-1) var(--nx-space-2);
+    border-radius: var(--nx-radius-md);
+    background: var(--nx-neutral-0);
+
+    &.logo img {
+      max-height: 36px;
+    }
+
+    &.simbolo {
+      padding: var(--nx-space-1);
+
+      img {
+        height: 32px;
+        width: 32px;
+      }
+    }
   }
 }
 
@@ -186,6 +232,9 @@
 }
 
 .assinatura {
+  display: flex;
+  align-items: center;
+  gap: var(--nx-space-1);
   margin-top: var(--nx-space-3);
   font-size: var(--nx-text-xs);
   color: var(--nx-navy-300);
@@ -193,6 +242,11 @@
 
   span {
     opacity: 0.8;
+  }
+
+  strong {
+    font-weight: var(--nx-weight-semibold);
+    color: var(--nx-navy-100);
   }
 }
 

@@ -35,6 +35,7 @@ import { cpfValido, formatarCargaHoraria, somenteDigitos } from '../../shared/fo
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { TurnstileWidget } from '../../shared/turnstile';
 import { PublicoEventosService } from './publico-eventos.service';
+import { metaCompartilhamento } from '../../shared/compartilhamento';
 import { TopoPublico } from './topo-publico';
 
 /** Pagina publica do evento com o formulario de inscricao e o preco calculado na hora. */
@@ -203,6 +204,11 @@ export class EventoPublicoPagina {
   protected readonly carga = formatarCargaHoraria;
 
   protected readonly evento = signal<EventoPublico | null>(null);
+  private readonly compartilhar = metaCompartilhamento();
+  /** Unidade organizadora para o logo do topo (undefined enquanto carrega o evento). */
+  protected readonly unidadeDoTopo = computed(() =>
+    this.naoEncontrado() ? null : this.evento()?.unidadeId,
+  );
   protected readonly naoEncontrado = signal(false);
   protected readonly enviando = signal(false);
   protected readonly preco = signal<ResultadoPreco | null>(null);
@@ -245,7 +251,12 @@ export class EventoPublicoPagina {
           this.respostas.set(grupoPerguntas(e.perguntas));
           if (e.categorias.length === 1)
             this.form.controls.categoriaId.setValue(e.categorias[0].id);
-          document.title = e.titulo;
+          document.title = `${e.titulo} · ${e.unidadeNome}`;
+          this.compartilhar({
+            titulo: e.titulo,
+            descricao: e.descricao,
+            imagem: urlArquivo(e.bannerUrl),
+          });
         },
         error: () => this.naoEncontrado.set(true),
       });

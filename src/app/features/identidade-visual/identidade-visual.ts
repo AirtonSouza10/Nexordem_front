@@ -30,6 +30,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { EmptyState, FileUpload, PageHeader, confirmar } from '../../shared/ui';
 import { UnidadesService } from '../unidades/unidades.service';
+import { LogotiposAtivosService } from '../../core/logotipos/logotipos-ativos.service';
 import { LogotiposService } from './logotipos.service';
 import { PreviaIdentidade } from './previa-identidade';
 
@@ -79,6 +80,8 @@ export class IdentidadeVisual {
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   private readonly unidadeAtual = inject(UnidadeAtualService);
+  /** Menu lateral: atualiza o logo apos qualquer alteracao. */
+  private readonly logotiposDoMenu = inject(LogotiposAtivosService);
   protected readonly superAdmin = inject(AuthService).temPerfil('SUPER_ADMIN');
 
   protected readonly unidades = toSignal(
@@ -174,7 +177,7 @@ export class IdentidadeVisual {
           this.notificacao.sucesso(`Logotipo “${l.nome}” salvo.`);
           this.uploaders().forEach((u) => u.limpar());
           for (const aviso of l.avisos ?? []) this.notificacao.aviso(aviso);
-          this.carregar(this.escopo());
+          this.carregar(this.escopo(), true);
         },
         error: () => this.enviando.set(null),
       });
@@ -183,7 +186,7 @@ export class IdentidadeVisual {
   protected definirPadrao(l: Logotipo): void {
     this.api.definirPadrao(l.id).subscribe(() => {
       this.notificacao.sucesso(`“${l.nome}” agora é o padrão.`);
-      this.carregar(this.escopo());
+      this.carregar(this.escopo(), true);
     });
   }
 
@@ -199,7 +202,7 @@ export class IdentidadeVisual {
       if (!ok) return;
       this.api.remover(l.id).subscribe(() => {
         this.notificacao.sucesso('Logotipo removido.');
-        this.carregar(this.escopo());
+        this.carregar(this.escopo(), true);
       });
     });
   }
@@ -208,7 +211,8 @@ export class IdentidadeVisual {
     this.escopo.set(valor === 0 ? null : valor);
   }
 
-  private carregar(unidadeId: number | null): void {
+  private carregar(unidadeId: number | null, alterou = false): void {
+    if (alterou) this.logotiposDoMenu.recarregar();
     this.carregando.set(true);
     this.uploaders().forEach((u) => u.limpar());
     forkJoin([this.api.listar(unidadeId), this.api.efetivos(unidadeId)]).subscribe({

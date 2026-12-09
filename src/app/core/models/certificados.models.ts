@@ -155,6 +155,7 @@ export interface ValidacaoCertificado {
   motivoRevogacao: string | null;
   revogadoEm: string | null;
   hashArquivo: string;
+  unidadeId: number;
 }
 
 export interface CertificadoParticipante {

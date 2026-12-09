@@ -278,6 +278,8 @@ export interface EventoPublico {
   perguntas: PerguntaFormulario[];
   temCupons: boolean;
   captchaChaveSite: string | null;
+  /** Unidade organizadora (logo do topo da pagina publica). */
+  unidadeId: number;
 }
 
 export interface InscricaoPublicaRequest {

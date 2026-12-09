@@ -1,20 +1,12 @@
 <div class="marca">
   @if (recolhida()) {
-    <img
-      src="assets/brand/nexordem-simbolo-branco.svg"
-      alt="Nexordem"
-      class="simbolo"
-      width="40"
-      height="40"
-    />
+    <span class="simbolo" [class.chip]="simbolo().emChip">
+      <img [src]="simbolo().src" [alt]="nomeMarca()" />
+    </span>
   } @else {
-    <img
-      src="assets/brand/nexordem-horizontal-sem-descritor-branco.svg"
-      alt="Nexordem"
-      class="logo"
-      width="150"
-      height="46"
-    />
+    <span class="logo" [class.chip]="logo().emChip" [class.cliente]="logo().doCliente">
+      <img [src]="logo().src" [alt]="nomeMarca()" />
+    </span>
   }
 </div>
 
@@ -66,7 +58,12 @@
       </span>
     </div>
     <div class="assinatura">
-      Nexordem <span>v{{ versao }}</span>
+      @if (logo().doCliente) {
+        via <strong>Nexordem</strong>
+      } @else {
+        Nexordem
+      }
+      <span>v{{ versao }}</span>
     </div>
   </div>
 }

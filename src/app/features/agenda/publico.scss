@@ -16,9 +16,8 @@
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 
   .marca {
-    font: var(--mat-sys-title-large);
-    color: var(--mat-sys-primary);
-    text-decoration: none;
+    display: inline-flex;
+    border-radius: var(--nx-radius-sm);
   }
 
   nav {

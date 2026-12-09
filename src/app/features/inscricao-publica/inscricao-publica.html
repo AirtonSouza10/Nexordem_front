@@ -1,4 +1,7 @@
 <div class="pagina">
+  <header class="topo">
+    <app-logo-publico [unidadeId]="unidadeDoLogo()" />
+  </header>
   <mat-card class="cartao" appearance="outlined">
     @if (enviando()) {
       <mat-progress-bar mode="indeterminate" />
