@@ -95,12 +95,12 @@ table {
 }
 
 .status.sd-OK {
-  background: #d7f5dd;
-  color: #0b5d1e;
+  background: var(--nx-success-bg);
+  color: var(--nx-success-text);
 }
 .status.sd-FALTA_INTEGRANTES {
-  background: #fff1cc;
-  color: #6b4a00;
+  background: var(--nx-warning-bg);
+  color: var(--nx-warning-text);
 }
 .status.sd-SEM_CONTATO {
   background: var(--mat-sys-error-container);

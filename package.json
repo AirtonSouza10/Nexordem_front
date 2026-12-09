@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "icones": "python3 scripts/subset-icones.py",
+    "marca:icones": "node scripts/gerar-icones-marca.mjs"
   },
   "private": true,
   "packageManager": "npm@9.2.0",
@@ -19,6 +21,8 @@
     "@angular/material": "^22.3.2",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "@zxing/browser": "^0.2.1",
     "ngx-quill": "^31.0.1",
     "quill": "^2.0.3",
@@ -30,6 +34,7 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "jsdom": "^31.0.0",
+    "material-symbols": "^0.50.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
