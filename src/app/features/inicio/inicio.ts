@@ -64,6 +64,9 @@ export class Inicio {
     // quem so trabalha com eventos vai direto para a lista de eventos
     if (this.auth.temPerfil('EQUIPE_EVENTO'))
       inject(Router).navigate(['/eventos'], { replaceUrl: true });
+    // o marketing so usa o Mailing
+    if (this.auth.temPerfil('MARKETING'))
+      inject(Router).navigate(['/mailing'], { replaceUrl: true });
   }
 
   /** Administradores e gestores veem o painel da unidade. */

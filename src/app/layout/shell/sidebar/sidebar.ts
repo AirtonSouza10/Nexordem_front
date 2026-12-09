@@ -15,6 +15,7 @@ export const NOME_PERFIL: Record<Perfil, string> = {
   SUPER_ADMIN: 'Super administrador',
   GESTOR: 'Gestor',
   PRESIDENTE_COMISSAO: 'Presidente de comissão',
+  MARKETING: 'Marketing',
   EQUIPE_EVENTO: 'Equipe de evento',
 };
 

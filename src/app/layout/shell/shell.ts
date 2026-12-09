@@ -32,7 +32,7 @@ export class Shell {
   private readonly dialog = inject(MatDialog);
 
   /** So quem gerencia unidades carrega a lista (os demais perfis nao tem acesso a ela). */
-  private readonly unidadeAtual = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR')
+  private readonly unidadeAtual = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR', 'MARKETING')
     ? inject(UnidadeAtualService)
     : null;
 

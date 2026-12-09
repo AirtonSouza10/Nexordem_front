@@ -1,4 +1,4 @@
-export type Perfil = 'SUPER_ADMIN' | 'GESTOR' | 'PRESIDENTE_COMISSAO' | 'EQUIPE_EVENTO';
+export type Perfil = 'SUPER_ADMIN' | 'GESTOR' | 'PRESIDENTE_COMISSAO' | 'EQUIPE_EVENTO' | 'MARKETING';
 export type TipoUnidade = 'SEDE' | 'SUBSECAO';
 
 export interface UnidadeResumo {

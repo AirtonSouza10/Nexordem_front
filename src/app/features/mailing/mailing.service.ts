@@ -1,0 +1,202 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { montarParams } from '../../core/http/params';
+import { Pagina } from '../../core/models/auth.models';
+import {
+  CategoriaContato,
+  CategoriaContatoRequest,
+  ConfiguracaoImportacao,
+  Contato,
+  ContatoRequest,
+  FiltroContatos,
+  ImportacaoContatos,
+  ImportarPessoas,
+  MotivoSupressao,
+  OpcoesImportarPessoas,
+  PreviaImportacao,
+  ResultadoImportacaoPessoas,
+  StatusContato,
+  Supressao,
+} from '../../core/models/mailing.models';
+import { ExportacaoService } from '../../shared/exportacao.service';
+
+/** API do Mailing (/mailing): categorias, contatos, importacao e supressao. */
+@Injectable({ providedIn: 'root' })
+export class MailingService {
+  private readonly http = inject(HttpClient);
+  private readonly exportacao = inject(ExportacaoService);
+  readonly url = `${environment.apiUrl}/mailing`;
+
+  // ------------------------------ categorias ------------------------------
+
+  categorias(unidadeId: number): Observable<CategoriaContato[]> {
+    return this.http.get<CategoriaContato[]>(`${this.url}/categorias`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  criarCategoria(dados: CategoriaContatoRequest): Observable<CategoriaContato> {
+    return this.http.post<CategoriaContato>(`${this.url}/categorias`, dados);
+  }
+
+  atualizarCategoria(id: number, dados: CategoriaContatoRequest): Observable<CategoriaContato> {
+    return this.http.put<CategoriaContato>(`${this.url}/categorias/${id}`, dados);
+  }
+
+  moverContatos(origemId: number, destinoId: number): Observable<{ movidos: number }> {
+    return this.http.post<{ movidos: number }>(
+      `${this.url}/categorias/${origemId}/mover-contatos`,
+      null,
+      { params: montarParams({ destinoId }) },
+    );
+  }
+
+  excluirCategoria(id: number, moverPara?: number | null): Observable<void> {
+    return this.http.delete<void>(`${this.url}/categorias/${id}`, {
+      params: montarParams({ moverPara }),
+    });
+  }
+
+  // ------------------------------ contatos ------------------------------
+
+  contatos(filtro: FiltroContatos): Observable<Pagina<Contato>> {
+    return this.http.get<Pagina<Contato>>(`${this.url}/contatos`, {
+      params: montarParams({ ...filtro }),
+    });
+  }
+
+  contato(id: number): Observable<Contato> {
+    return this.http.get<Contato>(`${this.url}/contatos/${id}`);
+  }
+
+  criarContato(dados: ContatoRequest): Observable<Contato> {
+    return this.http.post<Contato>(`${this.url}/contatos`, dados);
+  }
+
+  atualizarContato(id: number, dados: ContatoRequest): Observable<Contato> {
+    return this.http.put<Contato>(`${this.url}/contatos/${id}`, dados);
+  }
+
+  alterarStatus(
+    id: number,
+    status: StatusContato,
+    motivo?: string | null,
+    novoConsentimento?: boolean,
+  ): Observable<Contato> {
+    return this.http.patch<Contato>(`${this.url}/contatos/${id}/status`, {
+      status,
+      motivo,
+      novoConsentimento,
+    });
+  }
+
+  excluirContato(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/contatos/${id}`);
+  }
+
+  lote(
+    unidadeId: number,
+    ids: number[],
+    acao: 'MOVER' | 'EXCLUIR',
+    categoriaId?: number | null,
+  ): Observable<{ afetados: number }> {
+    return this.http.post<{ afetados: number }>(`${this.url}/contatos/lote`, {
+      unidadeId,
+      ids,
+      acao,
+      categoriaId,
+    });
+  }
+
+  exportar(filtro: FiltroContatos, ids?: number[]): void {
+    const { page: _p, size: _s, sort: _o, ...resto } = filtro;
+    this.exportacao.baixarDe(
+      `${this.url}/contatos/exportar`,
+      { ...resto, ids: ids?.length ? ids.join(',') : null },
+      'contatos-mailing.xlsx',
+    );
+  }
+
+  // ------------------------------ importacao ------------------------------
+
+  enviarPlanilha(unidadeId: number, arquivo: File): Observable<ImportacaoContatos> {
+    const form = new FormData();
+    form.append('arquivo', arquivo);
+    return this.http.post<ImportacaoContatos>(`${this.url}/contatos/importacoes`, form, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  previaImportacao(id: number, cfg: ConfiguracaoImportacao): Observable<PreviaImportacao> {
+    return this.http.post<PreviaImportacao>(`${this.url}/contatos/importacoes/${id}/previa`, cfg);
+  }
+
+  confirmarImportacao(id: number, cfg: ConfiguracaoImportacao): Observable<PreviaImportacao> {
+    return this.http.post<PreviaImportacao>(
+      `${this.url}/contatos/importacoes/${id}/confirmar`,
+      cfg,
+    );
+  }
+
+  baixarRelatorio(id: number): void {
+    this.exportacao.baixarDe(
+      `${this.url}/contatos/importacoes/${id}/relatorio`,
+      {},
+      `importacao-contatos-${id}.xlsx`,
+      'Relatório baixado.',
+    );
+  }
+
+  opcoesPessoas(unidadeId: number): Observable<OpcoesImportarPessoas> {
+    return this.http.get<OpcoesImportarPessoas>(`${this.url}/contatos/importar-pessoas/opcoes`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  previaPessoas(dados: ImportarPessoas): Observable<ResultadoImportacaoPessoas> {
+    return this.http.post<ResultadoImportacaoPessoas>(
+      `${this.url}/contatos/importar-pessoas/previa`,
+      dados,
+    );
+  }
+
+  importarPessoas(dados: ImportarPessoas): Observable<ResultadoImportacaoPessoas> {
+    return this.http.post<ResultadoImportacaoPessoas>(
+      `${this.url}/contatos/importar-pessoas`,
+      dados,
+    );
+  }
+
+  // ------------------------------ supressao ------------------------------
+
+  supressao(
+    unidadeId: number,
+    termo: string,
+    page: number,
+    size: number,
+  ): Observable<Pagina<Supressao>> {
+    return this.http.get<Pagina<Supressao>>(`${this.url}/supressao`, {
+      params: montarParams({ unidadeId, termo, page, size }),
+    });
+  }
+
+  suprimir(
+    unidadeId: number,
+    email: string,
+    motivo: MotivoSupressao,
+    observacao?: string | null,
+  ): Observable<Supressao> {
+    return this.http.post<Supressao>(`${this.url}/supressao`, {
+      unidadeId,
+      email,
+      motivo,
+      observacao,
+    });
+  }
+
+  removerSupressao(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/supressao/${id}`);
+  }
+}

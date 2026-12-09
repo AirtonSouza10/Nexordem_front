@@ -33,6 +33,7 @@ export const TOM_DO_STATUS: Record<string, TomStatus> = {
   JA_REGISTRADA: 'alerta',
   SEM_MARCACAO: 'alerta',
   NAO_CONFIRMADA: 'alerta',
+  INVALIDO: 'alerta',
   // negativos
   CANCELADA: 'erro',
   CANCELADO: 'erro',
@@ -44,11 +45,13 @@ export const TOM_DO_STATUS: Record<string, TomStatus> = {
   ESTORNADO: 'erro',
   SEM_CONTATO: 'erro',
   NAO_ENCONTRADA: 'erro',
+  BOUNCE: 'erro',
   // neutros
   RASCUNHO: 'neutro',
   INATIVO: 'neutro',
   FINALIZADO: 'neutro',
   NAO_CONSTA_FICHAS: 'neutro',
+  DESCADASTRADO: 'neutro',
 };
 
 /** Rotulos com acentuacao correta; os demais sao gerados a partir do codigo. */

@@ -234,6 +234,13 @@ describe('menu', () => {
     );
   });
 
+  it('marketing so ve o Mailing', () => {
+    const mk = menuDoPerfil('MARKETING');
+    expect(mk.map((s) => s.titulo)).toEqual(['Mailing']);
+    expect(menuDoPerfil('GESTOR').map((s) => s.titulo)).toContain('Mailing');
+    expect(menuDoPerfil('EQUIPE_EVENTO').map((s) => s.titulo)).not.toContain('Mailing');
+  });
+
   it('acha o item pela URL, inclusive subtelas', () => {
     expect(itemDaUrl('/eventos/5/inscricoes?x=1')?.item.rota).toBe('/eventos');
     expect(itemDaUrl('/nada')).toBeNull();

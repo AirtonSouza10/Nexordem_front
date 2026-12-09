@@ -1,0 +1,236 @@
+// Mailing (campanhas de e-mail institucionais): contatos, categorias e supressao.
+
+export type StatusContato = 'ATIVO' | 'DESCADASTRADO' | 'BOUNCE' | 'INVALIDO';
+export type BaseLegalLgpd = 'CONSENTIMENTO' | 'LEGITIMO_INTERESSE' | 'OUTRO';
+export type OrigemContato = 'MANUAL' | 'IMPORTACAO' | 'FORMULARIO' | 'PESSOAS' | 'EVENTO';
+export type MotivoSupressao = 'DESCADASTRO' | 'BOUNCE' | 'RECLAMACAO' | 'MANUAL';
+export type AcaoDuplicado = 'IGNORAR' | 'ATUALIZAR';
+
+export const NOME_STATUS_CONTATO: Record<StatusContato, string> = {
+  ATIVO: 'Ativo',
+  DESCADASTRADO: 'Descadastrado',
+  BOUNCE: 'Bounce',
+  INVALIDO: 'Inválido',
+};
+
+export const NOME_BASE_LEGAL: Record<BaseLegalLgpd, string> = {
+  CONSENTIMENTO: 'Consentimento',
+  LEGITIMO_INTERESSE: 'Legítimo interesse',
+  OUTRO: 'Outra base legal',
+};
+
+export const DICA_BASE_LEGAL: Record<BaseLegalLgpd, string> = {
+  CONSENTIMENTO:
+    'A pessoa autorizou expressamente receber e-mails (formulário, ficha assinada etc.).',
+  LEGITIMO_INTERESSE:
+    'Relação já existente com a instituição (membro, inscrito em evento), com opção de descadastro.',
+  OUTRO:
+    'Outra hipótese da LGPD (obrigação legal, execução de contrato...). Documente internamente.',
+};
+
+export const NOME_ORIGEM: Record<OrigemContato, string> = {
+  MANUAL: 'Cadastro manual',
+  IMPORTACAO: 'Importação de planilha',
+  FORMULARIO: 'Formulário público',
+  PESSOAS: 'Pessoas do sistema',
+  EVENTO: 'Evento',
+};
+
+export const NOME_MOTIVO_SUPRESSAO: Record<MotivoSupressao, string> = {
+  DESCADASTRO: 'Descadastro',
+  BOUNCE: 'Bounce permanente',
+  RECLAMACAO: 'Reclamação (spam)',
+  MANUAL: 'Inclusão manual',
+};
+
+/** Cores sugeridas para as categorias (paleta da marca e complementares). */
+export const CORES_CATEGORIA = [
+  '#12A594',
+  '#0B1B3F',
+  '#1D4ED8',
+  '#7C3AED',
+  '#DB2777',
+  '#DC2626',
+  '#EA580C',
+  '#CA8A04',
+  '#16A34A',
+  '#0891B2',
+  '#475569',
+];
+
+export interface CategoriaContato {
+  id: number;
+  unidadeId: number;
+  nome: string;
+  descricao: string | null;
+  cor: string;
+  ativo: boolean;
+  totalAtivos: number;
+  totalContatos: number;
+}
+
+export interface CategoriaContatoRequest {
+  unidadeId: number;
+  nome: string;
+  descricao?: string | null;
+  cor?: string | null;
+  ativo?: boolean;
+}
+
+export interface Contato {
+  id: number;
+  unidadeId: number;
+  categoriaId: number;
+  categoriaNome: string;
+  categoriaCor: string;
+  nome: string;
+  email: string;
+  telefone: string | null;
+  organizacao: string | null;
+  cargo: string | null;
+  cidade: string | null;
+  uf: string | null;
+  pessoaId: number | null;
+  camposExtras: Record<string, string>;
+  status: StatusContato;
+  baseLegalLgpd: BaseLegalLgpd;
+  origem: OrigemContato;
+  consentimentoEm: string | null;
+  descadastradoEm: string | null;
+  motivoDescadastro: string | null;
+  suprimido: boolean;
+  criadoEm: string;
+  atualizadoEm: string;
+}
+
+export interface ContatoRequest {
+  unidadeId: number;
+  categoriaId: number | null;
+  nome: string;
+  email: string;
+  telefone?: string | null;
+  organizacao?: string | null;
+  cargo?: string | null;
+  cidade?: string | null;
+  uf?: string | null;
+  pessoaId?: number | null;
+  camposExtras?: Record<string, string>;
+  baseLegalLgpd: BaseLegalLgpd | null;
+  consentimentoRegistrado?: boolean;
+}
+
+export interface FiltroContatos {
+  unidadeId: number;
+  termo?: string | null;
+  categoriaId?: number | null;
+  status?: StatusContato | null;
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+export interface Supressao {
+  id: number;
+  unidadeId: number;
+  email: string;
+  motivo: MotivoSupressao;
+  observacao: string | null;
+  criadoEm: string;
+}
+
+export interface ImportacaoContatos {
+  id: number;
+  nomeArquivo: string;
+  colunas: string[];
+  amostra: string[][];
+  totalLinhas: number;
+  sugestao: Partial<Record<CampoImportacao, number>>;
+}
+
+export type CampoImportacao =
+  'nome' | 'email' | 'telefone' | 'organizacao' | 'cargo' | 'cidade' | 'uf' | 'categoria';
+
+export const CAMPOS_IMPORTACAO: {
+  campo: CampoImportacao;
+  rotulo: string;
+  obrigatorio?: boolean;
+}[] = [
+  { campo: 'email', rotulo: 'E-mail', obrigatorio: true },
+  { campo: 'nome', rotulo: 'Nome' },
+  { campo: 'telefone', rotulo: 'Telefone' },
+  { campo: 'organizacao', rotulo: 'Organização' },
+  { campo: 'cargo', rotulo: 'Cargo' },
+  { campo: 'cidade', rotulo: 'Cidade' },
+  { campo: 'uf', rotulo: 'UF' },
+  { campo: 'categoria', rotulo: 'Categoria (pelo nome)' },
+];
+
+export interface ConfiguracaoImportacao {
+  mapeamento: Partial<Record<CampoImportacao, number>>;
+  /** coluna -> chave do campo extra ('' = gerar a partir do nome da coluna) */
+  extras: Record<number, string>;
+  categoriaId: number | null;
+  criarCategorias: boolean;
+  acaoDuplicado: AcaoDuplicado;
+  baseLegalLgpd: BaseLegalLgpd | null;
+}
+
+export type SituacaoLinha = 'NOVO' | 'ATUALIZAR' | 'IGNORAR' | 'ERRO';
+
+export interface LinhaImportacao {
+  linha: number;
+  nome: string | null;
+  email: string | null;
+  categoria: string | null;
+  situacao: SituacaoLinha;
+  mensagem: string | null;
+}
+
+export interface PreviaImportacao {
+  total: number;
+  novos: number;
+  atualizar: number;
+  ignorados: number;
+  erros: number;
+  categoriasNovas: string[];
+  linhas: LinhaImportacao[];
+}
+
+export interface OpcoesImportarPessoas {
+  comissoes: { id: number; nome: string; pessoas: number }[];
+  eventos: { id: number; titulo: string; inicio: string; inscritos: number }[];
+  tipos: { codigo: string; nome: string }[];
+}
+
+export interface ImportarPessoas {
+  unidadeId: number;
+  categoriaId: number | null;
+  comissaoIds: number[];
+  tipos: string[];
+  eventoIds: number[];
+  acaoDuplicado: AcaoDuplicado;
+  baseLegalLgpd: BaseLegalLgpd | null;
+}
+
+export interface ResultadoImportacaoPessoas {
+  encontradas: number;
+  semEmail: number;
+  emailInvalido: number;
+  suprimidas: number;
+  novos: number;
+  atualizados: number;
+  ignorados: number;
+}
+
+/** Texto ou fundo legivel sobre a cor da categoria (contraste simples por luminancia). */
+export function corTextoSobre(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
+  if (!m) return '#ffffff';
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return l > 0.4 ? '#0b1b3f' : '#ffffff';
+}

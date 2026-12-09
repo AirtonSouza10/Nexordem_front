@@ -1,0 +1,168 @@
+<app-page-header titulo="Contatos" subtitulo="Base de contatos do mailing da unidade">
+  <a mat-stroked-button acoes routerLink="/mailing/supressao">
+    <mat-icon>block</mat-icon> Lista de supressão
+  </a>
+  <a mat-stroked-button acoes routerLink="/mailing/contatos/importar">
+    <mat-icon>upload_file</mat-icon> Importar
+  </a>
+  <button mat-flat-button acoes (click)="novo()" [disabled]="!categorias().length">
+    <mat-icon>person_add</mat-icon> Novo contato
+  </button>
+</app-page-header>
+
+@if (!carregandoCategorias() && unidadeAtual.id() && !categorias().length) {
+  <app-empty-state
+    icone="sell"
+    titulo="Crie as categorias primeiro"
+    descricao="Cada contato pertence a uma categoria (ex.: Previdenciário, Família, Imprensa)."
+  >
+    <a mat-flat-button routerLink="/mailing/categorias">Criar categorias</a>
+  </app-empty-state>
+} @else {
+  <app-data-table
+    placeholderBusca="Buscar por nome, e-mail ou organização"
+    [termoInicial]="termo()"
+    [carregando]="carregando()"
+    [total]="total()"
+    [pagina]="pagina().page"
+    [tamanho]="pagina().size"
+    [selecionados]="qtdSelecionados()"
+    tituloVazio="Nenhum contato"
+    descricaoVazio="Cadastre um contato ou importe uma planilha (.csv ou .xlsx)."
+    (busca)="buscar($event)"
+    (paginar)="paginar($event)"
+    (limparSelecao)="selecao.clear()"
+  >
+    <ng-container filtros>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+        <mat-label>Categoria</mat-label>
+        <mat-select [value]="categoriaId()" (valueChange)="filtrar('categoriaId', $event)">
+          <mat-option [value]="null">Todas</mat-option>
+          @for (c of categorias(); track c.id) {
+            <mat-option [value]="c.id">
+              <app-chip-categoria [nome]="c.nome" [cor]="c.cor" />
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="status()" (valueChange)="filtrar('status', $event)">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (s of statusLista; track s) {
+            <mat-option [value]="s">{{ nomeStatus[s] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </ng-container>
+    <button mat-stroked-button acoes (click)="exportar()" [disabled]="exportacao.exportando()">
+      <mat-icon>download</mat-icon> Exportar
+    </button>
+
+    <button mat-button lote [matMenuTriggerFor]="mover">
+      <mat-icon>drive_file_move</mat-icon> Mover para…
+    </button>
+    <mat-menu #mover="matMenu">
+      @for (c of categorias(); track c.id) {
+        <button mat-menu-item (click)="moverSelecionados(c.id)">
+          <app-chip-categoria [nome]="c.nome" [cor]="c.cor" />
+        </button>
+      }
+    </mat-menu>
+    <button mat-button lote (click)="exportarSelecionados()">
+      <mat-icon>download</mat-icon> Exportar
+    </button>
+    <button mat-button lote class="perigo" (click)="excluirSelecionados()">
+      <mat-icon>delete</mat-icon> Excluir
+    </button>
+
+    <button mat-flat-button vazio-acao (click)="novo()">
+      <mat-icon>person_add</mat-icon> Novo contato
+    </button>
+
+    <table
+      mat-table
+      [dataSource]="dados()"
+      matSort
+      [matSortActive]="ordem().campo"
+      [matSortDirection]="ordem().direcao"
+      (matSortChange)="ordenar($event)"
+    >
+      <ng-container matColumnDef="selecao">
+        <th mat-header-cell *matHeaderCellDef class="selecao">
+          <mat-checkbox
+            [checked]="todosMarcados()"
+            [indeterminate]="qtdSelecionados() > 0 && !todosMarcados()"
+            (change)="alternarTodos()"
+            aria-label="Selecionar todos da página"
+          />
+        </th>
+        <td mat-cell *matCellDef="let c" class="selecao">
+          <mat-checkbox
+            [checked]="selecao.isSelected(c.id)"
+            (change)="selecao.toggle(c.id)"
+            [attr.aria-label]="'Selecionar ' + c.nome"
+          />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
+        <td mat-cell *matCellDef="let c">
+          <a [routerLink]="['/mailing/contatos', c.id]" class="link">{{ c.nome }}</a>
+          <div class="secundario">{{ c.email }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="categoria">
+        <th mat-header-cell *matHeaderCellDef>Categoria</th>
+        <td mat-cell *matCellDef="let c">
+          <app-chip-categoria [nome]="c.categoriaNome" [cor]="c.categoriaCor" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="organizacao">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Organização</th>
+        <td mat-cell *matCellDef="let c">
+          {{ c.organizacao ?? '—' }}
+          @if (c.cargo) {
+            <div class="secundario">{{ c.cargo }}</div>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let c">
+          <app-status-badge [status]="c.status" [rotulo]="nomeStatus[c.status]" />
+          @if (c.suprimido && c.status === 'ATIVO') {
+            <mat-icon
+              class="aviso"
+              matTooltip="Na lista de supressão: não recebe campanhas"
+              aria-label="Na lista de supressão"
+              >block</mat-icon
+            >
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+        <td mat-cell *matCellDef="let c" class="acoes">
+          <button mat-icon-button (click)="editar(c)" matTooltip="Editar" aria-label="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <a
+            mat-icon-button
+            [routerLink]="['/mailing/contatos', c.id]"
+            matTooltip="Ver ficha"
+            aria-label="Ver ficha"
+          >
+            <mat-icon>chevron_right</mat-icon>
+          </a>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: colunas"
+        [class.marcada]="selecao.isSelected(row.id)"
+      ></tr>
+    </table>
+  </app-data-table>
+}

@@ -45,6 +45,7 @@ export const NOME_PERFIL: Record<Perfil | string, string> = {
   GESTOR: 'Gestor',
   PRESIDENTE_COMISSAO: 'Presidente de comissão',
   EQUIPE_EVENTO: 'Equipe de evento',
+  MARKETING: 'Marketing (Mailing)',
 };
 
 export const NOME_TIPO_UNIDADE: Record<TipoUnidade | string, string> = {

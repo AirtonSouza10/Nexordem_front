@@ -14,12 +14,15 @@ export interface SecaoMenu {
 
 const GESTAO: Perfil[] = ['SUPER_ADMIN', 'GESTOR'];
 const ADMIN: Perfil[] = ['SUPER_ADMIN'];
+/** Todos menos MARKETING (que so acessa o Mailing). */
+const SISTEMA: Perfil[] = ['SUPER_ADMIN', 'GESTOR', 'PRESIDENTE_COMISSAO', 'EQUIPE_EVENTO'];
+const MAILING: Perfil[] = ['SUPER_ADMIN', 'GESTOR', 'MARKETING'];
 
 /** Menu lateral agrupado por secoes. Cada item so aparece para os perfis permitidos. */
 export const MENU: SecaoMenu[] = [
   {
     titulo: 'Visão geral',
-    itens: [{ rota: '/inicio', rotulo: 'Dashboard', icone: 'dashboard' }],
+    itens: [{ rota: '/inicio', rotulo: 'Dashboard', icone: 'dashboard', perfis: SISTEMA }],
   },
   {
     titulo: 'Institucional',
@@ -34,7 +37,7 @@ export const MENU: SecaoMenu[] = [
   {
     titulo: 'Eventos',
     itens: [
-      { rota: '/eventos', rotulo: 'Eventos', icone: 'event' },
+      { rota: '/eventos', rotulo: 'Eventos', icone: 'event', perfis: SISTEMA },
       {
         rota: '/modelos-certificado',
         rotulo: 'Certificados',
@@ -49,6 +52,13 @@ export const MENU: SecaoMenu[] = [
         icone: 'style',
         perfis: ADMIN,
       },
+    ],
+  },
+  {
+    titulo: 'Mailing',
+    itens: [
+      { rota: '/mailing/contatos', rotulo: 'Contatos', icone: 'contact_mail', perfis: MAILING },
+      { rota: '/mailing/categorias', rotulo: 'Categorias', icone: 'sell', perfis: MAILING },
     ],
   },
   {

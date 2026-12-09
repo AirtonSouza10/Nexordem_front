@@ -201,6 +201,43 @@ export const routes: Routes = [
           import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
       },
       {
+        path: 'mailing',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'contatos' },
+          {
+            path: 'contatos',
+            title: 'Contatos',
+            loadComponent: () =>
+              import('./features/mailing/contatos-lista').then((m) => m.ContatosLista),
+          },
+          {
+            path: 'contatos/importar',
+            title: 'Importar contatos',
+            loadComponent: () =>
+              import('./features/mailing/importar-contatos').then((m) => m.ImportarContatos),
+          },
+          {
+            path: 'contatos/:id',
+            title: 'Contato',
+            loadComponent: () =>
+              import('./features/mailing/contato-ficha').then((m) => m.ContatoFicha),
+          },
+          {
+            path: 'categorias',
+            title: 'Categorias de contato',
+            loadComponent: () =>
+              import('./features/mailing/categorias-lista').then((m) => m.CategoriasLista),
+          },
+          {
+            path: 'supressao',
+            title: 'Lista de supressão',
+            loadComponent: () =>
+              import('./features/mailing/supressao-lista').then((m) => m.SupressaoLista),
+          },
+        ],
+      },
+      {
         path: 'identidade-visual',
         title: 'Identidade visual',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
