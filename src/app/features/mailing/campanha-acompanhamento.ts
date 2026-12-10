@@ -148,6 +148,13 @@ const INTERVALO_MS = 3000;
         tom="alerta"
         legenda="Descadastrados, supressão ou repetidos"
       />
+      <app-stat-card
+        rotulo="Saíram da lista"
+        [valor]="c.totalDescadastros"
+        icone="unsubscribe"
+        tom="navy"
+        legenda="Pelo link deste e-mail"
+      />
     </div>
 
     <h2 class="titulo-secao">Destinatários</h2>

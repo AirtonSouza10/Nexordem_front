@@ -19,6 +19,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { confirmar, StatusBadge } from '../../shared/ui';
 import { ChipCategoria } from './chip-categoria';
 import { ContatoFormDialog } from './contato-form-dialog';
+import { ExcluirTitularDialog } from './excluir-titular-dialog';
 import { MailingService } from './mailing.service';
 
 @Component({
@@ -86,6 +87,19 @@ import { MailingService } from './mailing.service';
                 </button>
               }
             </mat-menu>
+            @if (podeVerPessoas) {
+              <button mat-stroked-button [matMenuTriggerFor]="menuLgpd">
+                <mat-icon>shield_person</mat-icon> LGPD
+              </button>
+              <mat-menu #menuLgpd="matMenu">
+                <button mat-menu-item (click)="exportarTitular(c)">
+                  <mat-icon>download</mat-icon> Exportar dados do titular
+                </button>
+                <button mat-menu-item (click)="excluirTitular(c)">
+                  <mat-icon>delete_forever</mat-icon> Excluir a pedido do titular
+                </button>
+              </mat-menu>
+            }
             <button mat-stroked-button class="perigo" (click)="excluir(c)">
               <mat-icon>delete</mat-icon> Excluir
             </button>
@@ -281,6 +295,26 @@ export class ContatoFicha {
       )
       .subscribe(() => {
         this.notificacao.sucesso('Contato excluído.');
+        this.router.navigate(['/mailing/contatos']);
+      });
+  }
+
+  /** LGPD: baixa em JSON tudo o que o sistema guarda sobre o contato (fica na auditoria). */
+  exportarTitular(c: Contato): void {
+    this.service.exportarTitular(c.id);
+  }
+
+  /** LGPD: apaga o contato e anonimiza o historico de envios. */
+  excluirTitular(c: Contato): void {
+    this.dialog
+      .open(ExcluirTitularDialog, { data: { nome: c.nome, email: c.email }, width: '520px' })
+      .afterClosed()
+      .pipe(
+        filter((r): r is { manterBloqueio: boolean } => !!r),
+        switchMap((r) => this.service.excluirTitular(c.id, r.manterBloqueio)),
+      )
+      .subscribe(() => {
+        this.notificacao.sucesso('Dados do titular excluídos.');
         this.router.navigate(['/mailing/contatos']);
       });
   }

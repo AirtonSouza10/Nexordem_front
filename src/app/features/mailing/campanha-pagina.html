@@ -77,9 +77,21 @@
             <mat-hint>Texto que aparece ao lado do assunto na caixa de entrada.</mat-hint>
           </mat-form-field>
           <mat-form-field appearance="outline">
+            <mat-label>Endereço do remetente</mat-label>
+            <mat-select
+              formControlName="remetenteEmail"
+              (selectionChange)="escolherRemetente($event.value)"
+            >
+              <mat-option value="">Padrão do sistema</mat-option>
+              @for (r of remetentes(); track r.id) {
+                <mat-option [value]="r.email">{{ r.nome }} · {{ r.email }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Só aparecem endereços já verificados.</mat-hint>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Nome do remetente</mat-label>
             <input matInput formControlName="remetenteNome" maxlength="120" />
-            <mat-hint>Enviado pelo endereço padrão do sistema.</mat-hint>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Responder para (opcional)</mat-label>
@@ -184,6 +196,7 @@
               <dt>Remetente</dt>
               <dd>
                 {{ c.remetenteNome || '—' }}
+                <span class="secundario">· {{ c.remetenteEmail || 'endereço padrão' }}</span>
                 @if (c.responderPara) {
                   <span class="secundario">· respostas para {{ c.responderPara }}</span>
                 }

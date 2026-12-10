@@ -510,6 +510,8 @@ export interface Campanha extends CampanhaResumo {
   nomeAvulso: string | null;
   rastrearAberturas: boolean;
   rastrearCliques: boolean;
+  /** Quantos sairam da lista pelo link deste e-mail. */
+  totalDescadastros: number;
   /** Destinatarios que ainda nao foram enviados (campanha disparada). */
   pendentes: number;
   pausadaEm: string | null;
@@ -529,6 +531,8 @@ export interface CampanhaRequest extends DestinatariosRequest {
   assunto?: string | null;
   preHeader?: string | null;
   remetenteNome?: string | null;
+  /** Remetente verificado da unidade; vazio usa o remetente padrao do sistema. */
+  remetenteEmail?: string | null;
   responderPara?: string | null;
   rastrearAberturas?: boolean;
   rastrearCliques?: boolean;
@@ -561,5 +565,35 @@ export interface ConfiguracaoMailing {
   unidadeId: number;
   limitePorMinuto: number;
   limitePorHora: number;
+  /** Na pagina de preferencias o contato pode trocar a propria categoria. */
+  permitirTrocaCategoria: boolean;
   padrao: boolean;
+}
+
+/** Endereco de remetente da unidade; so pode ser usado depois de confirmado pelo link. */
+export interface RemetenteMailing {
+  id: number;
+  unidadeId: number;
+  nome: string;
+  email: string;
+  verificado: boolean;
+  verificadoEm: string | null;
+  verificacaoEnviadaEm: string | null;
+}
+
+/** Paginas publicas de descadastro e preferencias. */
+export interface DescadastroMailing {
+  unidadeId: number | null;
+  unidadeNome: string;
+  emailMascarado: string;
+  descadastrado: boolean;
+  /** Link de e-mail de teste ou previa: nada e alterado. */
+  exemplo: boolean;
+  categoriaAtualId: number | null;
+  categorias: { id: number; nome: string; descricao: string | null }[];
+}
+
+export interface VersaoWeb {
+  assunto: string;
+  html: string;
 }

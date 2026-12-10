@@ -10,6 +10,9 @@ import {
   CampanhaRequest,
   CampanhaResumo,
   ConfiguracaoMailing,
+  DescadastroMailing,
+  RemetenteMailing,
+  VersaoWeb,
   ContagemDestinatarios,
   DestinatariosRequest,
   StatusCampanha,
@@ -446,5 +449,82 @@ export class MailingService {
     return this.http.put<ConfiguracaoMailing>(`${this.url}/configuracao`, dados, {
       params: montarParams({ unidadeId: dados.unidadeId }),
     });
+  }
+
+  // ------------------------------ remetentes ------------------------------
+
+  remetentes(unidadeId: number): Observable<RemetenteMailing[]> {
+    return this.http.get<RemetenteMailing[]>(`${this.url}/remetentes`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  /** Cria o remetente e envia o link de confirmacao para o proprio endereco. */
+  criarRemetente(dados: {
+    unidadeId: number;
+    nome: string;
+    email: string;
+  }): Observable<RemetenteMailing> {
+    return this.http.post<RemetenteMailing>(`${this.url}/remetentes`, dados);
+  }
+
+  renomearRemetente(id: number, nome: string): Observable<RemetenteMailing> {
+    return this.http.put<RemetenteMailing>(`${this.url}/remetentes/${id}`, { nome });
+  }
+
+  reenviarVerificacao(id: number): Observable<RemetenteMailing> {
+    return this.http.post<RemetenteMailing>(`${this.url}/remetentes/${id}/reenviar`, {});
+  }
+
+  excluirRemetente(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/remetentes/${id}`);
+  }
+
+  // ------------------------------ LGPD (titular) ------------------------------
+
+  /** Baixa em JSON tudo o que o sistema guarda sobre o contato. */
+  exportarTitular(id: number): void {
+    this.exportacao.baixarDe(
+      `${this.url}/contatos/${id}/titular`,
+      {},
+      `dados-contato-${id}.json`,
+      'Dados do contato exportados.',
+    );
+  }
+
+  /** Exclui o contato a pedido do titular; manterBloqueio deixa o e-mail na supressao. */
+  excluirTitular(id: number, manterBloqueio: boolean): Observable<void> {
+    return this.http.delete<void>(`${this.url}/contatos/${id}/titular`, {
+      params: montarParams({ manterBloqueio }),
+    });
+  }
+}
+
+/** Paginas publicas do mailing (sem login): descadastro, preferencias, versao web. */
+@Injectable({ providedIn: 'root' })
+export class MailingPublicoService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/publico/mailing`;
+
+  consultar(token: string): Observable<DescadastroMailing> {
+    return this.http.get<DescadastroMailing>(`${this.url}/descadastro/${token}`);
+  }
+
+  descadastrar(token: string, motivo: string | null): Observable<DescadastroMailing> {
+    return this.http.post<DescadastroMailing>(`${this.url}/descadastro/${token}`, { motivo });
+  }
+
+  trocarCategoria(token: string, categoriaId: number): Observable<DescadastroMailing> {
+    return this.http.post<DescadastroMailing>(`${this.url}/preferencias/${token}`, {
+      categoriaId,
+    });
+  }
+
+  versaoWeb(token: string): Observable<VersaoWeb> {
+    return this.http.get<VersaoWeb>(`${this.url}/ver/${token}`);
+  }
+
+  confirmarRemetente(token: string): Observable<RemetenteMailing> {
+    return this.http.post<RemetenteMailing>(`${this.url}/remetentes/confirmar/${token}`, {});
   }
 }

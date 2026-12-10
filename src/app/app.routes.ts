@@ -43,6 +43,32 @@ export const routes: Routes = [
     loadComponent: () => import('./features/campanhas/descadastro').then((m) => m.Descadastro),
   },
   {
+    // links dos e-mails do Mailing (publicos, sem login)
+    path: 'm/descadastro/:token',
+    title: 'Cancelar inscrição',
+    data: { modo: 'descadastro' },
+    loadComponent: () =>
+      import('./features/mailing-publico/preferencias-mailing').then((m) => m.PreferenciasMailing),
+  },
+  {
+    path: 'm/preferencias/:token',
+    title: 'Preferências de e-mail',
+    data: { modo: 'preferencias' },
+    loadComponent: () =>
+      import('./features/mailing-publico/preferencias-mailing').then((m) => m.PreferenciasMailing),
+  },
+  {
+    path: 'm/ver/:token',
+    title: 'E-mail',
+    loadComponent: () => import('./features/mailing-publico/ver-email').then((m) => m.VerEmail),
+  },
+  {
+    path: 'm/remetente/:token',
+    title: 'Confirmar remetente',
+    loadComponent: () =>
+      import('./features/mailing-publico/confirmar-remetente').then((m) => m.ConfirmarRemetente),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
@@ -303,6 +329,15 @@ export const routes: Routes = [
             title: 'Mídias',
             loadComponent: () =>
               import('./features/mailing/midias-lista').then((m) => m.MidiasLista),
+          },
+          {
+            path: 'configuracoes',
+            title: 'Configurações do mailing',
+            canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+            loadComponent: () =>
+              import('./features/mailing/configuracoes-mailing').then(
+                (m) => m.ConfiguracoesMailing,
+              ),
           },
           {
             path: 'supressao',

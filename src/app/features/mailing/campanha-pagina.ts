@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { debounceTime, filter, firstValueFrom, Subject, switchMap } from 'rxjs';
@@ -18,6 +19,7 @@ import {
   CampanhaRequest,
   CategoriaContato,
   MarcaUnidade,
+  RemetenteMailing,
   ContagemDestinatarios,
   Contato,
   ROTULO_STATUS_CAMPANHA,
@@ -61,6 +63,7 @@ export function agoraEmBrasilia(): { data: string; hora: string } {
 @Component({
   selector: 'app-campanha-pagina',
   imports: [
+    MatSelectModule,
     DatePipe,
     DecimalPipe,
     FormsModule,
@@ -111,8 +114,12 @@ export class CampanhaPagina {
     assunto: ['', Validators.maxLength(250)],
     preHeader: ['', Validators.maxLength(250)],
     remetenteNome: ['', Validators.maxLength(120)],
+    remetenteEmail: [''],
     responderPara: ['', [Validators.email, Validators.maxLength(150)]],
   });
+
+  /** Remetentes verificados da unidade (vazio = so o padrao do sistema). */
+  protected readonly remetentes = signal<RemetenteMailing[]>([]);
 
   // passo 2
   protected readonly tipo = signal<TipoDestinatario>('CATEGORIAS');
@@ -181,6 +188,9 @@ export class CampanhaPagina {
     this.contagem.set(null);
     this.escolhendoTemplate.set(false);
     this.service.categorias(unidadeId).subscribe((c) => this.categorias.set(c));
+    this.service
+      .remetentes(unidadeId)
+      .subscribe((r) => this.remetentes.set(r.filter((x) => x.verificado)));
     this.service.marca(unidadeId).subscribe((m) => this.marca.set(m));
     if (id) {
       try {
@@ -207,6 +217,7 @@ export class CampanhaPagina {
       assunto: c.assunto ?? '',
       preHeader: c.preHeader ?? '',
       remetenteNome: c.remetenteNome ?? '',
+      remetenteEmail: c.remetenteEmail ?? '',
       responderPara: c.responderPara ?? '',
     });
     this.tipo.set(c.tipoDestinatario);
@@ -294,6 +305,7 @@ export class CampanhaPagina {
       assunto: v.assunto,
       preHeader: v.preHeader,
       remetenteNome: v.remetenteNome,
+      remetenteEmail: v.remetenteEmail || null,
       responderPara: v.responderPara,
       rastrearAberturas: c?.rastrearAberturas ?? false,
       rastrearCliques: c?.rastrearCliques ?? false,
@@ -496,5 +508,13 @@ export class CampanhaPagina {
 
   protected atualizada(c: Campanha): void {
     this.campanha.set(c);
+  }
+
+  /** Ao escolher um remetente, sugere o nome cadastrado se o campo estiver vazio. */
+  protected escolherRemetente(email: string): void {
+    const r = this.remetentes().find((x) => x.email === email);
+    if (r && !this.form.controls.remetenteNome.value.trim()) {
+      this.form.controls.remetenteNome.setValue(r.nome);
+    }
   }
 }
