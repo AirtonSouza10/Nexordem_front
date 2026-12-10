@@ -69,6 +69,18 @@ export const routes: Routes = [
       import('./features/mailing-publico/confirmar-remetente').then((m) => m.ConfirmarRemetente),
   },
   {
+    path: 'm/inscricao/:unidadeId',
+    title: 'Receba nossos e-mails',
+    loadComponent: () =>
+      import('./features/mailing-publico/inscricao-lista').then((m) => m.InscricaoLista),
+  },
+  {
+    path: 'm/confirmar-inscricao/:token',
+    title: 'Confirmar inscrição',
+    loadComponent: () =>
+      import('./features/mailing-publico/inscricao-lista').then((m) => m.ConfirmarInscricao),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
@@ -98,6 +110,13 @@ export const routes: Routes = [
   {
     path: 'mailing/templates/:templateId',
     title: 'Editar template',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    // o mesmo editor, com um e-mail automatico dos eventos (modelos de e-mail)
+    path: 'modelos-email/:modeloId/editor',
+    title: 'E-mail do evento',
     canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },

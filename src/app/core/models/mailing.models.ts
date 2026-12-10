@@ -691,3 +691,40 @@ export interface VersaoWeb {
   assunto: string;
   html: string;
 }
+
+/** Formulario publico de inscricao na lista (configuracao da unidade). */
+export interface FormularioMailing {
+  unidadeId: number | null;
+  ativo: boolean;
+  titulo: string;
+  texto: string | null;
+  categoriaPadraoId: number | null;
+  permitirEscolher: boolean;
+  /** Endereco publico do formulario (so leitura). */
+  link: string | null;
+}
+
+/** O formulario como o visitante ve. */
+export interface FormularioPublico {
+  unidadeId: number;
+  unidadeNome: string;
+  titulo: string;
+  texto: string | null;
+  categoriaPadraoId: number | null;
+  categorias: { id: number; nome: string; descricao: string | null }[];
+  captchaChaveSite: string | null;
+}
+
+export interface InscricaoListaRequest {
+  nome: string;
+  email: string;
+  categoriaId: number | null;
+  consentimento: boolean;
+  captcha: string | null;
+}
+
+export interface InscricaoConfirmada {
+  unidadeNome: string;
+  emailMascarado: string;
+  categoriaNome: string | null;
+}

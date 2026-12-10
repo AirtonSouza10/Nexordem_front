@@ -179,6 +179,7 @@ export class ModeloEmailEditor {
         corpoHtml: v.corpoHtml,
         codigoInscricao: this.codigoInscricao.trim() || null,
         unidadeId: v.unidadeId ?? this.unidadeAtual.id() ?? null,
+        visual: this.modelo()?.visual ?? false,
       })
       .subscribe({
         next: (p) => {
@@ -208,6 +209,30 @@ export class ModeloEmailEditor {
       },
       error: () => this.salvando.set(false),
     });
+  }
+
+  /** Descarta o e-mail do editor visual e restaura o texto simples. */
+  protected voltarSimples(): void {
+    const m = this.modelo();
+    if (!m) return;
+    confirmar(this.dialog, {
+      titulo: 'Voltar ao modelo simples?',
+      mensagem:
+        'O e-mail montado no editor visual será descartado e o texto simples de antes volta a ser usado nos envios.',
+      confirmar: 'Voltar ao simples',
+      perigo: true,
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.service.desfazerModeloVisual(m.id)),
+      )
+      .subscribe((r) => {
+        this.modelo.set(r);
+        this.form.patchValue({ corpoHtml: r.corpoHtml });
+        this.form.markAsPristine();
+        this.notificacao.sucesso('O modelo voltou ao texto simples.');
+        this.gerarPrevia();
+      });
   }
 
   protected excluir(): void {

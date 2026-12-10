@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { HttpContext } from '@angular/common/http';
+import { SEM_AVISO_DE_ERRO } from '../../core/http/erro.interceptor';
 import { montarParams } from '../../core/http/params';
 import { Pagina } from '../../core/models/auth.models';
 import {
@@ -16,6 +18,10 @@ import {
   RelatorioCampanha,
   VisaoGeralMailing,
   DescadastroMailing,
+  FormularioMailing,
+  FormularioPublico,
+  InscricaoConfirmada,
+  InscricaoListaRequest,
   RemetenteMailing,
   VersaoWeb,
   ContagemDestinatarios,
@@ -390,6 +396,26 @@ export class MailingService {
     return this.http.post<Campanha>(`${this.url}/campanhas`, dados);
   }
 
+  /** "Divulgar evento": rascunho com o convite preenchido com os dados do evento. */
+  campanhaDeEvento(eventoId: number): Observable<Campanha> {
+    return this.http.post<Campanha>(`${this.url}/campanhas/de-evento/${eventoId}`, null);
+  }
+
+  formularioInscricao(unidadeId: number): Observable<FormularioMailing> {
+    return this.http.get<FormularioMailing>(`${this.url}/formulario`, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
+  salvarFormularioInscricao(
+    unidadeId: number,
+    dados: FormularioMailing,
+  ): Observable<FormularioMailing> {
+    return this.http.put<FormularioMailing>(`${this.url}/formulario`, dados, {
+      params: montarParams({ unidadeId }),
+    });
+  }
+
   campanhaDeTemplate(templateId: number, unidadeId: number): Observable<Campanha> {
     return this.http.post<Campanha>(`${this.url}/campanhas/de-template/${templateId}`, null, {
       params: montarParams({ unidadeId }),
@@ -437,10 +463,17 @@ export class MailingService {
     });
   }
 
-  /** enviar, desagendar, pausar, retomar, cancelar ou duplicar. */
+  /** enviar, desagendar, pausar, retomar, cancelar, duplicar ou reenviar a quem nao abriu. */
   acaoCampanha(
     id: number,
-    acao: 'enviar' | 'desagendar' | 'pausar' | 'retomar' | 'cancelar' | 'duplicar',
+    acao:
+      | 'enviar'
+      | 'desagendar'
+      | 'pausar'
+      | 'retomar'
+      | 'cancelar'
+      | 'duplicar'
+      | 'reenviar-nao-abriram',
   ): Observable<Campanha> {
     return this.http.post<Campanha>(`${this.url}/campanhas/${id}/${acao}`, {});
   }
@@ -554,6 +587,26 @@ export class MailingPublicoService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/publico/mailing`;
 
+  formulario(unidadeId: number): Observable<FormularioPublico> {
+    return this.http.get<FormularioPublico>(`${this.url}/inscricao/${unidadeId}`, {
+      context: semAviso(),
+    });
+  }
+
+  inscrever(unidadeId: number, dados: InscricaoListaRequest): Observable<void> {
+    return this.http.post<void>(`${this.url}/inscricao/${unidadeId}`, dados, {
+      context: semAviso(),
+    });
+  }
+
+  confirmarInscricao(token: string): Observable<InscricaoConfirmada> {
+    return this.http.post<InscricaoConfirmada>(
+      `${this.url}/inscricao/confirmar/${token}`,
+      {},
+      { context: semAviso() },
+    );
+  }
+
   consultar(token: string): Observable<DescadastroMailing> {
     return this.http.get<DescadastroMailing>(`${this.url}/descadastro/${token}`);
   }
@@ -575,4 +628,9 @@ export class MailingPublicoService {
   confirmarRemetente(token: string): Observable<RemetenteMailing> {
     return this.http.post<RemetenteMailing>(`${this.url}/remetentes/confirmar/${token}`, {});
   }
+}
+
+/** A tela trata o erro (sem o snackbar padrao). */
+function semAviso(): HttpContext {
+  return new HttpContext().set(SEM_AVISO_DE_ERRO, true);
 }

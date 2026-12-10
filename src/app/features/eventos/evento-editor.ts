@@ -41,6 +41,7 @@ import { AbaProgramacao } from './aba-programacao';
 import { AbaPublicacao } from './aba-publicacao';
 import { AbaEmails } from '../emails/aba-emails';
 import { AbaCertificados } from '../certificados/aba-certificados';
+import { MailingService } from '../mailing/mailing.service';
 import { EventosService } from './eventos.service';
 import { MotivoDialog } from './motivo-dialog';
 import { StatusBadge } from '../../shared/ui';
@@ -94,6 +95,7 @@ export class EventoEditor {
   readonly id = input<string>();
 
   private readonly service = inject(EventosService);
+  private readonly mailing = inject(MailingService);
   private readonly comissoesService = inject(ComissoesService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
@@ -123,6 +125,18 @@ export class EventoEditor {
     const e = this.evento();
     if (!e) return this.novo();
     return e.papel === 'GESTAO' && e.status !== 'FINALIZADO' && e.status !== 'CANCELADO';
+  });
+
+  /** Pode virar campanha do mailing: publicado (nao encerrado) e na agenda publica. */
+  protected readonly divulgavel = computed(() => {
+    const e = this.evento();
+    return (
+      !!e &&
+      e.publico &&
+      (e.status === 'PUBLICADO' ||
+        e.status === 'INSCRICOES_ENCERRADAS' ||
+        e.status === 'EM_ANDAMENTO')
+    );
   });
 
   /** Acoes de status possiveis a partir da situacao atual. */
@@ -355,6 +369,26 @@ export class EventoEditor {
       .subscribe((n) => {
         this.aplicar(n);
         this.notificacao.sucesso('Evento cancelado.');
+      });
+  }
+
+  /** Cria a campanha com o convite do evento e abre o assistente do mailing. */
+  divulgar(): void {
+    const e = this.evento();
+    if (!e) return;
+    confirmar(this.dialog, {
+      titulo: 'Divulgar por e-mail',
+      mensagem:
+        'Vamos criar uma campanha em rascunho no Mailing com o convite já preenchido (título, data, local, banner e link de inscrição). Você revisa, escolhe os destinatários e envia.',
+      confirmar: 'Criar campanha',
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.mailing.campanhaDeEvento(e.id)),
+      )
+      .subscribe((c) => {
+        this.notificacao.sucesso('Campanha criada. Revise o convite e escolha os destinatários.');
+        this.router.navigate(['/mailing/campanhas', c.id]);
       });
   }
 

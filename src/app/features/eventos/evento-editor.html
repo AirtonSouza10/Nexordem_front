@@ -53,6 +53,11 @@
             <mat-icon>{{ a.icone }}</mat-icon><span>{{ a.rotulo }}</span>
           </button>
         }
+        @if (divulgavel()) {
+          <button mat-menu-item (click)="divulgar()">
+            <mat-icon>campaign</mat-icon><span>Divulgar por e-mail</span>
+          </button>
+        }
         <button mat-menu-item (click)="duplicar()">
           <mat-icon>content_copy</mat-icon><span>Duplicar</span>
         </button>

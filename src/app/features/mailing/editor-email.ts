@@ -23,7 +23,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { VariavelEmail } from '../../core/models/emails.models';
+import { ModeloEmail, VariavelEmail } from '../../core/models/emails.models';
+import { EmailsService } from '../emails/emails.service';
+import { PreviaModeloDialog } from '../emails/previa-modelo-dialog';
 import {
   Assinatura,
   Campanha,
@@ -112,7 +114,18 @@ const ESPERA_SALVAR_MS = 1500;
             <mat-icon>arrow_back</mat-icon>
           </a>
           <div class="titulo">
-            @if (emCampanha) {
+            @if (emModelo) {
+              <span class="nome">E-mail do evento · {{ modeloAtual()?.nome ?? '…' }}</span>
+              <span class="status" aria-live="polite">
+                @if (alteradoSemSalvar()) {
+                  Alterações não salvas
+                } @else if (salvoEm(); as s) {
+                  Salvo às {{ s | date: 'HH:mm' }}
+                } @else {
+                  {{ modeloAtual()?.visual ? 'Sem alterações' : 'Ainda no modelo simples' }}
+                }
+              </span>
+            } @else if (emCampanha) {
               <span class="nome">Campanha · {{ campanhaAtual()?.nome ?? '…' }}</span>
               <span class="status" aria-live="polite">
                 @if (salvandoCampanha()) {
@@ -212,7 +225,7 @@ const ESPERA_SALVAR_MS = 1500;
               >
                 <mat-icon>history</mat-icon> Versões anteriores
               </button>
-            } @else {
+            } @else if (!emModelo) {
               @if (!emCampanha) {
                 <a mat-menu-item routerLink="/mailing/templates">
                   <mat-icon>dashboard_customize</mat-icon> Usar um template
@@ -238,10 +251,21 @@ const ESPERA_SALVAR_MS = 1500;
           <button mat-stroked-button type="button" (click)="previa()" [disabled]="!pronto()">
             <mat-icon>visibility</mat-icon> Prévia
           </button>
-          <button mat-stroked-button type="button" (click)="testar()" [disabled]="!pronto()">
-            <mat-icon>send</mat-icon> Testar
-          </button>
-          @if (emTemplate) {
+          @if (!emModelo) {
+            <button mat-stroked-button type="button" (click)="testar()" [disabled]="!pronto()">
+              <mat-icon>send</mat-icon> Testar
+            </button>
+          }
+          @if (emModelo) {
+            <button
+              mat-flat-button
+              type="button"
+              (click)="salvarModelo()"
+              [disabled]="!pronto() || salvandoTemplate()"
+            >
+              <mat-icon>save</mat-icon> Salvar e-mail
+            </button>
+          } @else if (emTemplate) {
             <button
               mat-flat-button
               type="button"
@@ -266,41 +290,52 @@ const ESPERA_SALVAR_MS = 1500;
           }
         </header>
 
-        <div class="envelope">
-          <label class="campo assunto">
-            <span>Assunto</span>
-            <input
-              #assuntoInput
-              type="text"
-              [ngModel]="assunto()"
-              (ngModelChange)="assunto.set($event); agendarSalvar()"
-              maxlength="250"
-              placeholder="Ex.: Novidades da {{ unidadeAtual.unidade()?.nome ?? 'unidade' }}"
-            />
-            <button
-              type="button"
-              class="mini"
-              (click)="variavelNoAssunto(assuntoInput)"
-              matTooltip="Inserir variável no assunto"
-              aria-label="Inserir variável no assunto"
+        @if (emModelo) {
+          <div class="faixa-conteudo" role="status">
+            <mat-icon>event</mat-icon>
+            <span
+              >E-mail automático dos eventos. O assunto fica no cadastro do modelo; use as variáveis
+              do participante e do evento. O rodapé de descadastro vira um aviso de que o e-mail
+              decorre da inscrição.</span
             >
-              <mat-icon>data_object</mat-icon>
-            </button>
-            <span class="contador" [class.longo]="assunto().length > 60">{{
-              assunto().length
-            }}</span>
-          </label>
-          <label class="campo">
-            <span>Pré-header</span>
-            <input
-              type="text"
-              [ngModel]="preHeader()"
-              (ngModelChange)="preHeader.set($event); agendarSalvar()"
-              maxlength="250"
-              placeholder="Texto que aparece ao lado do assunto na caixa de entrada"
-            />
-          </label>
-        </div>
+          </div>
+        } @else {
+          <div class="envelope">
+            <label class="campo assunto">
+              <span>Assunto</span>
+              <input
+                #assuntoInput
+                type="text"
+                [ngModel]="assunto()"
+                (ngModelChange)="assunto.set($event); agendarSalvar()"
+                maxlength="250"
+                placeholder="Ex.: Novidades da {{ unidadeAtual.unidade()?.nome ?? 'unidade' }}"
+              />
+              <button
+                type="button"
+                class="mini"
+                (click)="variavelNoAssunto(assuntoInput)"
+                matTooltip="Inserir variável no assunto"
+                aria-label="Inserir variável no assunto"
+              >
+                <mat-icon>data_object</mat-icon>
+              </button>
+              <span class="contador" [class.longo]="assunto().length > 60">{{
+                assunto().length
+              }}</span>
+            </label>
+            <label class="campo">
+              <span>Pré-header</span>
+              <input
+                type="text"
+                [ngModel]="preHeader()"
+                (ngModelChange)="preHeader.set($event); agendarSalvar()"
+                maxlength="250"
+                placeholder="Texto que aparece ao lado do assunto na caixa de entrada"
+              />
+            </label>
+          </div>
+        }
 
         @if (editor()?.modoConteudo()) {
           <div class="faixa-conteudo" role="status">
@@ -468,6 +503,7 @@ const ESPERA_SALVAR_MS = 1500;
 })
 export class EditorEmail implements OnDestroy {
   private readonly service = inject(MailingService);
+  private readonly emails = inject(EmailsService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
@@ -481,6 +517,10 @@ export class EditorEmail implements OnDestroy {
   readonly templateId = input<string>();
   /** ?template=id: abre o editor com uma copia do template ("Usar"). */
   readonly template = input<string>();
+  /** /modelos-email/:modeloId/editor (e-mail automatico dos eventos). */
+  readonly modeloId = input<string>();
+  protected readonly emModelo = /^\/modelos-email\/\d+\/editor/.test(this.router.url);
+  protected readonly modeloAtual = signal<ModeloEmail | null>(null);
   /** /mailing/campanhas/:campanhaId/conteudo (conteudo de uma campanha). */
   readonly campanhaId = input<string>();
   /** ?branco=1: a campanha recomeca do documento inicial. */
@@ -489,7 +529,11 @@ export class EditorEmail implements OnDestroy {
   protected readonly campanhaAtual = signal<Campanha | null>(null);
   protected readonly salvandoCampanha = signal(false);
   protected readonly voltarPara = computed(() =>
-    this.emCampanha ? ['/mailing/campanhas', this.campanhaId()] : ['/mailing/templates'],
+    this.emModelo
+      ? ['/modelos-email', this.modeloId()]
+      : this.emCampanha
+        ? ['/mailing/campanhas', this.campanhaId()]
+        : ['/mailing/templates'],
   );
   /** Editando um template (novo ou existente) em vez do rascunho. */
   protected readonly emTemplate = this.router.url.startsWith('/mailing/templates/');
@@ -552,7 +596,7 @@ export class EditorEmail implements OnDestroy {
 
   @HostListener('window:beforeunload', ['$event'])
   protected aoSair(e: BeforeUnloadEvent): void {
-    if (this.emTemplate && this.alteradoSemSalvar()) e.preventDefault();
+    if ((this.emTemplate || this.emModelo) && this.alteradoSemSalvar()) e.preventDefault();
   }
 
   protected async aoFicarPronto(): Promise<void> {
@@ -560,7 +604,9 @@ export class EditorEmail implements OnDestroy {
     await this.carregarAssinaturasEMarca();
     const ed = this.editor();
     try {
-      if (this.emCampanha) {
+      if (this.emModelo) {
+        await this.carregarModelo();
+      } else if (this.emCampanha) {
         await this.carregarCampanha();
       } else if (this.emTemplate) {
         const id = Number(this.templateId());
@@ -588,6 +634,39 @@ export class EditorEmail implements OnDestroy {
       // erro ja avisado pelo interceptor; fica o documento inicial
     }
     this.pronto.set(true);
+  }
+
+  /** E-mail de evento: o estado salvo do editor ou o documento inicial da marca. */
+  private async carregarModelo(): Promise<void> {
+    const id = Number(this.modeloId());
+    const [m, v] = await Promise.all([
+      firstValueFrom(this.emails.modelo(id)),
+      firstValueFrom(this.emails.modeloVisual(id)),
+    ]);
+    this.modeloAtual.set(m);
+    this.assunto.set(m.assunto);
+    this.editor()?.load((v.conteudoJson as ConteudoEditor | null) ?? null);
+  }
+
+  protected async salvarModelo(): Promise<void> {
+    const ed = this.editor();
+    const m = this.modeloAtual();
+    const html = this.compilar();
+    if (!ed || !m || !html) return;
+    this.salvandoTemplate.set(true);
+    try {
+      const r = await firstValueFrom(
+        this.emails.salvarModeloVisual(m.id, { conteudoJson: ed.getJson(), html }),
+      );
+      this.modeloAtual.set(r);
+      this.alteradoSemSalvar.set(false);
+      this.salvoEm.set(new Date());
+      this.notificacao.sucesso('E-mail do evento salvo. Os próximos envios já usam esta versão.');
+    } catch {
+      // erro avisado pelo interceptor
+    } finally {
+      this.salvandoTemplate.set(false);
+    }
   }
 
   /** Conteudo da campanha (ou de um template escolhido no assistente, ou em branco). */
@@ -676,7 +755,7 @@ export class EditorEmail implements OnDestroy {
 
   protected agendarSalvar(): void {
     if (!this.pronto()) return;
-    if (this.emTemplate) {
+    if (this.emTemplate || this.emModelo) {
       this.alteradoSemSalvar.set(true);
       return;
     }
@@ -693,7 +772,7 @@ export class EditorEmail implements OnDestroy {
     }
     const ed = this.editor();
     const id = this.unidadeId();
-    if (!ed || !id || this.emTemplate) return;
+    if (!ed || !id || this.emTemplate || this.emModelo) return;
     const r: Rascunho = {
       modoConteudo: ed.modoConteudo(),
       conteudo: ed.getJson(),
@@ -792,6 +871,16 @@ export class EditorEmail implements OnDestroy {
   }
 
   protected previa(): void {
+    if (this.emModelo) {
+      const html = this.compilar();
+      if (!html) return;
+      this.dialog.open(PreviaModeloDialog, {
+        data: { assunto: this.assunto(), corpoHtml: html, unidadeId: this.unidadeId() ?? null },
+        width: '960px',
+        maxWidth: '96vw',
+      });
+      return;
+    }
     const dados = this.requisicao();
     if (!dados) return;
     this.dialog.open(PreviaEmailDialog, { data: dados, width: '960px', maxWidth: '96vw' });
@@ -832,6 +921,10 @@ export class EditorEmail implements OnDestroy {
   private async carregarVariaveis(): Promise<void> {
     const id = this.unidadeId();
     if (this.variaveis().length || !id) return;
+    if (this.emModelo) {
+      this.variaveis.set(await firstValueFrom(this.emails.variaveis()));
+      return;
+    }
     this.variaveis.set(await firstValueFrom(this.service.variaveis(id)));
   }
 

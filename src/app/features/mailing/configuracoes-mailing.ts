@@ -6,12 +6,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { RemetenteMailing } from '../../core/models/mailing.models';
+import { CategoriaContato, RemetenteMailing } from '../../core/models/mailing.models';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { confirmar, FormSection, PageHeader, StatusBadge } from '../../shared/ui';
@@ -28,6 +29,7 @@ import { MailingService } from './mailing.service';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     MatSlideToggleModule,
     MatTooltipModule,
     FormSection,
@@ -85,6 +87,63 @@ import { MailingService } from './mailing.service';
           [disabled]="form.invalid || form.pristine || salvando()"
         >
           Salvar configurações
+        </button>
+      </div>
+    </form>
+
+    <form [formGroup]="formulario" (ngSubmit)="salvarFormulario()">
+      <app-form-section
+        titulo="Formulário de inscrição na lista"
+        descricao="Página pública para quem quer receber os e-mails da unidade. A pessoa confirma pelo link que recebe por e-mail (dupla confirmação) e entra como contato com consentimento."
+      >
+        <mat-slide-toggle class="largo" formControlName="ativo">
+          Formulário ligado (aceitando inscrições)
+        </mat-slide-toggle>
+        <mat-form-field appearance="outline" class="largo">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" maxlength="150" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="largo">
+          <mat-label>Texto de apresentação</mat-label>
+          <textarea matInput formControlName="texto" rows="2" maxlength="600"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Categoria de quem se inscreve</mat-label>
+          <mat-select formControlName="categoriaPadraoId">
+            @for (c of categorias(); track c.id) {
+              <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+            }
+          </mat-select>
+          @if (formulario.controls.categoriaPadraoId.hasError('required')) {
+            <mat-error>Escolha a categoria para ligar o formulário</mat-error>
+          }
+        </mat-form-field>
+        <mat-slide-toggle formControlName="permitirEscolher" class="alinhado">
+          A pessoa escolhe a categoria
+        </mat-slide-toggle>
+        @if (linkFormulario(); as l) {
+          <div class="largo link">
+            <mat-icon>link</mat-icon>
+            <a [href]="l" target="_blank" rel="noopener">{{ l }}</a>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="copiarLink(l)"
+              matTooltip="Copiar endereço"
+              aria-label="Copiar endereço do formulário"
+            >
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          </div>
+        }
+      </app-form-section>
+      <div class="rodape">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="formulario.invalid || formulario.pristine || salvando()"
+        >
+          Salvar formulário
         </button>
       </div>
     </form>
@@ -170,6 +229,24 @@ import { MailingService } from './mailing.service';
     </app-form-section>
   `,
   styles: `
+    .alinhado {
+      align-self: center;
+    }
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: var(--nx-text-sm);
+      a {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      mat-icon {
+        color: var(--nx-text-muted);
+        flex: none;
+      }
+    }
     .rodape {
       display: flex;
       justify-content: flex-end;
@@ -236,6 +313,8 @@ export class ConfiguracoesMailing {
   protected readonly admin = inject(AuthService).temPerfil('SUPER_ADMIN');
 
   protected readonly remetentes = signal<RemetenteMailing[]>([]);
+  protected readonly categorias = signal<CategoriaContato[]>([]);
+  protected readonly linkFormulario = signal<string | null>(null);
   protected readonly padrao = signal(false);
   protected readonly salvando = signal(false);
 
@@ -244,6 +323,13 @@ export class ConfiguracoesMailing {
     limitePorMinuto: [30, [Validators.required, Validators.min(1), Validators.max(1000)]],
     limitePorHora: [600, [Validators.required, Validators.min(1), Validators.max(50000)]],
     permitirTrocaCategoria: [false],
+  });
+  protected readonly formulario = this.fb.group({
+    ativo: [false],
+    titulo: ['', [Validators.required, Validators.maxLength(150)]],
+    texto: [''],
+    categoriaPadraoId: [null as number | null],
+    permitirEscolher: [false],
   });
   protected readonly novo = this.fb.group({
     nome: ['', Validators.required],
@@ -267,6 +353,53 @@ export class ConfiguracoesMailing {
       this.padrao.set(c.padrao);
     });
     this.carregarRemetentes();
+    this.service
+      .categorias(unidadeId)
+      .subscribe((l) => this.categorias.set(l.filter((c) => c.ativo)));
+    this.service.formularioInscricao(unidadeId).subscribe((f) => {
+      this.formulario.reset({
+        ativo: f.ativo,
+        titulo: f.titulo,
+        texto: f.texto ?? '',
+        categoriaPadraoId: f.categoriaPadraoId,
+        permitirEscolher: f.permitirEscolher,
+      });
+      this.linkFormulario.set(f.ativo ? f.link : null);
+    });
+  }
+
+  protected salvarFormulario(): void {
+    const unidadeId = this.unidadeAtual.id();
+    if (!unidadeId) return;
+    const v = this.formulario.getRawValue();
+    if (v.ativo && !v.categoriaPadraoId) {
+      this.formulario.controls.categoriaPadraoId.setErrors({ required: true });
+      this.formulario.controls.categoriaPadraoId.markAsTouched();
+      return;
+    }
+    this.salvando.set(true);
+    this.service
+      .salvarFormularioInscricao(unidadeId, { ...v, unidadeId, texto: v.texto || null, link: null })
+      .subscribe({
+        next: (f) => {
+          this.salvando.set(false);
+          this.formulario.markAsPristine();
+          this.linkFormulario.set(f.ativo ? f.link : null);
+          this.notificacao.sucesso(
+            f.ativo ? 'Formulário salvo e ligado.' : 'Formulário salvo (desligado).',
+          );
+        },
+        error: () => this.salvando.set(false),
+      });
+  }
+
+  protected async copiarLink(l: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(l);
+      this.notificacao.sucesso('Endereço copiado.');
+    } catch {
+      this.notificacao.info(l);
+    }
   }
 
   private carregarRemetentes(): void {

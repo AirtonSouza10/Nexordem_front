@@ -91,6 +91,17 @@ const INTERVALO_MS = 3000;
       <button acoes mat-stroked-button type="button" (click)="previa()" [disabled]="!c.html">
         <mat-icon>visibility</mat-icon> Ver e-mail
       </button>
+      @if (podeReenviar()) {
+        <button
+          acoes
+          mat-stroked-button
+          type="button"
+          (click)="reenviarNaoAbriram()"
+          matTooltip="Novo rascunho com o mesmo e-mail, só para quem recebeu e não abriu"
+        >
+          <mat-icon>forward_to_inbox</mat-icon> Reenviar a quem não abriu
+        </button>
+      }
       <button acoes mat-stroked-button type="button" (click)="duplicar()">
         <mat-icon>content_copy</mat-icon> Duplicar
       </button>
@@ -465,6 +476,34 @@ export class CampanhaAcompanhamento {
         this.notificacao.sucesso('Envio cancelado.');
         this.atualizada.emit(n);
         this.carregarEnvios(true);
+      });
+  }
+
+  /** Concluida, com aberturas rastreadas e alguem que ainda nao abriu. */
+  protected podeReenviar(): boolean {
+    const c = this.campanha();
+    return (
+      (c.status === 'CONCLUIDA' || c.status === 'CONCLUIDA_COM_FALHAS') &&
+      c.rastrearAberturas &&
+      c.totalEnviados > c.totalAberturas
+    );
+  }
+
+  protected reenviarNaoAbriram(): void {
+    const c = this.campanha();
+    confirmar(this.dialog, {
+      titulo: 'Reenviar a quem não abriu?',
+      mensagem:
+        'Vamos criar um rascunho com o mesmo conteúdo, só para quem recebeu e não abriu nem clicou. Troque o assunto antes de enviar e não reenvie mais de uma vez: insistir demais aumenta as marcações de spam.',
+      confirmar: 'Criar rascunho',
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.service.acaoCampanha(c.id, 'reenviar-nao-abriram')),
+      )
+      .subscribe((n) => {
+        this.notificacao.sucesso(`Rascunho criado para ${n.contatos.length} contatos.`);
+        this.router.navigate(['/mailing/campanhas', n.id]);
       });
   }
 
