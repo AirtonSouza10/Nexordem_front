@@ -491,6 +491,12 @@ export interface CampanhaResumo {
   totalEnviados: number;
   totalFalhas: number;
   totalIgnorados: number;
+  rastrearAberturas: boolean;
+  rastrearCliques: boolean;
+  /** Destinatarios diferentes que abriram (pixel ou clique). */
+  totalAberturas: number;
+  /** Destinatarios diferentes que clicaram. */
+  totalCliques: number;
   criadoEm: string;
   atualizadoEm: string;
 }
@@ -508,8 +514,6 @@ export interface Campanha extends CampanhaResumo {
   contatos: { id: number; nome: string; email: string }[];
   emailAvulso: string | null;
   nomeAvulso: string | null;
-  rastrearAberturas: boolean;
-  rastrearCliques: boolean;
   /** Quantos sairam da lista pelo link deste e-mail. */
   totalDescadastros: number;
   /** Destinatarios que ainda nao foram enviados (campanha disparada). */
@@ -559,6 +563,96 @@ export interface CampanhaEnvio {
   tentativas: number;
   erro: string | null;
   enviadoEm: string | null;
+  abertoEm: string | null;
+  totalAberturas: number;
+  clicadoEm: string | null;
+  totalCliques: number;
+  descadastradoEm: string | null;
+  bounceEm: string | null;
+}
+
+/** Filtro de interacao na lista de destinatarios da campanha. */
+export type InteracaoEnvio = 'ABRIU' | 'CLICOU' | 'NAO_ABRIU' | 'DESCADASTROU' | 'BOUNCE';
+
+export const ROTULO_INTERACAO: Record<InteracaoEnvio, string> = {
+  ABRIU: 'Abriram',
+  CLICOU: 'Clicaram',
+  NAO_ABRIU: 'Não abriram',
+  DESCADASTROU: 'Saíram da lista',
+  BOUNCE: 'Bounce',
+};
+
+/** Taxas em percentual sobre os enviados; a linha do tempo vem por HORA (72h iniciais) ou por DIA. */
+export interface RelatorioCampanha {
+  campanhaId: number;
+  rastrearAberturas: boolean;
+  rastrearCliques: boolean;
+  destinatarios: number;
+  enviados: number;
+  falhas: number;
+  ignorados: number;
+  aberturasUnicas: number;
+  aberturasTotais: number;
+  cliquesUnicos: number;
+  cliquesTotais: number;
+  descadastros: number;
+  bounces: number;
+  taxaAbertura: number;
+  taxaCliques: number;
+  taxaCliquesPorAbertura: number;
+  taxaDescadastro: number;
+  granularidade: 'HORA' | 'DIA';
+  linhaDoTempo: { inicio: string; aberturas: number; cliques: number }[];
+  links: { id: number; url: string; cliques: number; pessoas: number }[];
+}
+
+export interface VisaoGeralMailing {
+  dias: number;
+  contatosAtivos: number;
+  novosContatos: number;
+  descadastros: number;
+  campanhasEnviadas: number;
+  emailsEnviados: number;
+  taxaAbertura: number;
+  taxaCliques: number;
+  recentes: {
+    id: number;
+    nome: string;
+    status: StatusCampanha;
+    iniciadaEm: string;
+    enviados: number;
+    aberturas: number;
+    cliques: number;
+    rastrearAberturas: boolean;
+    rastrearCliques: boolean;
+  }[];
+  proximas: { id: number; nome: string; assunto: string | null; agendadaPara: string }[];
+  categorias: { id: number; nome: string; cor: string; ativos: number; novos: number }[];
+  serie: { dia: string; novos: number; descadastros: number }[];
+}
+
+export interface CalendarioCampanha {
+  id: number;
+  nome: string;
+  assunto: string | null;
+  status: StatusCampanha;
+  /** Agendamento, ou o inicio do envio das ja disparadas. */
+  data: string;
+  totalDestinatarios: number;
+}
+
+export interface HistoricoContato {
+  campanhaId: number;
+  campanha: string;
+  assunto: string | null;
+  status: StatusEnvioCampanha;
+  enviadoEm: string | null;
+  abertoEm: string | null;
+  totalAberturas: number;
+  clicadoEm: string | null;
+  totalCliques: number;
+  descadastradoEm: string | null;
+  bounceEm: string | null;
 }
 
 export interface ConfiguracaoMailing {

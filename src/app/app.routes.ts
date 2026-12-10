@@ -257,7 +257,21 @@ export const routes: Routes = [
         path: 'mailing',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'campanhas' },
+          { path: '', pathMatch: 'full', redirectTo: 'visao-geral' },
+          {
+            path: 'visao-geral',
+            title: 'Visão geral do mailing',
+            loadComponent: () =>
+              import('./features/mailing/visao-geral-mailing').then(
+                (m) => m.VisaoGeralMailingPagina,
+              ),
+          },
+          {
+            path: 'calendario',
+            title: 'Calendário de campanhas',
+            loadComponent: () =>
+              import('./features/mailing/calendario-campanhas').then((m) => m.CalendarioCampanhas),
+          },
           {
             path: 'campanhas',
             title: 'Campanhas',

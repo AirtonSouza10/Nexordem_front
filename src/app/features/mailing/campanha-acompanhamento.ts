@@ -19,11 +19,13 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { filter, switchMap } from 'rxjs';
+import { filter, merge, switchMap } from 'rxjs';
 import {
   Campanha,
   CampanhaEnvio,
   ConfiguracaoMailing,
+  InteracaoEnvio,
+  ROTULO_INTERACAO,
   ROTULO_STATUS_CAMPANHA,
   ROTULO_STATUS_ENVIO,
   StatusEnvioCampanha,
@@ -37,6 +39,7 @@ import {
   StatCard,
   StatusBadge,
 } from '../../shared/ui';
+import { CampanhaRelatorio } from './campanha-relatorio';
 import { MailingService } from './mailing.service';
 import { PreviaEmailDialog } from './previa-email-dialog';
 
@@ -55,6 +58,7 @@ const INTERVALO_MS = 3000;
     MatTableModule,
     MatTooltipModule,
     PageHeader,
+    CampanhaRelatorio,
     DataTable,
     FiltroChips,
     StatCard,
@@ -139,7 +143,27 @@ const INTERVALO_MS = 3000;
         icone="mark_email_read"
         tom="sucesso"
       />
-      <app-stat-card rotulo="Na fila" [valor]="c.pendentes" icone="schedule" tom="info" />
+      @if (c.rastrearAberturas || c.rastrearCliques) {
+        <app-stat-card
+          rotulo="Abriram"
+          [valor]="taxa(c.totalAberturas) + '%'"
+          icone="drafts"
+          tom="teal"
+          [legenda]="(c.totalAberturas | number) + ' pessoas'"
+        />
+      }
+      @if (c.rastrearCliques) {
+        <app-stat-card
+          rotulo="Clicaram"
+          [valor]="taxa(c.totalCliques) + '%'"
+          icone="ads_click"
+          tom="teal"
+          [legenda]="(c.totalCliques | number) + ' pessoas'"
+        />
+      }
+      @if (c.pendentes) {
+        <app-stat-card rotulo="Na fila" [valor]="c.pendentes" icone="schedule" tom="info" />
+      }
       <app-stat-card rotulo="Falhas" [valor]="c.totalFalhas" icone="error" tom="erro" />
       <app-stat-card
         rotulo="Fora da lista"
@@ -157,7 +181,14 @@ const INTERVALO_MS = 3000;
       />
     </div>
 
-    <h2 class="titulo-secao">Destinatários</h2>
+    <app-campanha-relatorio [campanha]="c" />
+
+    <div class="titulo-secao">
+      <h2>Destinatários</h2>
+      <button mat-stroked-button type="button" (click)="exportar()">
+        <mat-icon>download</mat-icon> Exportar planilha
+      </button>
+    </div>
     <app-data-table
       placeholderBusca="Buscar por nome ou e-mail"
       [carregando]="carregando()"
@@ -171,6 +202,14 @@ const INTERVALO_MS = 3000;
     >
       <ng-container filtros>
         <app-filtro-chips [formControl]="status" rotulo="Situação" [opcoes]="opcoesStatus" />
+        @if (c.rastrearAberturas || c.rastrearCliques) {
+          <app-filtro-chips
+            [formControl]="interacao"
+            rotulo="Interação"
+            rotuloTodos="Todas"
+            [opcoes]="opcoesInteracao"
+          />
+        }
       </ng-container>
       <table mat-table [dataSource]="envios()">
         <ng-container matColumnDef="destinatario">
@@ -198,6 +237,30 @@ const INTERVALO_MS = 3000;
             }
             @if (e.tentativas > 1) {
               <span class="secundario"> · {{ e.tentativas }} tentativas</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="interacao">
+          <th mat-header-cell *matHeaderCellDef>Interação</th>
+          <td mat-cell *matCellDef="let e">
+            @if (e.clicadoEm) {
+              <span class="interacao"
+                ><mat-icon>ads_click</mat-icon> Clicou {{ e.totalCliques }}×</span
+              >
+            }
+            @if (e.abertoEm) {
+              <span
+                class="interacao"
+                [matTooltip]="'Primeira abertura ' + (e.abertoEm | date: 'dd/MM HH:mm')"
+              >
+                <mat-icon>drafts</mat-icon> Abriu {{ e.totalAberturas }}×
+              </span>
+            }
+            @if (e.descadastradoEm) {
+              <span class="interacao"><mat-icon>unsubscribe</mat-icon> Saiu da lista</span>
+            }
+            @if (e.bounceEm) {
+              <span class="interacao"><mat-icon>report</mat-icon> Bounce</span>
             }
           </td>
         </ng-container>
@@ -239,9 +302,28 @@ const INTERVALO_MS = 3000;
       margin-bottom: var(--nx-space-6);
     }
     .titulo-secao {
-      margin: 0 0 var(--nx-space-3);
-      font-size: 17px;
-      color: var(--nx-navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--nx-space-3);
+      h2 {
+        margin: 0;
+        font-size: 17px;
+        color: var(--nx-navy);
+      }
+    }
+    .interacao {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 10px;
+      font-size: var(--nx-text-sm);
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: var(--nx-teal-700);
+      }
     }
     .perigo {
       color: var(--nx-error-text);
@@ -259,7 +341,11 @@ export class CampanhaAcompanhamento {
 
   protected readonly rotuloStatus = ROTULO_STATUS_CAMPANHA;
   protected readonly rotuloEnvio: Record<string, string> = ROTULO_STATUS_ENVIO;
-  protected readonly colunas = ['destinatario', 'status', 'detalhe'];
+  protected readonly colunas = ['destinatario', 'status', 'interacao', 'detalhe'];
+  protected readonly opcoesInteracao = (Object.keys(ROTULO_INTERACAO) as InteracaoEnvio[]).map(
+    (i) => ({ valor: i, rotulo: ROTULO_INTERACAO[i] }),
+  );
+  protected readonly interacao = new FormControl<InteracaoEnvio | null>(null);
   protected readonly opcoesStatus = (Object.keys(ROTULO_STATUS_ENVIO) as StatusEnvioCampanha[]).map(
     (s) => ({ valor: s, rotulo: ROTULO_STATUS_ENVIO[s] }),
   );
@@ -296,7 +382,7 @@ export class CampanhaAcompanhamento {
         this.ajustarRelogio(c);
       });
     });
-    this.status.valueChanges.subscribe(() => {
+    merge(this.status.valueChanges, this.interacao.valueChanges).subscribe(() => {
       this.pagina.set(0);
       this.carregarEnvios();
     });
@@ -327,6 +413,7 @@ export class CampanhaAcompanhamento {
     this.service
       .destinatariosCampanha(this.campanha().id, {
         status: this.status.value,
+        interacao: this.interacao.value,
         termo: this.termo,
         page: this.pagina(),
         size: this.tamanho(),
@@ -400,6 +487,21 @@ export class CampanhaAcompanhamento {
       },
       width: '960px',
       maxWidth: '96vw',
+    });
+  }
+
+  /** Percentual sobre os enviados, com uma casa. */
+  protected taxa(n: number): string {
+    const enviados = this.campanha().totalEnviados;
+    if (!enviados) return '0';
+    return (Math.round((1000 * n) / enviados) / 10).toLocaleString('pt-BR');
+  }
+
+  protected exportar(): void {
+    this.service.exportarDestinatarios(this.campanha().id, {
+      status: this.status.value,
+      interacao: this.interacao.value,
+      termo: this.termo,
     });
   }
 }

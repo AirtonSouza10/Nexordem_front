@@ -10,6 +10,11 @@ import {
   CampanhaRequest,
   CampanhaResumo,
   ConfiguracaoMailing,
+  CalendarioCampanha,
+  HistoricoContato,
+  InteracaoEnvio,
+  RelatorioCampanha,
+  VisaoGeralMailing,
   DescadastroMailing,
   RemetenteMailing,
   VersaoWeb,
@@ -419,7 +424,13 @@ export class MailingService {
 
   destinatariosCampanha(
     id: number,
-    filtro: { status?: StatusEnvioCampanha | null; termo?: string; page?: number; size?: number },
+    filtro: {
+      status?: StatusEnvioCampanha | null;
+      interacao?: InteracaoEnvio | null;
+      termo?: string;
+      page?: number;
+      size?: number;
+    },
   ): Observable<Pagina<CampanhaEnvio>> {
     return this.http.get<Pagina<CampanhaEnvio>>(`${this.url}/campanhas/${id}/destinatarios`, {
       params: montarParams(filtro),
@@ -437,6 +448,43 @@ export class MailingService {
   /** agendadaPara: data e hora de Brasilia, "2026-12-20T09:00:00". */
   agendarCampanha(id: number, agendadaPara: string): Observable<Campanha> {
     return this.http.post<Campanha>(`${this.url}/campanhas/${id}/agendar`, { agendadaPara });
+  }
+
+  relatorioCampanha(id: number): Observable<RelatorioCampanha> {
+    return this.http.get<RelatorioCampanha>(`${this.url}/campanhas/${id}/relatorio`);
+  }
+
+  /** Planilha dos destinatarios com os mesmos filtros da lista. */
+  exportarDestinatarios(
+    id: number,
+    filtro: {
+      status?: StatusEnvioCampanha | null;
+      interacao?: InteracaoEnvio | null;
+      termo?: string;
+    },
+  ): void {
+    this.exportacao.baixarDe(
+      `${this.url}/campanhas/${id}/destinatarios/exportar`,
+      filtro,
+      `campanha-${id}-destinatarios.xlsx`,
+    );
+  }
+
+  /** de/ate: datas "2026-12-01". */
+  calendario(unidadeId: number, de: string, ate: string): Observable<CalendarioCampanha[]> {
+    return this.http.get<CalendarioCampanha[]>(`${this.url}/campanhas/calendario`, {
+      params: montarParams({ unidadeId, de, ate }),
+    });
+  }
+
+  visaoGeral(unidadeId: number, dias: number): Observable<VisaoGeralMailing> {
+    return this.http.get<VisaoGeralMailing>(`${this.url}/visao-geral`, {
+      params: montarParams({ unidadeId, dias }),
+    });
+  }
+
+  historicoContato(id: number): Observable<HistoricoContato[]> {
+    return this.http.get<HistoricoContato[]>(`${this.url}/contatos/${id}/campanhas`);
   }
 
   configuracao(unidadeId: number): Observable<ConfiguracaoMailing> {

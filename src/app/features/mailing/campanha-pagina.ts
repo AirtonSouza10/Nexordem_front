@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { debounceTime, filter, firstValueFrom, Subject, switchMap } from 'rxjs';
@@ -64,6 +65,7 @@ export function agoraEmBrasilia(): { data: string; hora: string } {
   selector: 'app-campanha-pagina',
   imports: [
     MatSelectModule,
+    MatSlideToggleModule,
     DatePipe,
     DecimalPipe,
     FormsModule,
@@ -83,6 +85,31 @@ export function agoraEmBrasilia(): { data: string; hora: string } {
   ],
   templateUrl: './campanha-pagina.html',
   styleUrl: './campanha-pagina.scss',
+  // rastreamento (fora do .scss para caber no limite de estilo por arquivo)
+  styles: `
+    .rastreio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      border: 0;
+      padding: 0;
+      legend {
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+    }
+    .aviso-rastreio {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--nx-warning-bg);
+      color: var(--nx-warning-text);
+      font-size: 13px;
+    }
+  `,
 })
 export class CampanhaPagina {
   private readonly service = inject(MailingService);
@@ -116,6 +143,8 @@ export class CampanhaPagina {
     remetenteNome: ['', Validators.maxLength(120)],
     remetenteEmail: [''],
     responderPara: ['', [Validators.email, Validators.maxLength(150)]],
+    rastrearAberturas: [false],
+    rastrearCliques: [false],
   });
 
   /** Remetentes verificados da unidade (vazio = so o padrao do sistema). */
@@ -219,6 +248,8 @@ export class CampanhaPagina {
       remetenteNome: c.remetenteNome ?? '',
       remetenteEmail: c.remetenteEmail ?? '',
       responderPara: c.responderPara ?? '',
+      rastrearAberturas: c.rastrearAberturas,
+      rastrearCliques: c.rastrearCliques,
     });
     this.tipo.set(c.tipoDestinatario);
     this.categoriaIds.set(c.categorias.map((x) => x.id));
@@ -307,8 +338,8 @@ export class CampanhaPagina {
       remetenteNome: v.remetenteNome,
       remetenteEmail: v.remetenteEmail || null,
       responderPara: v.responderPara,
-      rastrearAberturas: c?.rastrearAberturas ?? false,
-      rastrearCliques: c?.rastrearCliques ?? false,
+      rastrearAberturas: v.rastrearAberturas,
+      rastrearCliques: v.rastrearCliques,
     };
     this.salvando.set(true);
     try {
@@ -516,5 +547,12 @@ export class CampanhaPagina {
     if (r && !this.form.controls.remetenteNome.value.trim()) {
       this.form.controls.remetenteNome.setValue(r.nome);
     }
+  }
+
+  protected rotuloRastreio(c: Campanha): string {
+    if (c.rastrearAberturas && c.rastrearCliques) return 'Aberturas e cliques';
+    if (c.rastrearAberturas) return 'Só aberturas';
+    if (c.rastrearCliques) return 'Só cliques';
+    return 'Desligado';
   }
 }

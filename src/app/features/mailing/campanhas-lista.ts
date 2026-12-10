@@ -20,6 +20,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { confirmar, DataTable, FiltroChips, PageHeader, StatusBadge } from '../../shared/ui';
 import { MailingService } from './mailing.service';
+import { taxaCampanha } from './visao-geral-mailing';
 
 /** Lista das campanhas da unidade, da mais recente para a mais antiga. */
 @Component({
@@ -45,6 +46,9 @@ import { MailingService } from './mailing.service';
       titulo="Campanhas"
       subtitulo="E-mails para categorias, contatos escolhidos ou uma pessoa, na hora ou agendados."
     >
+      <a acoes mat-stroked-button routerLink="/mailing/calendario">
+        <mat-icon>calendar_month</mat-icon> Calendário
+      </a>
       <a acoes mat-stroked-button routerLink="/mailing/templates">
         <mat-icon>dashboard_customize</mat-icon> Templates
       </a>
@@ -99,6 +103,14 @@ import { MailingService } from './mailing.service';
                   · <span class="falhas">{{ c.totalFalhas | number }} com falha</span>
                 }
               </span>
+              @if (c.totalEnviados && (c.rastrearAberturas || c.rastrearCliques)) {
+                <span class="secundario">
+                  Abertura {{ taxa(c.totalAberturas, c.totalEnviados, true) }}
+                  @if (c.rastrearCliques) {
+                    · cliques {{ taxa(c.totalCliques, c.totalEnviados, true) }}
+                  }
+                </span>
+              }
               <mat-progress-bar
                 mode="determinate"
                 [value]="progresso(c)"
@@ -192,6 +204,7 @@ export class CampanhasLista {
   protected readonly unidadeAtual = inject(UnidadeAtualService);
 
   protected readonly colunas = ['nome', 'status', 'envio', 'data', 'acoes'];
+  protected readonly taxa = taxaCampanha;
   protected readonly rotulo: Record<string, string> = ROTULO_STATUS_CAMPANHA;
   protected readonly opcoesStatus = (Object.keys(ROTULO_STATUS_CAMPANHA) as StatusCampanha[]).map(
     (s) => ({ valor: s, rotulo: ROTULO_STATUS_CAMPANHA[s] }),

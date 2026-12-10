@@ -101,6 +101,23 @@
               <mat-error>E-mail inválido.</mat-error>
             }
           </mat-form-field>
+          <fieldset class="inteiro rastreio">
+            <legend>Rastreamento</legend>
+            <mat-slide-toggle formControlName="rastrearAberturas">
+              Contar aberturas (imagem invisível no e-mail)
+            </mat-slide-toggle>
+            <mat-slide-toggle formControlName="rastrearCliques">
+              Contar cliques nos links
+            </mat-slide-toggle>
+            @if (form.controls.rastrearAberturas.value || form.controls.rastrearCliques.value) {
+              <p class="aviso-rastreio">
+                <mat-icon>policy</mat-icon>
+                O rastreamento registra quando cada pessoa abre o e-mail ou clica. Ligue só se a
+                base legal dos contatos cobrir esse uso (consentimento ou legítimo interesse
+                informado na política de privacidade).
+              </p>
+            }
+          </fieldset>
           <button type="submit" hidden></button>
         </form>
       }
@@ -201,6 +218,8 @@
                   <span class="secundario">· respostas para {{ c.responderPara }}</span>
                 }
               </dd>
+              <dt>Rastreamento</dt>
+              <dd>{{ rotuloRastreio(c) }}</dd>
               <dt>Destinatários</dt>
               <dd>
                 {{ contagem()?.total ?? 0 | number }} ·

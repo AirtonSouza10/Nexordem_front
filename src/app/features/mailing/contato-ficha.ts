@@ -10,6 +10,8 @@ import { filter, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import {
   Contato,
+  HistoricoContato,
+  ROTULO_STATUS_ENVIO,
   NOME_BASE_LEGAL,
   NOME_ORIGEM,
   NOME_STATUS_CONTATO,
@@ -155,6 +157,41 @@ import { MailingService } from './mailing.service';
             <dd>{{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
           </dl>
         </section>
+        <section class="cartao historico">
+          <h2>Campanhas recebidas</h2>
+          @if (historico().length) {
+            <ul>
+              @for (h of historico(); track h.campanhaId) {
+                <li>
+                  <a [routerLink]="['/mailing/campanhas', h.campanhaId]">{{ h.campanha }}</a>
+                  <span class="secundario">
+                    @if (h.enviadoEm) {
+                      Enviado {{ h.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}
+                    } @else {
+                      {{ rotuloEnvio[h.status] }}
+                    }
+                  </span>
+                  <span class="sinais">
+                    @if (h.abertoEm) {
+                      <span><mat-icon>drafts</mat-icon> Abriu {{ h.totalAberturas }}×</span>
+                    }
+                    @if (h.clicadoEm) {
+                      <span><mat-icon>ads_click</mat-icon> Clicou {{ h.totalCliques }}×</span>
+                    }
+                    @if (h.descadastradoEm) {
+                      <span><mat-icon>unsubscribe</mat-icon> Saiu da lista por este e-mail</span>
+                    }
+                    @if (h.bounceEm) {
+                      <span><mat-icon>report</mat-icon> Bounce</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="secundario">Este contato ainda não recebeu campanhas.</p>
+          }
+        </section>
       </div>
     }
   `,
@@ -164,6 +201,34 @@ import { MailingService } from './mailing.service';
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+    .historico {
+      grid-column: 1 / -1;
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--nx-border);
+      }
+      .sinais {
+        display: flex;
+        gap: 12px;
+        margin-left: auto;
+        font-size: var(--nx-text-sm);
+      }
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        vertical-align: -3px;
+        color: var(--nx-teal-700);
+      }
     }
     .grade {
       display: grid;
@@ -213,6 +278,8 @@ export class ContatoFicha {
   protected readonly nomeOrigem = NOME_ORIGEM;
   protected readonly nomeBase = NOME_BASE_LEGAL;
   protected readonly contato = signal<Contato | null>(null);
+  protected readonly historico = signal<HistoricoContato[]>([]);
+  protected readonly rotuloEnvio: Record<string, string> = ROTULO_STATUS_ENVIO;
 
   constructor() {
     this.carregar();
@@ -220,6 +287,7 @@ export class ContatoFicha {
 
   carregar(): void {
     this.service.contato(this.id).subscribe((c) => this.contato.set(c));
+    this.service.historicoContato(this.id).subscribe((h) => this.historico.set(h));
   }
 
   extras(c: Contato): [string, string][] {
