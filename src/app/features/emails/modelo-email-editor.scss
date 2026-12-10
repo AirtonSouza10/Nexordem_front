@@ -189,3 +189,35 @@
 .assunto-previa {
   overflow-wrap: anywhere;
 }
+
+.rotulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--nx-teal-100, #c8eee9);
+  border-radius: 12px;
+  background: var(--nx-teal-50, #e8f8f6);
+  > mat-icon {
+    color: var(--nx-teal-700);
+  }
+  > div:nth-child(2) {
+    flex: 1 1 220px;
+  }
+  p {
+    margin: 4px 0 0;
+  }
+  .botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

@@ -1,0 +1,446 @@
+// CSS do editor de e-mail (GrapesJS), num arquivo a parte que so e carregado quando o editor abre
+// (angular.json: inject false; ver EmailEditorComponent).
+@use 'grapesjs/dist/css/grapes.min';
+
+// ---------- tema claro nas cores da marca ----------
+.gjs-one-bg {
+  background-color: #ffffff;
+}
+.gjs-two-color {
+  color: #111827;
+}
+.gjs-three-bg {
+  background-color: #0e7c70;
+  color: #ffffff;
+}
+.gjs-four-color,
+.gjs-four-color-h:hover {
+  color: #0e7c70;
+}
+
+.gjs-editor {
+  font-family: var(--nx-font-sans, Inter, sans-serif);
+  font-size: 13px;
+}
+.gjs-editor-cont {
+  height: 100% !important;
+}
+.gjs-pn-panels,
+.gjs-pn-panel {
+  display: none !important;
+}
+.gjs-cv-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0 !important;
+  background-color: #e9edf4;
+}
+.gjs-frame-wrapper {
+  padding: 0;
+}
+
+// ---------- layout do componente ----------
+.nx-ee {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 280px;
+  height: 100%;
+  min-height: 0;
+  background: #e9edf4;
+}
+.nx-ee.conteudo {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  .gjs-trt-trait:has(.nx-trait-editavel),
+  .gjs-trt-trait:has(.nx-trait-largura) {
+    display: none;
+  }
+}
+.nx-ee-lado {
+  background: #ffffff;
+  overflow-y: auto;
+  min-height: 0;
+}
+.nx-ee-esq {
+  border-right: 1px solid #d5dce7;
+}
+.nx-ee-dir {
+  border-left: 1px solid #d5dce7;
+  padding: 12px 0 24px;
+}
+.nx-ee-centro {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.nx-ee-canvas {
+  position: absolute;
+  inset: 0;
+}
+.nx-ee-abas {
+  display: flex;
+  border-bottom: 1px solid #d5dce7;
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 1;
+  button {
+    flex: 1;
+    border: 0;
+    background: none;
+    padding: 12px 8px;
+    font: inherit;
+    font-weight: 600;
+    color: #5b6475;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    &.ativa {
+      color: #0b1b3f;
+      border-bottom-color: #12a594;
+    }
+    &:focus-visible {
+      outline: 2px solid #12a594;
+      outline-offset: -2px;
+    }
+  }
+}
+.nx-ee-dica {
+  margin: 8px 16px;
+  color: #5b6475;
+  line-height: 1.5;
+}
+.nx-ee-titulo {
+  margin: 0 16px 8px;
+  font-size: 14px;
+  color: #0b1b3f;
+}
+.nx-ee-subtitulo {
+  margin: 16px 16px 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b6475;
+}
+
+// ---------- blocos ----------
+.gjs-blocks-c {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+.gjs-block-category .gjs-title {
+  background: #f6f8fb;
+  border-bottom: 1px solid #e6ebf2;
+  color: #3f4757;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+}
+.gjs-block {
+  width: auto;
+  min-height: 72px;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1px solid #d5dce7;
+  border-radius: 10px;
+  box-shadow: none;
+  color: #0b1b3f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+  &:hover {
+    border-color: #12a594;
+    background: #e8f8f6;
+    color: #0b1b3f;
+  }
+  .material-symbols-rounded {
+    font-size: 26px;
+    color: #0e7c70;
+  }
+}
+.gjs-block-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.gjs-block-label,
+.nx-ee-bloco-rotulo {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+
+// ---------- propriedades (traits) ----------
+.gjs-trt-traits {
+  padding: 0 8px;
+}
+.gjs-trt-trait {
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  font-weight: 500;
+}
+.gjs-trt-trait .gjs-label-wrp {
+  width: 100%;
+  min-width: 100%;
+  padding-bottom: 4px;
+}
+.gjs-trt-trait .gjs-field-wrp {
+  width: 100%;
+}
+.gjs-field {
+  background-color: #ffffff;
+  border: 1px solid #c9d2e3;
+  border-radius: 8px;
+  color: #111827;
+  input,
+  select {
+    color: #111827;
+  }
+}
+.gjs-field input,
+.nx-trait-link input,
+.gjs-trt-trait input[type='text'],
+.gjs-trt-trait input[type='number'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font: inherit;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.gjs-trt-trait input.invalido {
+  box-shadow: inset 0 0 0 1px #b42318;
+  border-radius: 8px;
+}
+.nx-trait-erro {
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 2px 0;
+  &:empty {
+    display: none;
+  }
+}
+.nx-trait-largura {
+  display: flex;
+  align-items: center;
+  span {
+    padding: 0 10px;
+    color: #5b6475;
+  }
+}
+.nx-trait-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid #0e7c70;
+  background: #ffffff;
+  color: #0e7c70;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover {
+    background: #e8f8f6;
+  }
+  .material-symbols-rounded {
+    font-size: 18px;
+  }
+}
+
+.nx-trait-editavel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  font-size: 13px;
+  color: #3f4757;
+  cursor: pointer;
+  input[type='checkbox'] {
+    flex: none;
+    display: inline-block;
+    appearance: auto;
+    width: 16px !important;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #0e7c70;
+  }
+}
+.nx-trait-assinatura {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    border: 1px solid #d5dce6;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #0e7c70;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+    .material-symbols-rounded {
+      font-size: 16px;
+    }
+  }
+}
+
+// ---------- estilo (style manager) ----------
+.gjs-sm-sector-title {
+  background: #f6f8fb;
+  border-bottom: 1px solid #e6ebf2;
+  color: #3f4757;
+  font-weight: 600;
+}
+.gjs-sm-property {
+  color: #3f4757;
+}
+.gjs-sm-label {
+  color: #3f4757;
+}
+.gjs-clm-tags,
+.gjs-sm-sector .gjs-sm-property .gjs-sm-label {
+  font-weight: 500;
+}
+
+// ---------- barra do texto rico ----------
+.gjs-rte-toolbar {
+  background: #ffffff;
+  border: 1px solid #d5dce7;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(11, 27, 63, 0.14);
+  overflow: hidden;
+}
+.gjs-rte-actionbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 680px;
+}
+.gjs-rte-action {
+  width: auto !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-right: 1px solid #eef1f8;
+  color: #0b1b3f;
+  .material-symbols-rounded {
+    font-size: 19px;
+  }
+  &:hover {
+    background: #e8f8f6;
+  }
+}
+.gjs-rte-active {
+  background: #c6eee9;
+}
+.nx-rte-rotulo {
+  font-size: 12px;
+  font-weight: 600;
+}
+.nx-rte-cor {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  input {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+}
+.nx-rte-select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: #0b1b3f;
+  cursor: pointer;
+}
+
+// ---------- canvas ----------
+.gjs-selected {
+  outline: 2px solid #12a594 !important;
+}
+.gjs-toolbar {
+  background-color: #0e7c70;
+  border-radius: 6px;
+}
+.gjs-badge {
+  background-color: #0b1b3f;
+  border-radius: 4px;
+}
+.gjs-placeholder {
+  border-color: transparent #12a594;
+}
+.gjs-placeholder-int {
+  background-color: #12a594;
+}
+.gjs-resizer-h {
+  border-color: #12a594;
+}
+
+// ---------- camadas ----------
+.gjs-layer {
+  background: #ffffff;
+  color: #111827;
+}
+.gjs-layer.gjs-selected .gjs-layer-item {
+  background: #e8f8f6;
+}
+
+// ---------- atalhos de link e seletor de variavel ----------
+.nx-trait-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  button {
+    border: 1px solid #c6eee9;
+    background: #e8f8f6;
+    color: #0c6359;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    &:hover {
+      border-color: #12a594;
+    }
+  }
+}
+.nx-rte-variavel {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  .nx-rte-select {
+    max-width: 120px;
+  }
+}

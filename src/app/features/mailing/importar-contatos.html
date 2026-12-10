@@ -1,0 +1,480 @@
+<app-page-header
+  titulo="Importar contatos"
+  subtitulo="De uma planilha (.csv ou .xlsx) ou das pessoas já cadastradas no sistema"
+  voltar="/mailing/contatos"
+  rotuloVoltar="Contatos"
+>
+</app-page-header>
+
+@if (unidadeAtual.id() && !categorias().length && !carregandoCategorias()) {
+  <app-empty-state
+    icone="sell"
+    titulo="Crie as categorias primeiro"
+    descricao="Os contatos importados precisam de uma categoria."
+  >
+    <a mat-flat-button routerLink="/mailing/categorias">Criar categorias</a>
+  </app-empty-state>
+} @else {
+  <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" class="abas">
+    <!-- ======================= PLANILHA ======================= -->
+    <mat-tab label="Planilha">
+      <mat-stepper orientation="vertical" [linear]="true" #passos class="passos">
+        <!-- 1. arquivo -->
+        <mat-step [completed]="!!importacao()" [editable]="!resultado()">
+          <ng-template matStepLabel>Arquivo</ng-template>
+          <p class="dica">
+            A primeira linha deve ter os nomes das colunas. Aceita .csv (separado por ; ou ,) e
+            .xlsx, até 10 MB e 10.000 linhas.
+          </p>
+          <app-file-upload
+            aceitar=".csv,.xlsx,.txt"
+            [maxBytes]="10 * 1024 * 1024"
+            rotulo="Arraste a planilha ou clique para escolher"
+            [enviando]="enviando()"
+            (selecionado)="enviar($event)"
+            (removido)="importacao.set(null)"
+          />
+          @if (importacao(); as imp) {
+            <p class="ok">
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              <strong>{{ imp.nomeArquivo }}</strong>: {{ imp.totalLinhas }} linha(s) e
+              {{ imp.colunas.length }} coluna(s).
+            </p>
+            <div class="botoes">
+              <button mat-flat-button matStepperNext type="button">Próximo</button>
+            </div>
+          }
+        </mat-step>
+
+        <!-- 2. colunas -->
+        <mat-step [completed]="mapeamento()['email'] !== undefined" [editable]="!resultado()">
+          <ng-template matStepLabel>Colunas</ng-template>
+          @if (importacao(); as imp) {
+            <p class="dica">
+              Indique qual coluna da planilha corresponde a cada campo. Só o e-mail é obrigatório.
+            </p>
+            <div class="mapa">
+              @for (c of campos; track c.campo) {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ c.rotulo }}{{ c.obrigatorio ? ' *' : '' }}</mat-label>
+                  <mat-select
+                    [value]="mapeamento()[c.campo]"
+                    (valueChange)="mapear(c.campo, $event)"
+                  >
+                    <mat-option [value]="undefined">— não importar —</mat-option>
+                    @for (col of imp.colunas; track $index) {
+                      <mat-option [value]="$index">{{ col }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+            </div>
+            @if (colunasLivres().length) {
+              <h3>Outras colunas como campos extras</h3>
+              <p class="dica">
+                Viram variáveis no e-mail, como <code>{{ exemploVariavel }}</code>.
+              </p>
+              <ul class="extras">
+                @for (i of colunasLivres(); track i) {
+                  <li>
+                    <mat-checkbox
+                      [checked]="extras()[i] !== undefined"
+                      (change)="alternarExtra(i, $event.checked)"
+                    >
+                      {{ imp.colunas[i] }}
+                    </mat-checkbox>
+                    @if (extras()[i] !== undefined) {
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="chave">
+                        <mat-label>Nome do campo</mat-label>
+                        <input
+                          matInput
+                          [value]="extras()[i]"
+                          (input)="renomearExtra(i, $event)"
+                          [placeholder]="sugestaoChave(imp.colunas[i])"
+                        />
+                      </mat-form-field>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            <h3>Amostra</h3>
+            <div class="amostra">
+              <table>
+                <thead>
+                  <tr>
+                    @for (col of imp.colunas; track $index) {
+                      <th [class.usada]="colunaUsada($index)">{{ col }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of imp.amostra; track $index) {
+                    <tr>
+                      @for (col of imp.colunas; track $index; let j = $index) {
+                        <td [class.usada]="colunaUsada(j)">{{ l[j] }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="botoes">
+              <button mat-button matStepperPrevious type="button">Voltar</button>
+              <button
+                mat-flat-button
+                matStepperNext
+                type="button"
+                [disabled]="mapeamento()['email'] === undefined"
+              >
+                Próximo
+              </button>
+            </div>
+          }
+        </mat-step>
+
+        <!-- 3. categoria, duplicados e LGPD -->
+        <mat-step [completed]="regrasOk()" [editable]="!resultado()">
+          <ng-template matStepLabel>Categoria, duplicados e LGPD</ng-template>
+          <div class="regras">
+            <mat-form-field appearance="outline">
+              <mat-label>{{
+                mapeamento()['categoria'] !== undefined
+                  ? 'Categoria quando a coluna estiver vazia'
+                  : 'Categoria de destino'
+              }}</mat-label>
+              <mat-select [value]="categoriaId()" (valueChange)="categoriaId.set($event)">
+                @if (mapeamento()['categoria'] !== undefined) {
+                  <mat-option [value]="null">— nenhuma (linha vazia vira erro) —</mat-option>
+                }
+                @for (c of categoriasAtivas(); track c.id) {
+                  <mat-option [value]="c.id"
+                    ><app-chip-categoria [nome]="c.nome" [cor]="c.cor"
+                  /></mat-option>
+                }
+              </mat-select>
+              @if (mapeamento()['categoria'] !== undefined) {
+                <mat-hint
+                  >A coluna “{{ importacao()?.colunas?.[mapeamento()['categoria']!] }}” casa pelo
+                  nome da categoria.</mat-hint
+                >
+              }
+            </mat-form-field>
+            @if (mapeamento()['categoria'] !== undefined) {
+              <mat-checkbox
+                [checked]="criarCategorias()"
+                (change)="criarCategorias.set($event.checked)"
+              >
+                Criar as categorias que ainda não existem
+              </mat-checkbox>
+            }
+
+            <div class="grupo">
+              <span class="rotulo" id="rotulo-duplicados">E-mails que já são contatos</span>
+              <mat-radio-group
+                aria-labelledby="rotulo-duplicados"
+                [value]="acaoDuplicado()"
+                (change)="acaoDuplicado.set($event.value)"
+              >
+                <mat-radio-button value="IGNORAR">Ignorar (manter como estão)</mat-radio-button>
+                <mat-radio-button value="ATUALIZAR">Atualizar dados e categoria</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Base legal (LGPD) *</mat-label>
+              <mat-select [value]="baseLegal()" (valueChange)="baseLegal.set($event)">
+                @for (b of bases; track b) {
+                  <mat-option [value]="b">{{ nomeBase[b] }}</mat-option>
+                }
+              </mat-select>
+              @if (baseLegal(); as b) {
+                <mat-hint>{{ dicaBase[b] }}</mat-hint>
+              }
+            </mat-form-field>
+            @if (baseLegal() === 'CONSENTIMENTO') {
+              <mat-checkbox
+                [checked]="confirmaConsentimento()"
+                (change)="confirmaConsentimento.set($event.checked)"
+              >
+                Confirmo que todos os contatos da planilha deram consentimento registrado
+              </mat-checkbox>
+            }
+          </div>
+          <div class="botoes">
+            <button mat-button matStepperPrevious type="button">Voltar</button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!regrasOk() || analisando()"
+              (click)="previa(passos)"
+            >
+              Pré-visualizar
+            </button>
+          </div>
+        </mat-step>
+
+        <!-- 4. previa -->
+        <mat-step [completed]="!!resultado()" [editable]="!resultado()">
+          <ng-template matStepLabel>Pré-visualização</ng-template>
+          @if (previaPlanilha(); as p) {
+            <ng-container *ngTemplateOutlet="resumoPrevia; context: { $implicit: p }" />
+            @if (p.categoriasNovas.length) {
+              <p class="dica">
+                Categorias que serão criadas:
+                @for (n of p.categoriasNovas; track n) {
+                  <app-chip-categoria [nome]="n" cor="#12A594" />
+                }
+              </p>
+            }
+            <mat-chip-listbox
+              aria-label="Filtrar linhas"
+              [value]="filtroSituacao()"
+              (change)="filtroSituacao.set($event.value ?? null)"
+            >
+              <mat-chip-option [value]="null">Todas ({{ p.total }})</mat-chip-option>
+              <mat-chip-option value="ERRO">Com erro ({{ p.erros }})</mat-chip-option>
+              <mat-chip-option value="IGNORAR">Ignoradas ({{ p.ignorados }})</mat-chip-option>
+              <mat-chip-option value="ATUALIZAR">Atualizar ({{ p.atualizar }})</mat-chip-option>
+              <mat-chip-option value="NOVO">Novas ({{ p.novos }})</mat-chip-option>
+            </mat-chip-listbox>
+            <div class="linhas tabela-container">
+              <table mat-table [dataSource]="linhasFiltradas()">
+                <ng-container matColumnDef="linha">
+                  <th mat-header-cell *matHeaderCellDef class="num">Linha</th>
+                  <td mat-cell *matCellDef="let l" class="num">{{ l.linha }}</td>
+                </ng-container>
+                <ng-container matColumnDef="contato">
+                  <th mat-header-cell *matHeaderCellDef>Contato</th>
+                  <td mat-cell *matCellDef="let l">
+                    {{ l.nome }}
+                    <div class="secundario">{{ l.email || '(sem e-mail)' }}</div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="categoria">
+                  <th mat-header-cell *matHeaderCellDef>Categoria</th>
+                  <td mat-cell *matCellDef="let l">{{ l.categoria ?? '—' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="situacao">
+                  <th mat-header-cell *matHeaderCellDef>Situação</th>
+                  <td mat-cell *matCellDef="let l">
+                    <app-status-badge
+                      [status]="tomSituacao[l.situacao]"
+                      [rotulo]="nomeSituacao[l.situacao]"
+                    />
+                    @if (l.mensagem) {
+                      <div class="secundario">{{ l.mensagem }}</div>
+                    }
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="colunasPrevia; sticky: true"></tr>
+                <tr mat-row *matRowDef="let row; columns: colunasPrevia"></tr>
+              </table>
+            </div>
+            @if (linhasFiltradasTodas().length > limiteLinhas) {
+              <p class="dica">
+                Mostrando {{ limiteLinhas }} de {{ linhasFiltradasTodas().length }} linhas. O
+                relatório final traz todas.
+              </p>
+            }
+            <div class="botoes">
+              <button mat-button matStepperPrevious type="button">Voltar</button>
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="confirmando() || p.novos + p.atualizar === 0"
+                (click)="confirmar(passos)"
+              >
+                Importar {{ p.novos + p.atualizar }} contato(s)
+              </button>
+            </div>
+          }
+        </mat-step>
+
+        <!-- 5. resultado -->
+        <mat-step>
+          <ng-template matStepLabel>Concluído</ng-template>
+          @if (resultado(); as r) {
+            <ng-container
+              *ngTemplateOutlet="resumoPrevia; context: { $implicit: r, final: true }"
+            />
+            <div class="botoes">
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="service.baixarRelatorio(importacao()!.id)"
+              >
+                <mat-icon>download</mat-icon> Baixar relatório (.xlsx)
+              </button>
+              <a mat-flat-button routerLink="/mailing/contatos">Ver contatos</a>
+              <button mat-button type="button" (click)="recomecar(passos)">
+                Importar outra planilha
+              </button>
+            </div>
+          }
+        </mat-step>
+      </mat-stepper>
+    </mat-tab>
+
+    <!-- ======================= PESSOAS ======================= -->
+    <mat-tab label="Pessoas do sistema">
+      <div class="pessoas">
+        <p class="dica">
+          Traga integrantes aprovados de comissões e/ou inscritos em eventos da unidade. O vínculo
+          com a pessoa fica guardado no contato.
+        </p>
+        @if (opcoes(); as o) {
+          <div class="regras">
+            <mat-form-field appearance="outline">
+              <mat-label>Comissões</mat-label>
+              <mat-select
+                multiple
+                [value]="pessoas().comissaoIds"
+                (valueChange)="pessoasCampo('comissaoIds', $event)"
+              >
+                @for (c of o.comissoes; track c.id) {
+                  <mat-option [value]="c.id">{{ c.nome }} ({{ c.pessoas }})</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Inscritos nos eventos</mat-label>
+              <mat-select
+                multiple
+                [value]="pessoas().eventoIds"
+                (valueChange)="pessoasCampo('eventoIds', $event)"
+              >
+                @for (e of o.eventos; track e.id) {
+                  <mat-option [value]="e.id"
+                    >{{ e.titulo }} · {{ e.inicio | date: 'dd/MM/yyyy' }} ({{
+                      e.inscritos
+                    }})</mat-option
+                  >
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Só destes tipos (opcional)</mat-label>
+              <mat-select
+                multiple
+                [value]="pessoas().tipos"
+                (valueChange)="pessoasCampo('tipos', $event)"
+              >
+                @for (t of o.tipos; track t.codigo) {
+                  <mat-option [value]="t.codigo">{{ t.nome }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint
+                >Sem comissão nem evento, considera todas as pessoas ligadas à unidade.</mat-hint
+              >
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Categoria de destino *</mat-label>
+              <mat-select
+                [value]="pessoas().categoriaId"
+                (valueChange)="pessoasCampo('categoriaId', $event)"
+              >
+                @for (c of categoriasAtivas(); track c.id) {
+                  <mat-option [value]="c.id"
+                    ><app-chip-categoria [nome]="c.nome" [cor]="c.cor"
+                  /></mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div class="grupo">
+              <span class="rotulo" id="rotulo-dup-pessoas">Pessoas que já são contatos</span>
+              <mat-radio-group
+                aria-labelledby="rotulo-dup-pessoas"
+                [value]="pessoas().acaoDuplicado"
+                (change)="pessoasCampo('acaoDuplicado', $event.value)"
+              >
+                <mat-radio-button value="IGNORAR">Ignorar</mat-radio-button>
+                <mat-radio-button value="ATUALIZAR"
+                  >Atualizar e mover para a categoria</mat-radio-button
+                >
+              </mat-radio-group>
+            </div>
+            <mat-form-field appearance="outline">
+              <mat-label>Base legal (LGPD) *</mat-label>
+              <mat-select
+                [value]="pessoas().baseLegalLgpd"
+                (valueChange)="pessoasCampo('baseLegalLgpd', $event)"
+              >
+                @for (b of bases; track b) {
+                  <mat-option [value]="b">{{ nomeBase[b] }}</mat-option>
+                }
+              </mat-select>
+              @if (pessoas().baseLegalLgpd; as b) {
+                <mat-hint>{{ dicaBase[b] }}</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+          @if (resultadoPessoas(); as r) {
+            <div class="resumo-pessoas" [class.final]="pessoasImportadas()">
+              <div>
+                <strong>{{ r.encontradas }}</strong> pessoas encontradas
+              </div>
+              <div>
+                <strong>{{ r.novos }}</strong>
+                {{ pessoasImportadas() ? 'novos contatos' : 'novos' }}
+              </div>
+              <div>
+                <strong>{{ r.atualizados }}</strong>
+                {{ pessoasImportadas() ? 'atualizados' : 'a atualizar' }}
+              </div>
+              <div>
+                <strong>{{ r.ignorados }}</strong> ignorados
+              </div>
+              <div>
+                <strong>{{ r.semEmail + r.emailInvalido }}</strong> sem e-mail válido
+              </div>
+              <div>
+                <strong>{{ r.suprimidas }}</strong> na supressão
+              </div>
+            </div>
+          }
+          <div class="botoes">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!pessoasOk() || processandoPessoas()"
+              (click)="previaPessoas()"
+            >
+              Pré-visualizar
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="
+                !pessoasOk() || processandoPessoas() || !resultadoPessoas() || pessoasImportadas()
+              "
+              (click)="importarPessoas()"
+            >
+              Importar
+            </button>
+          </div>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+}
+
+<ng-template #resumoPrevia let-p let-final="final">
+  <div class="resumo-previa">
+    <div class="item">
+      <strong>{{ p.total }}</strong><span>linhas</span>
+    </div>
+    <div class="item novo">
+      <strong>{{ p.novos }}</strong><span>{{ final ? 'criados' : 'novos' }}</span>
+    </div>
+    <div class="item atualizar">
+      <strong>{{ p.atualizar }}</strong><span>{{ final ? 'atualizados' : 'a atualizar' }}</span>
+    </div>
+    <div class="item ignorar">
+      <strong>{{ p.ignorados }}</strong><span>ignorados</span>
+    </div>
+    <div class="item erro">
+      <strong>{{ p.erros }}</strong><span>com erro</span>
+    </div>
+  </div>
+</ng-template>

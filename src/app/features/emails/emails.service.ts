@@ -9,6 +9,7 @@ import {
   EmailMensagem,
   ModeloEmail,
   ModeloEmailRequest,
+  ModeloVisual,
   PreviaEmail,
   StatusEmail,
   VariavelEmail,
@@ -35,6 +36,20 @@ export class EmailsService {
       : this.http.post<ModeloEmail>(`${this.api}/modelos-email`, dados);
   }
 
+  /** Editor visual do mailing para os e-mails dos eventos. */
+  modeloVisual(id: number): Observable<ModeloVisual> {
+    return this.http.get<ModeloVisual>(`${this.api}/modelos-email/${id}/visual`);
+  }
+
+  salvarModeloVisual(id: number, dados: ModeloVisual): Observable<ModeloEmail> {
+    return this.http.put<ModeloEmail>(`${this.api}/modelos-email/${id}/visual`, dados);
+  }
+
+  /** Volta ao texto simples de antes do editor visual. */
+  desfazerModeloVisual(id: number): Observable<ModeloEmail> {
+    return this.http.delete<ModeloEmail>(`${this.api}/modelos-email/${id}/visual`);
+  }
+
   excluirModelo(id: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/modelos-email/${id}`);
   }
@@ -52,6 +67,8 @@ export class EmailsService {
     codigoInscricao: string | null;
     /** Logotipo de qual unidade na previa de exemplo (nulo = o geral do cliente). */
     unidadeId: number | null;
+    /** Corpo feito no editor visual (documento completo, sem o layout padrao). */
+    visual?: boolean;
   }): Observable<PreviaEmail> {
     return this.http.post<PreviaEmail>(`${this.api}/modelos-email/pre-visualizar`, dados);
   }

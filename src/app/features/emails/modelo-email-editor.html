@@ -86,17 +86,51 @@
       }
     </mat-form-field>
 
-    <label class="rotulo-campo">Texto do e-mail</label>
-    <quill-editor
-      formControlName="corpoHtml"
-      [modules]="{ toolbar: barra }"
-      [readOnly]="!podeEditar()"
-      (onEditorCreated)="editorCriado($event)"
-      placeholder="Escreva a mensagem e use as variáveis ao lado..."
-      class="editor-rico"
-    />
-    @if (form.controls.corpoHtml.touched && form.controls.corpoHtml.hasError('required')) {
-      <p class="erro">Escreva o texto do e-mail.</p>
+    @if (modelo()?.visual) {
+      <div class="visual">
+        <mat-icon>auto_awesome</mat-icon>
+        <div>
+          <strong>Montado no editor visual</strong>
+          <p class="secundario">
+            O texto deste e-mail é editado com os blocos do mailing. O texto simples de antes fica
+            guardado.
+          </p>
+        </div>
+        @if (podeEditar()) {
+          <div class="botoes">
+            <button mat-button type="button" (click)="voltarSimples()">
+              <mat-icon>undo</mat-icon> Voltar ao modelo simples
+            </button>
+            <a mat-flat-button [routerLink]="['/modelos-email', modelo()!.id, 'editor']">
+              <mat-icon>edit</mat-icon> Abrir no editor visual
+            </a>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="rotulo-linha">
+        <label class="rotulo-campo">Texto do e-mail</label>
+        @if (modelo() && podeEditar()) {
+          <a
+            mat-button
+            [routerLink]="['/modelos-email', modelo()!.id, 'editor']"
+            matTooltip="Montar este e-mail com os blocos, imagens e estilos do mailing"
+          >
+            <mat-icon>auto_awesome</mat-icon> Abrir no editor visual
+          </a>
+        }
+      </div>
+      <quill-editor
+        formControlName="corpoHtml"
+        [modules]="{ toolbar: barra }"
+        [readOnly]="!podeEditar()"
+        (onEditorCreated)="editorCriado($event)"
+        placeholder="Escreva a mensagem e use as variáveis ao lado..."
+        class="editor-rico"
+      />
+      @if (form.controls.corpoHtml.touched && form.controls.corpoHtml.hasError('required')) {
+        <p class="erro">Escreva o texto do e-mail.</p>
+      }
     }
   </form>
 

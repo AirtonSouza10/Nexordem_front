@@ -21,6 +21,7 @@ export const TOM_DO_STATUS: Record<string, TomStatus> = {
   ENVIANDO: 'info',
   PROCESSANDO: 'info',
   AGENDADO: 'info',
+  AGENDADA: 'info',
   SUBSTITUIDO: 'info',
   // pendencias
   PENDENTE: 'alerta',
@@ -29,10 +30,13 @@ export const TOM_DO_STATUS: Record<string, TomStatus> = {
   LISTA_ESPERA: 'alerta',
   FALTA_INTEGRANTES: 'alerta',
   CONCLUIDO_COM_FALHAS: 'alerta',
+  CONCLUIDA_COM_FALHAS: 'alerta',
+  PAUSADA: 'alerta',
   INSCRICOES_ENCERRADAS: 'alerta',
   JA_REGISTRADA: 'alerta',
   SEM_MARCACAO: 'alerta',
   NAO_CONFIRMADA: 'alerta',
+  INVALIDO: 'alerta',
   // negativos
   CANCELADA: 'erro',
   CANCELADO: 'erro',
@@ -44,11 +48,15 @@ export const TOM_DO_STATUS: Record<string, TomStatus> = {
   ESTORNADO: 'erro',
   SEM_CONTATO: 'erro',
   NAO_ENCONTRADA: 'erro',
+  BOUNCE: 'erro',
   // neutros
   RASCUNHO: 'neutro',
   INATIVO: 'neutro',
   FINALIZADO: 'neutro',
   NAO_CONSTA_FICHAS: 'neutro',
+  DESCADASTRADO: 'neutro',
+  IGNORADO_SUPRESSAO: 'neutro',
+  IGNORADO_DUPLICADO: 'neutro',
 };
 
 /** Rotulos com acentuacao correta; os demais sao gerados a partir do codigo. */

@@ -43,10 +43,82 @@ export const routes: Routes = [
     loadComponent: () => import('./features/campanhas/descadastro').then((m) => m.Descadastro),
   },
   {
+    // links dos e-mails do Mailing (publicos, sem login)
+    path: 'm/descadastro/:token',
+    title: 'Cancelar inscrição',
+    data: { modo: 'descadastro' },
+    loadComponent: () =>
+      import('./features/mailing-publico/preferencias-mailing').then((m) => m.PreferenciasMailing),
+  },
+  {
+    path: 'm/preferencias/:token',
+    title: 'Preferências de e-mail',
+    data: { modo: 'preferencias' },
+    loadComponent: () =>
+      import('./features/mailing-publico/preferencias-mailing').then((m) => m.PreferenciasMailing),
+  },
+  {
+    path: 'm/ver/:token',
+    title: 'E-mail',
+    loadComponent: () => import('./features/mailing-publico/ver-email').then((m) => m.VerEmail),
+  },
+  {
+    path: 'm/remetente/:token',
+    title: 'Confirmar remetente',
+    loadComponent: () =>
+      import('./features/mailing-publico/confirmar-remetente').then((m) => m.ConfirmarRemetente),
+  },
+  {
+    path: 'm/inscricao/:unidadeId',
+    title: 'Receba nossos e-mails',
+    loadComponent: () =>
+      import('./features/mailing-publico/inscricao-lista').then((m) => m.InscricaoLista),
+  },
+  {
+    path: 'm/confirmar-inscricao/:token',
+    title: 'Confirmar inscrição',
+    loadComponent: () =>
+      import('./features/mailing-publico/inscricao-lista').then((m) => m.ConfirmarInscricao),
+  },
+  {
     path: 'inscricao',
     title: 'Inscrição em comissões',
     loadComponent: () =>
       import('./features/inscricao-publica/inscricao-publica').then((m) => m.InscricaoPublica),
+  },
+  {
+    // editor de e-mail em tela cheia (fora do shell)
+    path: 'mailing/editor',
+    title: 'Editor de e-mail',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    // o mesmo editor, com o conteudo de uma campanha
+    path: 'mailing/campanhas/:campanhaId/conteudo',
+    title: 'Conteúdo da campanha',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    // o mesmo editor, criando ou alterando um template (gestores)
+    path: 'mailing/templates/novo',
+    title: 'Novo template',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    path: 'mailing/templates/:templateId',
+    title: 'Editar template',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
+    // o mesmo editor, com um e-mail automatico dos eventos (modelos de e-mail)
+    path: 'modelos-email/:modeloId/editor',
+    title: 'E-mail do evento',
+    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     path: '',
@@ -199,6 +271,114 @@ export const routes: Routes = [
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () =>
           import('./features/tipos-pessoa/tipos-pessoa-lista').then((m) => m.TiposPessoaLista),
+      },
+      {
+        path: 'mailing',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'visao-geral' },
+          {
+            path: 'visao-geral',
+            title: 'Visão geral do mailing',
+            loadComponent: () =>
+              import('./features/mailing/visao-geral-mailing').then(
+                (m) => m.VisaoGeralMailingPagina,
+              ),
+          },
+          {
+            path: 'calendario',
+            title: 'Calendário de campanhas',
+            loadComponent: () =>
+              import('./features/mailing/calendario-campanhas').then((m) => m.CalendarioCampanhas),
+          },
+          {
+            path: 'campanhas',
+            title: 'Campanhas',
+            loadComponent: () =>
+              import('./features/mailing/campanhas-lista').then((m) => m.CampanhasLista),
+          },
+          {
+            path: 'campanhas/nova',
+            title: 'Nova campanha',
+            loadComponent: () =>
+              import('./features/mailing/campanha-pagina').then((m) => m.CampanhaPagina),
+          },
+          {
+            path: 'campanhas/:campanhaId',
+            title: 'Campanha',
+            loadComponent: () =>
+              import('./features/mailing/campanha-pagina').then((m) => m.CampanhaPagina),
+          },
+          {
+            path: 'contatos',
+            title: 'Contatos',
+            loadComponent: () =>
+              import('./features/mailing/contatos-lista').then((m) => m.ContatosLista),
+          },
+          {
+            path: 'contatos/importar',
+            title: 'Importar contatos',
+            loadComponent: () =>
+              import('./features/mailing/importar-contatos').then((m) => m.ImportarContatos),
+          },
+          {
+            path: 'contatos/:id',
+            title: 'Contato',
+            loadComponent: () =>
+              import('./features/mailing/contato-ficha').then((m) => m.ContatoFicha),
+          },
+          {
+            path: 'categorias',
+            title: 'Categorias de contato',
+            loadComponent: () =>
+              import('./features/mailing/categorias-lista').then((m) => m.CategoriasLista),
+          },
+          {
+            path: 'templates',
+            title: 'Templates',
+            loadComponent: () =>
+              import('./features/mailing/templates-galeria').then((m) => m.TemplatesGaleria),
+          },
+          {
+            path: 'assinaturas',
+            title: 'Assinaturas',
+            loadComponent: () =>
+              import('./features/mailing/assinaturas-lista').then((m) => m.AssinaturasLista),
+          },
+          {
+            path: 'assinaturas/nova',
+            title: 'Nova assinatura',
+            loadComponent: () =>
+              import('./features/mailing/assinatura-editor').then((m) => m.AssinaturaEditor),
+          },
+          {
+            path: 'assinaturas/:id',
+            title: 'Editar assinatura',
+            loadComponent: () =>
+              import('./features/mailing/assinatura-editor').then((m) => m.AssinaturaEditor),
+          },
+          {
+            path: 'midias',
+            title: 'Mídias',
+            loadComponent: () =>
+              import('./features/mailing/midias-lista').then((m) => m.MidiasLista),
+          },
+          {
+            path: 'configuracoes',
+            title: 'Configurações do mailing',
+            canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+            loadComponent: () =>
+              import('./features/mailing/configuracoes-mailing').then(
+                (m) => m.ConfiguracoesMailing,
+              ),
+          },
+          {
+            path: 'supressao',
+            title: 'Lista de supressão',
+            loadComponent: () =>
+              import('./features/mailing/supressao-lista').then((m) => m.SupressaoLista),
+          },
+        ],
       },
       {
         path: 'identidade-visual',

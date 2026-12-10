@@ -66,6 +66,7 @@ import { GestoresService } from './gestores.service';
             <mat-option value="EQUIPE_EVENTO"
               >Equipe de evento (só os eventos em que está na equipe)</mat-option
             >
+            <mat-option value="MARKETING">Marketing (só o Mailing das suas unidades)</mat-option>
           </mat-select>
           @if (proprio) {
             <mat-hint>Você não pode alterar o seu próprio perfil.</mat-hint>
@@ -74,7 +75,8 @@ import { GestoresService } from './gestores.service';
 
         @if (
           form.controls.perfil.value === 'GESTOR' ||
-          form.controls.perfil.value === 'PRESIDENTE_COMISSAO'
+          form.controls.perfil.value === 'PRESIDENTE_COMISSAO' ||
+          form.controls.perfil.value === 'MARKETING'
         ) {
           <mat-form-field appearance="outline">
             <mat-label>Unidades que gerencia</mat-label>

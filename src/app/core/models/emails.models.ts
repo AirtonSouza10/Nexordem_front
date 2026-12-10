@@ -57,7 +57,15 @@ export interface ModeloEmail {
   corpoHtml: string;
   ativo: boolean;
   padrao: boolean;
+  /** Montado no editor visual do mailing (o corpo e um documento completo). */
+  visual: boolean;
   atualizadoEm: string;
+}
+
+/** Estado do editor visual de um modelo de evento. */
+export interface ModeloVisual {
+  conteudoJson: unknown | null;
+  html: string;
 }
 
 export interface ModeloEmailRequest {

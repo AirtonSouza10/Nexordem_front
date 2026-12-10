@@ -14,12 +14,15 @@ export interface SecaoMenu {
 
 const GESTAO: Perfil[] = ['SUPER_ADMIN', 'GESTOR'];
 const ADMIN: Perfil[] = ['SUPER_ADMIN'];
+/** Todos menos MARKETING (que so acessa o Mailing). */
+const SISTEMA: Perfil[] = ['SUPER_ADMIN', 'GESTOR', 'PRESIDENTE_COMISSAO', 'EQUIPE_EVENTO'];
+const MAILING: Perfil[] = ['SUPER_ADMIN', 'GESTOR', 'MARKETING'];
 
 /** Menu lateral agrupado por secoes. Cada item so aparece para os perfis permitidos. */
 export const MENU: SecaoMenu[] = [
   {
     titulo: 'Visão geral',
-    itens: [{ rota: '/inicio', rotulo: 'Dashboard', icone: 'dashboard' }],
+    itens: [{ rota: '/inicio', rotulo: 'Dashboard', icone: 'dashboard', perfis: SISTEMA }],
   },
   {
     titulo: 'Institucional',
@@ -34,7 +37,7 @@ export const MENU: SecaoMenu[] = [
   {
     titulo: 'Eventos',
     itens: [
-      { rota: '/eventos', rotulo: 'Eventos', icone: 'event' },
+      { rota: '/eventos', rotulo: 'Eventos', icone: 'event', perfis: SISTEMA },
       {
         rota: '/modelos-certificado',
         rotulo: 'Certificados',
@@ -48,6 +51,40 @@ export const MENU: SecaoMenu[] = [
         rotulo: 'Categorias de participante',
         icone: 'style',
         perfis: ADMIN,
+      },
+    ],
+  },
+  {
+    titulo: 'Mailing',
+    itens: [
+      {
+        rota: '/mailing/visao-geral',
+        rotulo: 'Visão geral',
+        icone: 'monitoring',
+        perfis: MAILING,
+      },
+      { rota: '/mailing/campanhas', rotulo: 'Campanhas', icone: 'campaign', perfis: MAILING },
+      { rota: '/mailing/contatos', rotulo: 'Contatos', icone: 'contact_mail', perfis: MAILING },
+      { rota: '/mailing/categorias', rotulo: 'Categorias', icone: 'sell', perfis: MAILING },
+      {
+        rota: '/mailing/editor',
+        rotulo: 'Editor de e-mail',
+        icone: 'edit_square',
+        perfis: MAILING,
+      },
+      {
+        rota: '/mailing/templates',
+        rotulo: 'Templates',
+        icone: 'dashboard_customize',
+        perfis: MAILING,
+      },
+      { rota: '/mailing/assinaturas', rotulo: 'Assinaturas', icone: 'signature', perfis: MAILING },
+      { rota: '/mailing/midias', rotulo: 'Mídias', icone: 'photo_library', perfis: MAILING },
+      {
+        rota: '/mailing/configuracoes',
+        rotulo: 'Configurações do mailing',
+        icone: 'tune',
+        perfis: GESTAO,
       },
     ],
   },
