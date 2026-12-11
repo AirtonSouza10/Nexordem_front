@@ -33,6 +33,7 @@ import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { mensagemDeErro } from '../certificados/modelo-certificado-editor';
 import { EmailsService } from '../emails/emails.service';
+import { AvisoVariaveisComponent, conferirVariaveis } from '../../shared/variaveis/aviso-variaveis';
 import { PreviaEmail as PreviaEmailComponent } from '../emails/previa-email';
 import { EventosService } from '../eventos/eventos.service';
 import { PrecosService } from '../precos/precos.service';
@@ -69,6 +70,7 @@ const MAX_ANEXOS = 5;
     MatStepperModule,
     QuillEditorComponent,
     PreviaEmailComponent,
+    AvisoVariaveisComponent,
   ],
   templateUrl: './nova-campanha.html',
   styleUrls: ['./campanhas.scss', './nova-campanha.scss'],
@@ -341,6 +343,11 @@ export class NovaCampanha {
     const recebem = this.resultado()?.recebem ?? 0;
     if (!d.assunto || !d.corpoHtml) {
       this.notificacao.aviso('Preencha o assunto e o texto do e-mail.');
+      return;
+    }
+    const problema = conferirVariaveis([d.assunto, d.corpoHtml], this.variaveis());
+    if (problema) {
+      this.notificacao.erro(problema + ' Corrija no passo do texto.');
       return;
     }
     if (!recebem) {

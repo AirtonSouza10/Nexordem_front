@@ -24,7 +24,15 @@ import { Router, RouterLink } from '@angular/router';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ModeloEmail, VariavelEmail } from '../../core/models/emails.models';
+import { documentoInicial } from './email-editor/editor-config';
 import { EmailsService } from '../emails/emails.service';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
+import {
+  mensagemProblemas,
+  nomesAceitos,
+  paraLista,
+  problemasVariaveis,
+} from '../../core/variaveis/variaveis';
 import { PreviaModeloDialog } from '../emails/previa-modelo-dialog';
 import {
   Assinatura,
@@ -337,6 +345,15 @@ const ESPERA_SALVAR_MS = 1500;
           </div>
         }
 
+        @if (problemaVariaveis(); as aviso) {
+          <div class="faixa-variaveis" role="alert">
+            <mat-icon>error</mat-icon>
+            <span
+              >{{ aviso }} Elas aparecem destacadas em vermelho no e-mail. Corrija ou remova antes
+              de salvar.</span
+            >
+          </div>
+        }
         @if (editor()?.modoConteudo()) {
           <div class="faixa-conteudo" role="status">
             <mat-icon>lock</mat-icon>
@@ -354,10 +371,12 @@ const ESPERA_SALVAR_MS = 1500;
           [permitirHtml]="superAdmin"
           [escolherImagem]="escolherImagem"
           [variaveis]="variaveis()"
+          [toleradas]="toleradas()"
           [assinaturas]="assinaturas()"
           [marca]="marca()"
           (pronto)="aoFicarPronto()"
           (alterado)="agendarSalvar()"
+          (desconhecidas)="desconhecidasCorpo.set($event)"
         />
       </div>
     }
@@ -367,6 +386,16 @@ const ESPERA_SALVAR_MS = 1500;
       display: block;
       height: 100dvh;
       background: var(--nx-neutral-50);
+    }
+    .faixa-variaveis {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--nx-danger-50, #fef3f2);
+      color: var(--nx-danger-700, #b42318);
+      border-bottom: 1px solid var(--nx-danger-200, #fecdca);
+      font-size: 14px;
     }
     .pagina {
       display: grid;
@@ -504,6 +533,7 @@ const ESPERA_SALVAR_MS = 1500;
 export class EditorEmail implements OnDestroy {
   private readonly service = inject(MailingService);
   private readonly emails = inject(EmailsService);
+  private readonly registro = inject(VariaveisService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
@@ -554,6 +584,20 @@ export class EditorEmail implements OnDestroy {
   protected readonly salvoEm = signal<Date | null>(null);
   private readonly unidadeId = computed(() => this.unidadeAtual.id());
   protected readonly variaveis = signal<VariavelEmail[]>([]);
+  protected readonly toleradas = signal<string[]>([]);
+  /** Variaveis desconhecidas no corpo (o editor confere e destaca). */
+  protected readonly desconhecidasCorpo = signal<string[]>([]);
+  /** Aviso das variaveis que nao existem (corpo, assunto e pre-header); null = tudo certo. */
+  protected readonly problemaVariaveis = computed(() => {
+    const lista = this.variaveis();
+    if (!lista.length) return null;
+    const p = problemasVariaveis(
+      [this.assunto(), this.preHeader()],
+      nomesAceitos(lista, this.toleradas()),
+    );
+    const desconhecidas = [...new Set([...p.desconhecidas, ...this.desconhecidasCorpo()])];
+    return mensagemProblemas({ desconhecidas, formatacoes: p.formatacoes });
+  });
   protected readonly assinaturas = signal<Assinatura[]>([]);
   protected readonly marca = signal<MarcaUnidade | null>(null);
   private espera?: ReturnType<typeof setTimeout>;
@@ -645,14 +689,18 @@ export class EditorEmail implements OnDestroy {
     ]);
     this.modeloAtual.set(m);
     this.assunto.set(m.assunto);
-    this.editor()?.load((v.conteudoJson as ConteudoEditor | null) ?? null);
+    // primeiro uso: o documento da marca com a saudacao do participante (contato.* nao existe nos eventos)
+    this.editor()?.load(
+      (v.conteudoJson as ConteudoEditor | null) ??
+        documentoInicial().replaceAll('{{contato.primeiroNome', '{{participante.primeiroNome'),
+    );
   }
 
   protected async salvarModelo(): Promise<void> {
     const ed = this.editor();
     const m = this.modeloAtual();
     const html = this.compilar();
-    if (!ed || !m || !html) return;
+    if (!ed || !m || !html || !this.variaveisValidas()) return;
     this.salvandoTemplate.set(true);
     try {
       const r = await firstValueFrom(
@@ -921,11 +969,25 @@ export class EditorEmail implements OnDestroy {
   private async carregarVariaveis(): Promise<void> {
     const id = this.unidadeId();
     if (this.variaveis().length || !id) return;
-    if (this.emModelo) {
-      this.variaveis.set(await firstValueFrom(this.emails.variaveis()));
-      return;
+    // registro central: e-mails dos eventos ou do mailing (com os campos extras dos contatos da unidade)
+    const c = await firstValueFrom(
+      this.emModelo
+        ? this.registro.contexto('EVENTO_INSCRICAO')
+        : this.registro.contexto('MAILING_CONTATO', id),
+    );
+    this.toleradas.set(c.toleradas);
+    this.variaveis.set(paraLista(c));
+  }
+
+  /** Recusa salvar com variavel desconhecida (o servidor tambem recusa); confere o corpo na hora. */
+  private variaveisValidas(): boolean {
+    this.editor()?.conferirVariaveis();
+    const aviso = this.problemaVariaveis();
+    if (aviso) {
+      this.notificacao.erro(aviso + ' Corrija antes de salvar.');
+      return false;
     }
-    this.variaveis.set(await firstValueFrom(this.service.variaveis(id)));
+    return true;
   }
 
   /** Assinaturas (bloco "Assinatura") e logotipo da unidade (bloco "Logo" e templates de fabrica). */
@@ -1015,7 +1077,7 @@ export class EditorEmail implements OnDestroy {
 
   protected async salvarTemplate(): Promise<void> {
     const unidadeId = this.unidadeId();
-    if (!unidadeId) return;
+    if (!unidadeId || !this.variaveisValidas()) return;
     const atual = this.templateAtual();
     let p: PropriedadesTemplate | null | undefined = atual
       ? {
@@ -1065,7 +1127,7 @@ export class EditorEmail implements OnDestroy {
 
   protected async salvarComoTemplate(): Promise<void> {
     const unidadeId = this.unidadeId();
-    if (!unidadeId) return;
+    if (!unidadeId || !this.variaveisValidas()) return;
     const p = await this.pedirPropriedades({
       titulo: 'Salvar como template',
       permitirGlobal: this.superAdmin,

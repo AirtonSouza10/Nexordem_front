@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
 import { Pagina } from '../../core/models/auth.models';
 import {
   ConfiguracaoEmailEvento,
@@ -20,7 +21,7 @@ import {
 export class EmailsService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
-  private variaveis$?: Observable<VariavelEmail[]>;
+  private readonly registro = inject(VariaveisService);
 
   modelos(): Observable<ModeloEmail[]> {
     return this.http.get<ModeloEmail[]>(`${this.api}/modelos-email`);
@@ -54,11 +55,9 @@ export class EmailsService {
     return this.http.delete<void>(`${this.api}/modelos-email/${id}`);
   }
 
+  /** Variaveis dos e-mails dos eventos (registro central, contexto EVENTO_INSCRICAO). */
   variaveis(): Observable<VariavelEmail[]> {
-    this.variaveis$ ??= this.http
-      .get<VariavelEmail[]>(`${this.api}/modelos-email/variaveis`)
-      .pipe(shareReplay(1));
-    return this.variaveis$;
+    return this.registro.lista('EVENTO_INSCRICAO');
   }
 
   previa(dados: {

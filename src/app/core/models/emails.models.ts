@@ -81,6 +81,13 @@ export interface VariavelEmail {
   nome: string;
   descricao: string;
   exemplo: string;
+  /** Grupo do menu (Participante, Evento...), quando vem do registro central de variaveis. */
+  grupo?: string;
+  tipo?: 'TEXTO' | 'DATA' | 'NUMERO' | 'IMAGEM' | 'URL' | 'LISTA';
+  /** HTML gerado pelo sistema (QR code, logotipo): sem formatacao nem valor padrao. */
+  bruta?: boolean;
+  /** Formatacoes sugeridas, com o resultado no exemplo. */
+  formatacoes?: { expressao: string; rotulo: string; exemplo: string }[];
 }
 
 export interface PreviaEmail {

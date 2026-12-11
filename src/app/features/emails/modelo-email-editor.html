@@ -132,27 +132,21 @@
         <p class="erro">Escreva o texto do e-mail.</p>
       }
     }
+    <app-aviso-variaveis
+      [textos]="[form.controls.assunto.value, form.controls.corpoHtml.value]"
+      [variaveis]="variaveis()"
+      [toleradas]="toleradas()"
+    />
   </form>
 
   <aside class="variaveis">
     <h2>Variáveis</h2>
     <p class="secundario">Clique para inserir onde está o cursor (no assunto ou no texto).</p>
-    <ul>
-      @for (v of variaveis(); track v.nome) {
-        <li>
-          <button
-            type="button"
-            class="variavel"
-            (click)="inserir(v.nome)"
-            [disabled]="!podeEditar()"
-            [matTooltip]="'Exemplo: ' + v.exemplo"
-          >
-            <code>{{ '{{' + v.nome + '}}' }}</code>
-            <span>{{ v.descricao }}</span>
-          </button>
-        </li>
-      }
-    </ul>
+    <app-lista-variaveis
+      [variaveis]="variaveis()"
+      [desabilitado]="!podeEditar()"
+      (inserir)="inserir($event)"
+    />
   </aside>
 </div>
 

@@ -137,7 +137,10 @@
           <mat-icon>data_object</mat-icon> Inserir variável
         </button>
         <mat-menu #menuVariaveis="matMenu">
-          @for (v of variaveis(); track v.nome) {
+          @for (v of variaveis(); track v.nome; let i = $index) {
+            @if (v.grupo && v.grupo !== variaveis()[i - 1]?.grupo) {
+              <div class="grupo-menu" role="presentation">{{ v.grupo }}</div>
+            }
             <button mat-menu-item type="button" (click)="inserir(v.nome)">{{ v.descricao }}</button>
           }
         </mat-menu>
@@ -145,6 +148,7 @@
           A variável entra onde está o cursor, no assunto ou no texto. Os dados da inscrição ficam
           vazios para a equipe.
         </p>
+        <app-aviso-variaveis [textos]="[assunto, corpo]" [variaveis]="variaveis()" />
       </div>
     </div>
     <div class="navegacao">

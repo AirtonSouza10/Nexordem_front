@@ -18,7 +18,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuillEditorComponent } from 'ngx-quill';
 import type Quill from 'quill';
-import { filter, switchMap } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import {
   AJUDA_FINALIDADE,
@@ -31,6 +31,9 @@ import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { EmailsService } from './emails.service';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
+import { ListaVariaveisComponent } from '../../shared/variaveis/lista-variaveis';
+import { AvisoVariaveisComponent, conferirVariaveis } from '../../shared/variaveis/aviso-variaveis';
 import { PreviaEmail } from './previa-email';
 import { rotularBarraQuill } from '../../shared/quill-acessivel';
 
@@ -59,6 +62,8 @@ const BARRA = [
     MatTooltipModule,
     QuillEditorComponent,
     PreviaEmail,
+    ListaVariaveisComponent,
+    AvisoVariaveisComponent,
   ],
   templateUrl: './modelo-email-editor.html',
   styleUrl: './modelo-email-editor.scss',
@@ -77,6 +82,13 @@ export class ModeloEmailEditor {
   protected readonly finalidades = Object.keys(NOME_FINALIDADE) as FinalidadeEmail[];
   protected readonly unidades = this.unidadeAtual.unidades;
   protected readonly variaveis = toSignal(this.service.variaveis(), { initialValue: [] });
+  /** Links do rodape do mailing, aceitos nos e-mails feitos no editor visual. */
+  protected readonly toleradas = toSignal(
+    inject(VariaveisService)
+      .contexto('EVENTO_INSCRICAO')
+      .pipe(map((c) => c.toleradas)),
+    { initialValue: [] as string[] },
+  );
 
   protected readonly modelo = signal<ModeloEmail | null>(null);
   protected readonly carregando = signal(false);
@@ -193,6 +205,16 @@ export class ModeloEmailEditor {
   protected salvar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      return;
+    }
+    const v0 = this.form.getRawValue();
+    const problema = conferirVariaveis(
+      [v0.assunto, v0.corpoHtml],
+      this.variaveis(),
+      this.toleradas(),
+    );
+    if (problema) {
+      this.notificacao.erro(problema + ' Corrija antes de salvar.');
       return;
     }
     this.salvando.set(true);

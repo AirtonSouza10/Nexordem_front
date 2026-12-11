@@ -6,7 +6,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { VariavelEmail } from '../../core/models/emails.models';
-import { montarVariavel } from './email-editor/editor-config';
+import { MatSelectModule } from '@angular/material/select';
+import { montarExpressao } from '../../core/variaveis/variaveis';
 
 export interface DadosVariavelDialog {
   variaveis: VariavelEmail[];
@@ -22,6 +23,7 @@ export interface DadosVariavelDialog {
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
   ],
   template: `
     <h2 mat-dialog-title>Inserir variável</h2>
@@ -36,21 +38,41 @@ export interface DadosVariavelDialog {
         <input matInput [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" cdkFocusInitial />
       </mat-form-field>
       <div class="lista" role="listbox" aria-label="Variáveis">
-        @for (v of filtradas(); track v.nome) {
-          <button
-            type="button"
-            role="option"
-            class="item"
-            [attr.aria-selected]="escolhida()?.nome === v.nome"
-            [class.ativa]="escolhida()?.nome === v.nome"
-            (click)="escolhida.set(v)"
-            (dblclick)="escolhida.set(v); inserir()"
-          >
-            <span class="descricao">{{ v.descricao }}</span>
-            <code>{{ '{{' + v.nome + '}}' }}</code>
-          </button>
+        @for (g of grupos(); track g.nome) {
+          @if (g.nome) {
+            <div class="grupo" role="presentation">{{ g.nome }}</div>
+          }
+          @for (v of g.variaveis; track v.nome) {
+            <button
+              type="button"
+              role="option"
+              class="item"
+              [attr.aria-selected]="escolhida()?.nome === v.nome"
+              [class.ativa]="escolhida()?.nome === v.nome"
+              (click)="escolher(v)"
+              (dblclick)="escolher(v); inserir()"
+            >
+              <span class="descricao">{{ v.descricao }}</span>
+              <code>{{ '{{' + v.nome + '}}' }}</code>
+            </button>
+          }
+        } @empty {
+          <p class="vazio">Nenhuma variável encontrada.</p>
         }
       </div>
+      @if (escolhida()?.formatacoes?.length) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="largo">
+          <mat-label>Formatação</mat-label>
+          <mat-select [ngModel]="formatacao()" (ngModelChange)="formatacao.set($event)">
+            <mat-option [value]="''"
+              >Sem formatação ({{ escolhida()?.exemplo || 'como está' }})</mat-option
+            >
+            @for (f of escolhida()?.formatacoes ?? []; track f.expressao) {
+              <mat-option [value]="f.expressao">{{ f.rotulo }}: {{ f.exemplo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
       <mat-form-field appearance="outline" class="largo padrao">
         <mat-label>Valor padrão (opcional)</mat-label>
         <input
@@ -115,7 +137,23 @@ export interface DadosVariavelDialog {
       }
     }
     .padrao {
-      margin-top: 4px;
+      margin-top: 12px;
+    }
+    .grupo {
+      position: sticky;
+      top: 0;
+      padding: 6px 12px;
+      background: var(--nx-neutral-50);
+      color: var(--nx-slate);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .vazio {
+      margin: 0;
+      padding: 12px;
+      color: var(--nx-slate);
     }
     .resultado code {
       background: var(--nx-neutral-50);
@@ -129,6 +167,7 @@ export class VariavelDialog {
   private readonly ref = inject(MatDialogRef<VariavelDialog, string>);
   protected readonly filtro = signal('');
   protected readonly escolhida = signal<VariavelEmail | null>(null);
+  protected readonly formatacao = signal('');
   protected padrao = '';
 
   protected readonly filtradas = computed(() => {
@@ -137,15 +176,33 @@ export class VariavelDialog {
       (v) => !f || v.nome.toLowerCase().includes(f) || v.descricao.toLowerCase().includes(f),
     );
   });
+  /** Agrupadas como no registro central (Participante, Evento...); sem grupo = lista unica. */
+  protected readonly grupos = computed(() => {
+    const r: { nome: string; variaveis: VariavelEmail[] }[] = [];
+    for (const v of this.filtradas()) {
+      const nome = v.grupo ?? '';
+      let g = r.find((x) => x.nome === nome);
+      if (!g) r.push((g = { nome, variaveis: [] }));
+      g.variaveis.push(v);
+    }
+    return r;
+  });
   /** Links e logo nao tem padrao (sao sempre preenchidos pelo sistema). */
   protected readonly aceitaPadrao = computed(() => {
     const v = this.escolhida();
-    return !!v && !v.nome.startsWith('link.') && v.nome !== 'unidade.logo';
+    return !!v && !v.bruta && !v.nome.startsWith('link.') && v.nome !== 'unidade.logo';
   });
 
   protected texto(): string {
     const v = this.escolhida();
-    return v ? montarVariavel(v.nome, this.aceitaPadrao() ? this.padrao : null) : '';
+    return v
+      ? montarExpressao(v.nome, this.formatacao() || null, this.aceitaPadrao() ? this.padrao : null)
+      : '';
+  }
+
+  protected escolher(v: VariavelEmail): void {
+    if (this.escolhida()?.nome !== v.nome) this.formatacao.set('');
+    this.escolhida.set(v);
   }
 
   protected inserir(): void {

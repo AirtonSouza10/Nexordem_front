@@ -34,6 +34,8 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadeAtualService } from '../../shared/unidade-atual.service';
 import { camposPadrao } from './campos-certificado';
 import { CertificadosService } from './certificados.service';
+import { ListaVariaveisComponent } from '../../shared/variaveis/lista-variaveis';
+import { AvisoVariaveisComponent, conferirVariaveis } from '../../shared/variaveis/aviso-variaveis';
 import { EditorVisualCertificado } from './editor-visual-certificado';
 import { VisualizadorPdf } from './visualizador-pdf';
 
@@ -73,6 +75,8 @@ h1 { font-size: 40pt; margin: 10mm 0; }
     MatTooltipModule,
     VisualizadorPdf,
     EditorVisualCertificado,
+    ListaVariaveisComponent,
+    AvisoVariaveisComponent,
   ],
   templateUrl: './modelo-certificado-editor.html',
   styleUrls: ['../emails/modelo-email-editor.scss', './modelo-certificado-editor.scss'],
@@ -291,6 +295,21 @@ export class ModeloCertificadoEditor {
       });
   }
 
+  /** Textos com variaveis que o servidor confere ao salvar (HTML, verso e os campos de texto do visual). */
+  protected textosComVariaveis(): string[] {
+    const v = this.form.getRawValue();
+    const comFundo = v.tipo === 'IMAGEM_FUNDO';
+    return [
+      comFundo ? '' : v.htmlConteudo,
+      v.versoHtml,
+      ...(comFundo
+        ? this.campos()
+            .filter((c) => c.tipo === 'TEXTO')
+            .map((c) => c.conteudo ?? '')
+        : []),
+    ];
+  }
+
   protected salvar(): void {
     const v = this.form.getRawValue();
     const semHtml = v.tipo === 'HTML' && !v.htmlConteudo.trim();
@@ -301,6 +320,11 @@ export class ModeloCertificadoEditor {
     }
     if (v.tipo === 'IMAGEM_FUNDO' && !this.fundoId()) {
       this.notificacao.aviso('Envie a imagem de fundo do certificado.');
+      return;
+    }
+    const problema = conferirVariaveis(this.textosComVariaveis(), this.variaveis());
+    if (problema) {
+      this.notificacao.erro(problema + ' Corrija antes de salvar.');
       return;
     }
     this.salvando.set(true);

@@ -1,7 +1,8 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
 import {
   CertificadoParticipante,
   CertificadoResumo,
@@ -26,7 +27,7 @@ const SILENCIOSO = () => new HttpContext().set(SEM_AVISO_DE_ERRO, true);
 export class CertificadosService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
-  private variaveis$?: Observable<VariavelEmail[]>;
+  private readonly registro = inject(VariaveisService);
 
   // modelos
   modelos(): Observable<ModeloCertificado[]> {
@@ -47,11 +48,9 @@ export class CertificadosService {
     return this.http.delete<void>(`${this.api}/modelos-certificado/${id}`);
   }
 
+  /** Variaveis dos certificados (registro central, contexto CERTIFICADO). */
   variaveis(): Observable<VariavelEmail[]> {
-    this.variaveis$ ??= this.http
-      .get<VariavelEmail[]>(`${this.api}/modelos-certificado/variaveis`)
-      .pipe(shareReplay(1));
-    return this.variaveis$;
+    return this.registro.lista('CERTIFICADO');
   }
 
   /** Envia a imagem de fundo (PNG, JPG ou PDF de uma pagina). */
