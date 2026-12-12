@@ -10,6 +10,7 @@ import {
   EmailAutomatico,
   EmailEventoTemplate,
   ModeloEmailEvento,
+  RelatorioMigracao,
   EmailEventoTemplateRequest,
   EmailMensagem,
   EmailsAutomaticosEvento,
@@ -32,6 +33,16 @@ export class EmailsService {
 
   modelos(): Observable<ModeloEmail[]> {
     return this.http.get<ModeloEmail[]>(`${this.api}/modelos-email`);
+  }
+
+  /** Relatório da migração dos modelos antigos para os templates, sem gravar nada. */
+  simularMigracao(): Observable<RelatorioMigracao> {
+    return this.http.get<RelatorioMigracao>(`${this.api}/modelos-email/migracao`);
+  }
+
+  /** Migra os modelos antigos (pode rodar de novo: não duplica). */
+  migrar(): Observable<RelatorioMigracao> {
+    return this.http.post<RelatorioMigracao>(`${this.api}/modelos-email/migracao`, {});
   }
 
   modelo(id: number): Observable<ModeloEmail> {

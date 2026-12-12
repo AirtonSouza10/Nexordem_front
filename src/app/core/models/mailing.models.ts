@@ -1,3 +1,4 @@
+import type { FinalidadeEmailEvento } from './emails.models';
 // Mailing (campanhas de e-mail institucionais): contatos, categorias e supressao.
 
 export type StatusContato = 'ATIVO' | 'DESCADASTRADO' | 'BOUNCE' | 'INVALIDO';
@@ -403,7 +404,17 @@ export interface TemplateResumo {
   thumbnailUrl: string | null;
   podeEditar: boolean;
   atualizadoEm: string;
+  /** MAILING (campanhas) ou dos eventos (automáticos e divulgação). */
+  escopo?: EscopoTemplate;
+  /** E-mail do evento a que o template serve. */
+  finalidade?: FinalidadeEmailEvento | null;
+  /** Personalizado de um evento. */
+  eventoId?: number | null;
+  /** Padrão da finalidade na unidade (ou no sistema). */
+  padrao?: boolean;
 }
+
+export type EscopoTemplate = 'MAILING' | 'EVENTO_TRANSACIONAL' | 'EVENTO_DIVULGACAO';
 
 export interface TemplateMailing extends TemplateResumo {
   assunto: string | null;
@@ -426,6 +437,9 @@ export interface TemplateRequest {
   conteudoJson?: unknown | null;
   mjml?: string | null;
   html: string;
+  escopo?: EscopoTemplate;
+  finalidade?: FinalidadeEmailEvento | null;
+  padrao?: boolean;
 }
 
 export interface TemplateVersao {

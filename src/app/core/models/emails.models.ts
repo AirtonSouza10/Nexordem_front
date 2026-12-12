@@ -60,6 +60,49 @@ export interface ModeloEmail {
   /** Montado no editor visual do mailing (o corpo e um documento completo). */
   visual: boolean;
   atualizadoEm: string;
+  /** Migrado para os templates: fica só para consulta. */
+  migradoEm: string | null;
+  /** Template que substituiu o modelo (null quando o de fábrica ocupou o lugar). */
+  templateId: number | null;
+}
+
+// ------------------------------ migracao dos modelos antigos ------------------------------
+
+export type AcaoMigracao = 'MIGRAR' | 'SUBSTITUIDO_PELA_FABRICA' | 'JA_MIGRADO';
+
+export interface ItemMigracao {
+  modeloId: number;
+  nome: string;
+  unidadeId: number | null;
+  unidadeNome: string | null;
+  finalidadeAntiga: FinalidadeEmail;
+  /** E-mails do evento que o template cobre. */
+  finalidades: FinalidadeEmailEvento[];
+  escopo: 'EVENTO_TRANSACIONAL' | 'EVENTO_DIVULGACAO' | null;
+  visual: boolean;
+  ativo: boolean;
+  acao: AcaoMigracao;
+  /** Vira o padrão da unidade (ou do sistema). */
+  padrao: boolean;
+  /** Sai com o mesmo texto, imagens e links com dados de exemplo. */
+  identico: boolean;
+  diferencas: string[];
+  variaveisDesconhecidas: string[];
+  templateIds: number[];
+  observacao: string | null;
+}
+
+export interface RelatorioMigracao {
+  simulacao: boolean;
+  geradoEm: string;
+  total: number;
+  aMigrar: number;
+  migrados: number;
+  substituidosPelaFabrica: number;
+  jaMigrados: number;
+  comDiferencas: number;
+  comVariaveisDesconhecidas: number;
+  itens: ItemMigracao[];
 }
 
 /** Estado do editor visual de um modelo de evento. */
@@ -120,6 +163,22 @@ export type FinalidadeEmailEvento =
   | 'CERTIFICADO_DISPONIVEL'
   | 'COMUNICADO_PARTICIPANTES'
   | 'CONVITE_PALESTRANTE';
+
+/** Nome de cada e-mail do evento (o mesmo do servidor). */
+export const ROTULO_FINALIDADE_EVENTO: Record<FinalidadeEmailEvento, string> = {
+  INSCRICAO_RECEBIDA: 'Inscrição recebida',
+  PENDENTE_PAGAMENTO: 'Pagamento pendente',
+  CONFIRMACAO_INSCRICAO: 'Inscrição confirmada',
+  PAGAMENTO_CONFIRMADO: 'Pagamento confirmado',
+  LEMBRETE: 'Lembrete',
+  LISTA_ESPERA: 'Lista de espera',
+  VAGA_LIBERADA: 'Vaga liberada',
+  CANCELAMENTO_INSCRICAO: 'Inscrição cancelada',
+  CANCELAMENTO_EVENTO: 'Evento cancelado',
+  CERTIFICADO_DISPONIVEL: 'Certificado disponível',
+  COMUNICADO_PARTICIPANTES: 'Comunicado aos participantes',
+  CONVITE_PALESTRANTE: 'Convite para palestrante',
+};
 
 /** De onde vem o template: do evento, padrão da unidade, padrão do sistema ou modelo antigo. */
 export type OrigemTemplateEmail = 'EVENTO' | 'UNIDADE' | 'SISTEMA' | 'LEGADO';

@@ -106,6 +106,27 @@ export function rodapeTransacionalMjml(): string {
 </mj-section>`;
 }
 
+/** Rodape dos comunicados do evento (campanhas): aviso e link de descadastro, obrigatorio em todo comunicado. */
+export function rodapeDivulgacaoMjml(): string {
+  const link = `color:${MARCA.secundario};text-decoration:underline;`;
+  return `<mj-section css-class="${CLASSE_RODAPE}" background-color="${MARCA.fundo}" padding="16px 0 28px">
+  <mj-column>
+    <mj-text align="center" font-family="${aspas(MARCA.fonte)}" font-size="12px" line-height="1.6" color="${MARCA.secundario}">
+      <strong style="color:${MARCA.navy};">{{unidade.nome}}</strong><br>
+      Você recebeu este comunicado porque participa de um evento da {{unidade.nome}}.<br>
+      <a href="{{link.descadastro}}" style="${link}">Não quero mais receber comunicados</a>
+    </mj-text>
+  </mj-column>
+</mj-section>`;
+}
+
+/** Documento em branco de um comunicado do evento: saudação do participante e rodapé com descadastro. */
+export function documentoInicialDivulgacao(): string {
+  return documentoInicial()
+    .replaceAll('{{contato.primeiroNome', '{{participante.primeiroNome')
+    .replace(rodapeMjml(), rodapeDivulgacaoMjml());
+}
+
 /**
  * "Exibir só se...": o bloco só aparece no e-mail quando a variável tem valor. Vira a classe nx-se-<variavel>
  * (ponto trocado por "__"), que o servidor confere no envio.

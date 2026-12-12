@@ -10,6 +10,8 @@ import {
   CONDICOES_EVENTO,
   condicaoDasClasses,
   cssCondicoes,
+  documentoInicialDivulgacao,
+  rodapeDivulgacaoMjml,
   rodapeTransacionalMjml,
   CLASSE_RODAPE,
   documentoInicial,
@@ -129,5 +131,15 @@ describe('editor de e-mail: configuracao', () => {
     const r = rodapeTransacionalMjml();
     expect(r).toContain(CLASSE_RODAPE);
     expect(r).not.toContain('link.descadastro');
+  });
+
+  it('comunicado do evento: rodape com descadastro e documento em branco com o participante', () => {
+    expect(rodapeDivulgacaoMjml()).toContain('{{link.descadastro}}');
+    expect(rodapeDivulgacaoMjml()).toContain(CLASSE_RODAPE);
+    const doc = documentoInicialDivulgacao();
+    expect(doc).toContain('{{link.descadastro}}');
+    expect(doc).not.toContain('contato.');
+    expect(doc).not.toContain('link.preferencias');
+    expect(doc).toContain('{{participante.primeiroNome');
   });
 });

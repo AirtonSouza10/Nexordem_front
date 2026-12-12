@@ -30,6 +30,7 @@ import {
   StatusCampanha,
   StatusEnvioCampanha,
   CategoriaTemplate,
+  EscopoTemplate,
   TemplateMailing,
   TemplateRequest,
   TemplateResumo,
@@ -314,10 +315,22 @@ export class MailingService {
     unidadeId: number,
     categoria?: CategoriaTemplate | null,
     arquivados = false,
+    escopo?: EscopoTemplate | null,
   ): Observable<TemplateResumo[]> {
     return this.http.get<TemplateResumo[]>(`${this.url}/templates`, {
-      params: montarParams({ unidadeId, categoria, arquivados }),
+      params: montarParams({ unidadeId, categoria, arquivados, escopo }),
     });
+  }
+
+  /** Marca (ou desmarca) o template de evento como o padrão da finalidade no nível dele. */
+  padraoTemplate(id: number, padrao: boolean): Observable<TemplateResumo> {
+    return this.http.put<TemplateResumo>(
+      `${this.url}/templates/${id}/padrao`,
+      {},
+      {
+        params: montarParams({ padrao }),
+      },
+    );
   }
 
   template(id: number): Observable<TemplateMailing> {

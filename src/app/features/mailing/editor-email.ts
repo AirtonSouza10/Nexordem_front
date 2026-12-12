@@ -166,7 +166,10 @@ const ESPERA_SALVAR_MS = 1500;
                 }
               </span>
             } @else if (emTemplate) {
-              <span class="nome">Template · {{ templateAtual()?.nome ?? 'novo' }}</span>
+              <span class="nome"
+                >{{ emTemplateEvento ? 'E-mail de evento' : 'Template' }} ·
+                {{ templateAtual()?.nome ?? 'novo' }}</span
+              >
               <span class="status" aria-live="polite">
                 @if (templateAtual(); as t) {
                   Versão {{ t.versao }} ·
@@ -417,7 +420,7 @@ const ESPERA_SALVAR_MS = 1500;
           [toleradas]="toleradas()"
           [assinaturas]="assinaturas()"
           [marca]="marca()"
-          [modoEvento]="emModelo || emEvento"
+          [modoEvento]="emModelo || emEvento || emTemplateEvento"
           (pronto)="aoFicarPronto()"
           (alterado)="agendarSalvar()"
           (desconhecidas)="desconhecidasCorpo.set($event)"
@@ -616,10 +619,15 @@ export class EditorEmail implements OnDestroy {
         ? ['/eventos', this.eventoId()]
         : this.emCampanha
           ? ['/mailing/campanhas', this.campanhaId()]
-          : ['/mailing/templates'],
+          : this.emTemplateEvento
+            ? ['/modelos-email']
+            : ['/mailing/templates'],
   );
   /** Editando um template (novo ou existente) em vez do rascunho. */
   protected readonly emTemplate = this.router.url.startsWith('/mailing/templates/');
+  /** Template de e-mail de evento (automático ou de divulgação), aberto pela galeria dos modelos de e-mail. */
+  protected readonly emTemplateEvento =
+    this.emTemplate && /[?&]evento=1(&|$)/.test(this.router.url);
   protected readonly templateAtual = signal<TemplateMailing | null>(null);
   protected readonly alteradoSemSalvar = signal(false);
   protected readonly salvandoTemplate = signal(false);
@@ -1125,7 +1133,7 @@ export class EditorEmail implements OnDestroy {
     if (this.variaveis().length || !id) return;
     // registro central: e-mails dos eventos ou do mailing (com os campos extras dos contatos da unidade)
     const c = await firstValueFrom(
-      this.emModelo || this.emEvento
+      this.emModelo || this.emEvento || this.emTemplateEvento
         ? this.registro.contexto('EVENTO_INSCRICAO')
         : this.registro.contexto('MAILING_CONTATO', id),
     );
@@ -1213,6 +1221,7 @@ export class EditorEmail implements OnDestroy {
     unidadeId: number | null,
   ): TemplateRequest | null {
     const ed = this.editor();
+    const atual = this.templateAtual();
     const html = this.compilar();
     if (!ed || !html) return null;
     return {
@@ -1226,6 +1235,10 @@ export class EditorEmail implements OnDestroy {
       conteudoJson: ed.getJson(),
       mjml: null,
       html,
+      // template de evento: continua no mesmo escopo, finalidade e padrao
+      escopo: atual?.escopo,
+      finalidade: atual?.finalidade ?? null,
+      padrao: atual?.padrao ?? false,
     };
   }
 

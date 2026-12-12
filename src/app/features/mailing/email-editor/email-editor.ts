@@ -25,6 +25,7 @@ import {
   condicaoDasClasses,
   cssCondicoes,
   PREFIXO_CONDICAO,
+  rodapeDivulgacaoMjml,
   rodapeTransacionalMjml,
   CLASSE_ASSINATURA,
   CLASSE_EDITAVEL,
@@ -168,6 +169,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   readonly marca = input<MarcaUnidade | null>(null);
   /** E-mails dos eventos: blocos de evento, "Exibir só se..." e rodapé transacional (sem descadastro). */
   readonly modoEvento = input(false);
+  /** Comunicado do evento (campanha): o rodapé leva o link de descadastro em vez do aviso transacional. */
+  readonly rodapeDescadastro = input(false);
 
   /** O editor terminou de carregar (load ja pode ser chamado). */
   readonly pronto = output<void>();
@@ -557,7 +560,12 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     const extras = { marca: this.marca(), assinatura: assinaturaPadrao(this.assinaturas()) };
     const evento = this.modoEvento();
     const lista = blocos(imagemExemplo(), this.estiloBlocos, extras).map((b) =>
-      evento && b.id === 'nx-rodape' ? { ...b, conteudo: rodapeTransacionalMjml() } : b,
+      evento && b.id === 'nx-rodape'
+        ? {
+            ...b,
+            conteudo: this.rodapeDescadastro() ? rodapeDivulgacaoMjml() : rodapeTransacionalMjml(),
+          }
+        : b,
     );
     if (evento) lista.unshift(...blocosEvento(this.estiloBlocos));
     for (const b of lista) {
@@ -682,7 +690,12 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       ? `<button type="button" data-v="{{inscricao.linkConsulta}}">Minha inscrição</button>
             <button type="button" data-v="{{evento.link}}">Página do evento</button>
             <button type="button" data-v="{{evento.linkTransmissao}}">Transmissão</button>
-            <button type="button" data-v="{{evento.linkAgenda}}">Agenda</button>`
+            <button type="button" data-v="{{evento.linkAgenda}}">Agenda</button>${
+              this.rodapeDescadastro()
+                ? `
+            <button type="button" data-v="{{link.descadastro}}">Descadastro</button>`
+                : ''
+            }`
       : `<button type="button" data-v="{{link.descadastro}}">Descadastro</button>
             <button type="button" data-v="{{link.preferencias}}">Preferências</button>
             <button type="button" data-v="{{link.verNoNavegador}}">Ver no navegador</button>`;
