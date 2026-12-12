@@ -62,6 +62,7 @@ import { PainelCamadas } from './painel-camadas';
 import { PainelPropriedades } from './painel-propriedades';
 import { DadosPreviaPdf, PreviaPdfDialog } from './previa-pdf-dialog';
 import { RecursosEditor } from './recursos-editor';
+import { DadosVersoes, VersoesDialog } from '../galeria/versoes-dialog';
 
 type DestinoImagem = 'novo' | 'elemento' | 'fundo';
 
@@ -146,6 +147,8 @@ export class EditorCertificado implements OnInit {
   protected readonly categoria = signal<CategoriaCertificado>('PARTICIPACAO');
   protected readonly modoEdicao = signal<ModoEdicaoCertificado>('LIVRE');
   protected readonly podeEditar = computed(() => this.template()?.podeEditar ?? true);
+  /** Personalizacao de um modelo "so conteudo": layout travado, so os textos editaveis mudam. */
+  protected readonly soConteudo = computed(() => !!this.template()?.layoutTravado);
   protected readonly unidadeNome = computed(
     () =>
       this.unidadeAtual.unidades().find((u) => u.id === this.unidadeId())?.nome ??
@@ -218,7 +221,7 @@ export class EditorCertificado implements OnInit {
     this.estado.design().paginas.flatMap((p, i) =>
       p.elementos
         .filter((e): e is Extract<ElementoCertificado, { tipo: 'texto' }> => e.tipo === 'texto')
-        .filter((e) => this.modoEdicao() === 'LIVRE' || e.editavel)
+        .filter((e) => !this.soConteudo() || e.editavel)
         .map((e) => ({ pagina: i, e })),
     ),
   );
@@ -560,6 +563,37 @@ export class EditorCertificado implements OnInit {
         this.notificacao.sucesso(`Modelo salvo (versão ${r.versaoAtual}).`);
         if (!t)
           void this.router.navigate(['/modelos-certificado/visual', r.id], { replaceUrl: true });
+      },
+      error: () => this.salvando.set(false),
+    });
+  }
+
+  protected abrirVersoes(): void {
+    const t = this.template();
+    if (!t) return;
+    const data: DadosVersoes = {
+      template: t,
+      avisoRestaurar: this.alterado()
+        ? 'As alterações não salvas no editor serão descartadas ao restaurar.'
+        : undefined,
+    };
+    this.dialog
+      .open(VersoesDialog, { data, width: '1000px', maxWidth: '96vw', autoFocus: false })
+      .afterClosed()
+      .subscribe((r?: CertificadoTemplate) => r && this.aplicarTemplate(r));
+  }
+
+  protected duplicarParaEditar(): void {
+    const t = this.template();
+    if (!t || this.salvando()) return;
+    const unidadeId = t.fabrica ? this.unidadeAtual.id() : t.unidadeId;
+    this.salvando.set(true);
+    this.api.duplicar(t.id, { nome: null, unidadeId }).subscribe({
+      next: (r) => {
+        this.salvando.set(false);
+        this.notificacao.sucesso(`Cópia criada: "${r.nome}". Agora é só editar.`);
+        void this.router.navigate(['/modelos-certificado/visual', r.id], { replaceUrl: true });
+        this.aplicarTemplate(r);
       },
       error: () => this.salvando.set(false),
     });

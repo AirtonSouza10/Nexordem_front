@@ -172,3 +172,15 @@
   min-width: 0;
   font-size: 0.82rem;
 }
+.faixa {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nx-space-2) var(--nx-space-3);
+  padding: var(--nx-space-2) var(--nx-space-4);
+  background: color-mix(in srgb, var(--nx-warning) 14%, var(--nx-surface));
+  border-bottom: 1px solid var(--nx-border);
+  span {
+    flex: 1 1 280px;
+  }
+}

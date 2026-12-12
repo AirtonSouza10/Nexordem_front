@@ -30,7 +30,16 @@ export interface CertificadoTemplate {
   versaoAtual: number;
   atualizadoEm: string;
   podeEditar: boolean;
+  /** Personalizacao de evento de um modelo "so conteudo": so os textos editaveis mudam. */
+  layoutTravado: boolean;
+  origemId: number | null;
   design: DesignCertificado | null;
+}
+
+export interface VersaoTemplate {
+  versao: number;
+  criadoEm: string;
+  criadoPor: number | null;
 }
 
 export interface CertificadoTemplateRequest {
@@ -88,6 +97,47 @@ export class EditorCertificadoService {
 
   salvar(id: number, dados: CertificadoTemplateRequest): Observable<CertificadoTemplate> {
     return this.http.put<CertificadoTemplate>(`${this.templates}/${id}`, dados);
+  }
+
+  versoes(id: number): Observable<VersaoTemplate[]> {
+    return this.http.get<VersaoTemplate[]>(`${this.templates}/${id}/versoes`);
+  }
+
+  versao(id: number, versao: number): Observable<DesignCertificado> {
+    return this.http.get<DesignCertificado>(`${this.templates}/${id}/versoes/${versao}`);
+  }
+
+  restaurar(id: number, versao: number): Observable<CertificadoTemplate> {
+    return this.http.post<CertificadoTemplate>(
+      `${this.templates}/${id}/versoes/${versao}/restaurar`,
+      {},
+    );
+  }
+
+  duplicar(
+    id: number,
+    dados: { nome?: string | null; unidadeId: number | null },
+  ): Observable<CertificadoTemplate> {
+    return this.http.post<CertificadoTemplate>(`${this.templates}/${id}/duplicar`, dados);
+  }
+
+  ativar(id: number, ativo: boolean): Observable<CertificadoTemplate> {
+    return this.http.post<CertificadoTemplate>(
+      `${this.templates}/${id}/${ativo ? 'ativar' : 'desativar'}`,
+      {},
+    );
+  }
+
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.templates}/${id}`);
+  }
+
+  /** Primeira pagina do PDF em JPEG (o navegador guarda por um dia; a versao entra na URL). */
+  miniatura(t: Pick<CertificadoTemplate, 'id' | 'versaoAtual'>): Observable<Blob> {
+    return this.http.get(`${this.templates}/${t.id}/miniatura`, {
+      params: { v: t.versaoAtual },
+      responseType: 'blob',
+    });
   }
 
   exemplo(nome: 'classico' | 'em-branco' | 'em-branco-retrato'): Observable<DesignCertificado> {

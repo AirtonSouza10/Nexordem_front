@@ -75,6 +75,17 @@
       <mat-icon>keyboard</mat-icon>
     </button>
   }
+  @if (template()) {
+    <button
+      mat-icon-button
+      type="button"
+      (click)="abrirVersoes()"
+      matTooltip="Versões"
+      aria-label="Versões do modelo"
+    >
+      <mat-icon>history</mat-icon>
+    </button>
+  }
   <button mat-stroked-button type="button" (click)="previaPdf()">
     <mat-icon>picture_as_pdf</mat-icon> Prévia em PDF
   </button>
@@ -98,6 +109,31 @@
 
 @if (carregando() || salvando()) {
   <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+}
+@if (template(); as t) {
+  @if (!t.podeEditar) {
+    <div class="faixa" role="status">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <span>
+        @if (t.fabrica) {
+          Este é um modelo do sistema e não muda. Duplique para ter uma cópia editável.
+        } @else {
+          Você pode ver este modelo, mas não alterá-lo. Duplique para ter uma cópia editável.
+        }
+      </span>
+      <button mat-flat-button type="button" (click)="duplicarParaEditar()" [disabled]="salvando()">
+        <mat-icon>content_copy</mat-icon> Duplicar para editar
+      </button>
+    </div>
+  } @else if (soConteudo()) {
+    <div class="faixa" role="status">
+      <mat-icon aria-hidden="true">text_fields</mat-icon>
+      <span
+        >O layout deste modelo é travado pela unidade: dá para trocar só os textos marcados como
+        editáveis.</span
+      >
+    </div>
+  }
 }
 
 @if (!carregando()) {
@@ -297,7 +333,7 @@
           animationDuration="0ms"
         >
           <mat-tab label="Adicionar">
-            @if (podeEditar() && modoEdicao() === 'LIVRE') {
+            @if (podeEditar() && !soConteudo()) {
               <div class="adicionar">
                 @for (g of grupos; track g) {
                   <h3>{{ g }}</h3>
@@ -457,7 +493,7 @@
             [paleta]="paleta()"
             [variaveis]="variaveis()"
             [molduras]="molduras()"
-            [soConteudo]="modoEdicao() === 'CONTEUDO_APENAS'"
+            [soConteudo]="soConteudo()"
             (escolherImagem)="escolherImagem($event)"
             (enviarPdfFundo)="enviarPdfFundo()"
             (enviarFonte)="abrirFontes()"
