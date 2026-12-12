@@ -11,10 +11,17 @@ export interface DesignCertificado {
   versao: number;
   pagina: { largura: number; altura: number; orientacao: Orientacao };
   paginas: PaginaCertificado[];
+  /**
+   * Fontes enviadas pela unidade usadas no design. Preenchido pelo backend ao resolver (o editor guarda so o nome
+   * da familia no texto); cada arquivo e uma referencia "fonte:<id>".
+   */
+  fontes?: FonteCertificado[];
 }
 
 export interface PaginaCertificado {
   id: string;
+  /** Nome mostrado nas abas do editor (Frente, Verso). */
+  nome?: string;
   fundo: FundoPagina;
   elementos: ElementoCertificado[];
 }
@@ -26,8 +33,17 @@ export type FundoPagina =
   /** PDF enviado: no PDF final entra como vetor (PDFBox); no editor aparece a imagem `previa`. */
   | { tipo: 'pdf'; arquivo: string; previa?: string };
 
+/** "Exibir so se...": avaliada no backend com os dados do certificado. */
+export interface RegraElemento {
+  variavel: string;
+  operador: 'preenchido' | 'vazio' | 'igual' | 'diferente' | 'contem';
+  valor?: string;
+}
+
 interface ElementoBase {
   id: string;
+  /** Nome na lista de camadas. */
+  nome?: string;
   x: number;
   y: number;
   largura: number;
@@ -35,26 +51,37 @@ interface ElementoBase {
   rotacao?: number;
   opacidade?: number;
   oculto?: boolean;
-  /** So aparece se a variavel tiver valor (resolvido no backend antes de desenhar). */
+  /** So no editor: nao move nem redimensiona. */
+  travado?: boolean;
+  /** Modo conteudo: quem configura o evento pode trocar o texto deste elemento. */
+  editavel?: boolean;
+  /** So aparece se a variavel tiver valor (forma curta de `regra` com "preenchido"). */
   condicao?: string;
+  regra?: RegraElemento;
 }
 
-export interface PropsTexto {
-  /** Texto com variaveis ({{participante.nome}}); quebras de linha com \n. */
-  texto: string;
+export interface EstiloTexto {
   fonte: string;
   tamanho: number;
   peso?: number;
   italico?: boolean;
   cor?: string;
   alinhamento?: 'esquerda' | 'centro' | 'direita' | 'justificado';
-  vertical?: 'topo' | 'meio' | 'base';
   entrelinha?: number;
   /** Espaco entre letras, em em. */
   espacamento?: number;
   /** Espaco extra entre palavras, em em (fontes manuscritas tem espaco estreito). */
   espacoPalavras?: number;
   maiusculas?: boolean;
+}
+
+export interface PropsTexto extends EstiloTexto {
+  /**
+   * Texto com variaveis ({{participante.nome}}) e marcacao simples: <b>, <i>, <u> e quebras de linha. Qualquer
+   * outra marcacao e descartada no desenho e no backend.
+   */
+  texto: string;
+  vertical?: 'topo' | 'meio' | 'base';
   /** reduzir: diminui a fonte ate caber na caixa (nomes longos), sem passar de `tamanhoMinimo`. */
   ajuste?: 'nenhum' | 'reduzir';
   tamanhoMinimo?: number;
@@ -83,11 +110,65 @@ export interface PropsQrCode {
   cor?: string;
 }
 
+/** Assinatura configurada no evento (1 = primeira). O backend preenche nome, cargo e imagem. */
+export interface PropsAssinatura extends EstiloTexto {
+  indice: number;
+  mostrarImagem?: boolean;
+  mostrarCargo?: boolean;
+  corLinha?: string;
+  nome?: string;
+  cargo?: string;
+  imagem?: string;
+}
+
+export interface ItemAssinatura {
+  nome: string;
+  cargo?: string;
+  imagem?: string;
+}
+
+/** Todas as assinaturas do evento lado a lado. O backend preenche `itens`. */
+export interface PropsAssinaturas extends EstiloTexto {
+  mostrarImagem?: boolean;
+  mostrarCargo?: boolean;
+  corLinha?: string;
+  itens?: ItemAssinatura[];
+}
+
+/** Logotipo cadastrado: unidade.logo, unidade.simbolo, sistema.logo, parceiro:ID ou evento.parceiros (todos). */
+export interface PropsLogotipo {
+  chave: string;
+  ajuste?: 'conter' | 'cobrir';
+  /** Preenchido pelo backend em evento.parceiros: uma referencia por parceiro. */
+  itens?: string[];
+}
+
+/** Moldura decorativa pronta (SVG do sistema), na cor escolhida. */
+export interface PropsMoldura {
+  chave: string;
+  cor: string;
+}
+
+/** Programacao do evento (atividades, datas e carga), em geral no verso. O backend preenche `linhas`. */
+export interface PropsProgramacao extends EstiloTexto {
+  corCabecalho?: string;
+  corTextoCabecalho?: string;
+  corLinhas?: string;
+  linhas?: string[][];
+}
+
 export type ElementoCertificado =
   | (ElementoBase & { tipo: 'texto'; props: PropsTexto })
   | (ElementoBase & { tipo: 'imagem'; props: PropsImagem })
   | (ElementoBase & { tipo: 'forma'; props: PropsForma })
-  | (ElementoBase & { tipo: 'qrcode'; props: PropsQrCode });
+  | (ElementoBase & { tipo: 'qrcode'; props: PropsQrCode })
+  | (ElementoBase & { tipo: 'assinatura'; props: PropsAssinatura })
+  | (ElementoBase & { tipo: 'assinaturas'; props: PropsAssinaturas })
+  | (ElementoBase & { tipo: 'logotipo'; props: PropsLogotipo })
+  | (ElementoBase & { tipo: 'moldura'; props: PropsMoldura })
+  | (ElementoBase & { tipo: 'programacao'; props: PropsProgramacao });
+
+export type TipoElemento = ElementoCertificado['tipo'];
 
 /**
  * Fontes embutidas (servidas pelo backend em /publico/certificados/fontes). Licenca SIL OFL. Arquivos estaticos por
@@ -96,6 +177,7 @@ export type ElementoCertificado =
 export interface FonteCertificado {
   familia: string;
   generica: 'serif' | 'sans-serif' | 'cursive';
+  /** arquivo: nome na pasta das fontes embutidas; ou referencia "fonte:<id>" (fonte enviada pela unidade). */
   arquivos: { arquivo: string; peso: string; estilo: 'normal' | 'italic' }[];
 }
 

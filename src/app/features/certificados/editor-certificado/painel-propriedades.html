@@ -1,0 +1,851 @@
+@if (!sel().length) {
+  <!-- Pagina -->
+  <section aria-labelledby="tit-pagina">
+    <h3 id="tit-pagina">Página</h3>
+    @if (!soConteudo()) {
+      <div class="campo">
+        <span class="rotulo">Orientação</span>
+        <mat-button-toggle-group
+          [value]="orientacao()"
+          (change)="$event.value !== orientacao() && estado().trocarOrientacao()"
+          aria-label="Orientação"
+          hideSingleSelectionIndicator
+        >
+          <mat-button-toggle value="PAISAGEM"
+            ><mat-icon>crop_landscape</mat-icon> Paisagem</mat-button-toggle
+          >
+          <mat-button-toggle value="RETRATO"
+            ><mat-icon>crop_portrait</mat-icon> Retrato</mat-button-toggle
+          >
+        </mat-button-toggle-group>
+      </div>
+
+      <div class="campo">
+        <span class="rotulo">Fundo</span>
+        <mat-button-toggle-group
+          [value]="fundo().tipo"
+          (change)="tipoFundo($event.value)"
+          aria-label="Tipo de fundo"
+          hideSingleSelectionIndicator
+          class="quatro"
+        >
+          <mat-button-toggle value="cor">Cor</mat-button-toggle>
+          <mat-button-toggle value="degrade">Degradê</mat-button-toggle>
+          <mat-button-toggle value="imagem">Imagem</mat-button-toggle>
+          <mat-button-toggle value="pdf">PDF</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+      @switch (fundo().tipo) {
+        @case ('cor') {
+          <app-seletor-cor
+            rotulo="Cor do fundo"
+            [valor]="$any(fundo()).cor"
+            [paleta]="paleta()"
+            (mudou)="campoFundo('cor', $event ?? '#ffffff')"
+          />
+        }
+        @case ('degrade') {
+          <app-seletor-cor
+            rotulo="Cor inicial"
+            [valor]="$any(fundo()).de"
+            [paleta]="paleta()"
+            (mudou)="campoFundo('de', $event ?? '#ffffff')"
+          />
+          <app-seletor-cor
+            rotulo="Cor final"
+            [valor]="$any(fundo()).para"
+            [paleta]="paleta()"
+            (mudou)="campoFundo('para', $event ?? '#ffffff')"
+          />
+          <label class="campo">
+            <span class="rotulo">Ângulo ({{ $any(fundo()).angulo }}°)</span>
+            <input
+              type="range"
+              min="0"
+              max="360"
+              step="5"
+              [value]="$any(fundo()).angulo"
+              (input)="numeroFundo('angulo', $any($event.target).value, 0, 360)"
+            />
+          </label>
+        }
+        @case ('imagem') {
+          <div class="linha-botoes">
+            <button mat-stroked-button type="button" (click)="escolherImagem.emit('fundo')">
+              <mat-icon>image</mat-icon> Trocar imagem
+            </button>
+          </div>
+          <div class="campo">
+            <span class="rotulo">Ajuste</span>
+            <mat-button-toggle-group
+              [value]="$any(fundo()).ajuste"
+              (change)="campoFundo('ajuste', $event.value)"
+              aria-label="Ajuste da imagem de fundo"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="cobrir">Cobrir a página</mat-button-toggle>
+              <mat-button-toggle value="conter">Inteira</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          <label class="campo">
+            <span class="rotulo"
+              >Opacidade ({{ (($any(fundo()).opacidade ?? 1) * 100).toFixed(0) }}%)</span
+            >
+            <input
+              type="range"
+              min="0.05"
+              max="1"
+              step="0.05"
+              [value]="$any(fundo()).opacidade ?? 1"
+              (input)="numeroFundo('opacidade', $any($event.target).value, 0.05, 1)"
+            />
+          </label>
+        }
+        @case ('pdf') {
+          <p class="ajuda">
+            O PDF entra como vetor no certificado final (nítido na impressão). No editor aparece uma
+            imagem da primeira página.
+          </p>
+          <button mat-stroked-button type="button" (click)="enviarPdfFundo.emit()">
+            <mat-icon>upload_file</mat-icon> Trocar PDF
+          </button>
+        }
+      }
+
+      <div class="campo">
+        <span class="rotulo">Verso</span>
+        @if (paginas() < 2) {
+          <button mat-stroked-button type="button" (click)="estado().adicionarVerso()">
+            <mat-icon>flip</mat-icon> Adicionar verso
+          </button>
+        } @else {
+          <button mat-stroked-button type="button" (click)="estado().removerVerso()">
+            <mat-icon>delete_outline</mat-icon> Remover verso
+          </button>
+        }
+      </div>
+    }
+    <p class="ajuda">
+      Clique num elemento para editar. Arraste no vazio para selecionar vários; Shift+clique soma à
+      seleção.
+    </p>
+  </section>
+} @else {
+  <!-- Elementos -->
+  <section aria-labelledby="tit-elemento">
+    <div class="topo">
+      <h3 id="tit-elemento">
+        @if (um(); as e) {
+          <span class="nome-el">{{ rotulo(e) }}</span>
+          @if (rotulo(e) !== rotuloTipo[e.tipo]) {
+            <small>{{ rotuloTipo[e.tipo] }}</small>
+          }
+        } @else {
+          {{ sel().length }} elementos
+        }
+      </h3>
+      @if (!soConteudo()) {
+        <span class="acoes-topo">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="estado().duplicarSelecionados()"
+            matTooltip="Duplicar (Ctrl+D)"
+            aria-label="Duplicar"
+          >
+            <mat-icon>content_copy</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="campo('travado', !e()?.travado || null, false)"
+            [matTooltip]="e()?.travado ? 'Destravar' : 'Travar posição'"
+            [attr.aria-label]="e()?.travado ? 'Destravar' : 'Travar posição'"
+            [attr.aria-pressed]="!!e()?.travado"
+          >
+            <mat-icon>{{ e()?.travado ? 'lock' : 'lock_open' }}</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="estado().excluirSelecionados()"
+            matTooltip="Excluir (Delete)"
+            aria-label="Excluir"
+            [disabled]="!!e()?.travado"
+          >
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </span>
+      }
+    </div>
+
+    @if (!soConteudo()) {
+      @if (um(); as e) {
+        <label class="campo">
+          <span class="rotulo">Nome na lista de camadas</span>
+          <input
+            class="txt"
+            [value]="e.nome ?? ''"
+            maxlength="60"
+            [placeholder]="rotuloTipo[e.tipo]"
+            (input)="campo('nome', $any($event.target).value)"
+          />
+        </label>
+        <div class="grade-2">
+          <label
+            ><span class="rotulo">X (mm)</span
+            ><input
+              type="number"
+              step="0.5"
+              [value]="e.x"
+              (change)="numero('x', $any($event.target).value, -500, 1000)"
+          /></label>
+          <label
+            ><span class="rotulo">Y (mm)</span
+            ><input
+              type="number"
+              step="0.5"
+              [value]="e.y"
+              (change)="numero('y', $any($event.target).value, -500, 1000)"
+          /></label>
+          <label
+            ><span class="rotulo">Largura</span
+            ><input
+              type="number"
+              step="0.5"
+              min="1"
+              [value]="e.largura"
+              (change)="numero('largura', $any($event.target).value, 1, 1000)"
+          /></label>
+          <label
+            ><span class="rotulo">Altura</span
+            ><input
+              type="number"
+              step="0.5"
+              min="0"
+              [value]="e.altura"
+              (change)="numero('altura', $any($event.target).value, 0, 1000)"
+          /></label>
+        </div>
+        <div class="grade-2">
+          <label
+            ><span class="rotulo">Rotação (°)</span
+            ><input
+              type="number"
+              step="1"
+              [value]="e.rotacao ?? 0"
+              (change)="numero('rotacao', $any($event.target).value, -180, 180)"
+          /></label>
+          <label
+            ><span class="rotulo">Opacidade ({{ ((e.opacidade ?? 1) * 100).toFixed(0) }}%)</span
+            ><input
+              type="range"
+              min="0.05"
+              max="1"
+              step="0.05"
+              [value]="e.opacidade ?? 1"
+              (input)="numero('opacidade', $any($event.target).value, 0.05, 1)"
+          /></label>
+        </div>
+      }
+
+      <div class="campo">
+        <span class="rotulo">{{
+          sel().length > 1 ? 'Alinhar entre si' : 'Alinhar na página'
+        }}</span>
+        <div class="icones">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('esquerda')"
+            matTooltip="À esquerda"
+            aria-label="Alinhar à esquerda"
+          >
+            <mat-icon>align_horizontal_left</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('centro-h')"
+            matTooltip="Ao centro"
+            aria-label="Centralizar na horizontal"
+          >
+            <mat-icon>align_horizontal_center</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('direita')"
+            matTooltip="À direita"
+            aria-label="Alinhar à direita"
+          >
+            <mat-icon>align_horizontal_right</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('topo')"
+            matTooltip="No topo"
+            aria-label="Alinhar no topo"
+          >
+            <mat-icon>align_vertical_top</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('meio-v')"
+            matTooltip="No meio"
+            aria-label="Centralizar na vertical"
+          >
+            <mat-icon>align_vertical_center</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="alinhar('base')"
+            matTooltip="Na base"
+            aria-label="Alinhar na base"
+          >
+            <mat-icon>align_vertical_bottom</mat-icon>
+          </button>
+          @if (sel().length > 2) {
+            <button
+              mat-icon-button
+              type="button"
+              (click)="estado().distribuir('h')"
+              matTooltip="Distribuir na horizontal"
+              aria-label="Distribuir na horizontal"
+            >
+              <mat-icon>horizontal_distribute</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="estado().distribuir('v')"
+              matTooltip="Distribuir na vertical"
+              aria-label="Distribuir na vertical"
+            >
+              <mat-icon>vertical_distribute</mat-icon>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (tipo(); as t) {
+    <section aria-label="Conteúdo">
+      @switch (t) {
+        @case ('texto') {
+          @if (um()) {
+            <div class="campo">
+              <div class="barra-texto" role="toolbar" aria-label="Formatação do texto">
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="marcar('b')"
+                  matTooltip="Negrito"
+                  aria-label="Negrito"
+                >
+                  <mat-icon>format_bold</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="marcar('i')"
+                  matTooltip="Itálico"
+                  aria-label="Itálico"
+                >
+                  <mat-icon>format_italic</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="marcar('u')"
+                  matTooltip="Sublinhado"
+                  aria-label="Sublinhado"
+                >
+                  <mat-icon>format_underlined</mat-icon>
+                </button>
+                <span class="espaco"></span>
+                <button mat-stroked-button type="button" [matMenuTriggerFor]="menuVariaveis">
+                  <mat-icon>data_object</mat-icon> Variável
+                </button>
+              </div>
+              <label class="sr-only" for="texto-elemento">Texto</label>
+              <textarea
+                #areaTexto
+                id="texto-elemento"
+                rows="4"
+                maxlength="2000"
+                [value]="s('texto')"
+                (input)="texto($any($event.target).value)"
+              ></textarea>
+              <span class="ajuda"
+                >Variáveis como {{ exemploVariavel }} são trocadas pelos dados de cada pessoa.</span
+              >
+            </div>
+            <mat-menu #menuVariaveis="matMenu" class="menu-variaveis">
+              @for (g of grupos(); track g.grupo) {
+                <div class="grupo-menu" mat-menu-item disabled>{{ g.grupo }}</div>
+                @for (v of g.lista; track v.nome) {
+                  <button mat-menu-item type="button" (click)="inserirVariavel(v.nome)">
+                    <span>{{ v.descricao }}</span>
+                    <small class="exemplo">{{ v.exemplo }}</small>
+                  </button>
+                }
+              }
+            </mat-menu>
+          }
+        }
+        @case ('imagem') {
+          @if (!soConteudo()) {
+            <button mat-stroked-button type="button" (click)="escolherImagem.emit('elemento')">
+              <mat-icon>image</mat-icon> Trocar imagem
+            </button>
+            <div class="campo">
+              <span class="rotulo">Ajuste</span>
+              <mat-button-toggle-group
+                [value]="s('ajuste', 'conter')"
+                (change)="prop('ajuste', $event.value, false)"
+                aria-label="Ajuste da imagem"
+                hideSingleSelectionIndicator
+              >
+                <mat-button-toggle value="conter">Inteira</mat-button-toggle>
+                <mat-button-toggle value="cobrir">Preencher</mat-button-toggle>
+              </mat-button-toggle-group>
+            </div>
+            <label class="campo"
+              ><span class="rotulo">Cantos arredondados (mm)</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                [value]="s('raio', '0')"
+                (change)="propNumero('raio', $any($event.target).value, 0, 100)"
+              />
+            </label>
+          }
+        }
+        @case ('forma') {
+          <app-seletor-cor
+            rotulo="Preenchimento"
+            [valor]="s('preenchimento')"
+            [paleta]="paleta()"
+            [permitirVazio]="true"
+            (mudou)="prop('preenchimento', $event)"
+          />
+          <app-seletor-cor
+            rotulo="Borda"
+            [valor]="s('borda')"
+            [paleta]="paleta()"
+            [permitirVazio]="true"
+            (mudou)="prop('borda', $event)"
+          />
+          <div class="grade-2">
+            <label
+              ><span class="rotulo">Espessura da borda (mm)</span>
+              <input
+                type="number"
+                min="0"
+                max="20"
+                step="0.1"
+                [value]="s('espessura', '0')"
+                (change)="propNumero('espessura', $any($event.target).value, 0, 20)"
+              />
+            </label>
+            @if (s('forma') === 'retangulo') {
+              <label
+                ><span class="rotulo">Cantos (mm)</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  [value]="s('raio', '0')"
+                  (change)="propNumero('raio', $any($event.target).value, 0, 100)"
+                />
+              </label>
+            }
+          </div>
+        }
+        @case ('qrcode') {
+          <div class="campo">
+            <span class="rotulo">O QR code leva para</span>
+            <mat-button-toggle-group
+              [value]="s('conteudo') === validacao ? 'validacao' : 'outro'"
+              (change)="
+                prop('conteudo', $event.value === 'validacao' ? validacao : 'https://', false)
+              "
+              aria-label="Conteúdo do QR code"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="validacao">Validação</mat-button-toggle>
+              <mat-button-toggle value="outro">Outro endereço</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          @if (s('conteudo') !== validacao) {
+            <label class="campo"
+              ><span class="rotulo">Endereço ou texto (aceita variáveis)</span>
+              <input
+                class="txt"
+                maxlength="500"
+                [value]="s('conteudo')"
+                (input)="prop('conteudo', $any($event.target).value)"
+              />
+            </label>
+          }
+          <app-seletor-cor
+            rotulo="Cor"
+            [valor]="s('cor', '#111827')"
+            [paleta]="paleta()"
+            (mudou)="prop('cor', $event ?? '#111827')"
+          />
+        }
+        @case ('assinatura') {
+          <label class="campo"
+            ><span class="rotulo">Qual assinatura do evento</span>
+            <select
+              [value]="s('indice', '1')"
+              (change)="prop('indice', +$any($event.target).value, false)"
+            >
+              @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+                <option [value]="n" [selected]="s('indice', '1') === '' + n">
+                  {{ n }}ª assinatura
+                </option>
+              }
+            </select>
+          </label>
+        }
+        @case ('logotipo') {
+          <label class="campo"
+            ><span class="rotulo">Logotipo</span>
+            <select [value]="s('chave')" (change)="prop('chave', $any($event.target).value, false)">
+              @for (l of logotipos; track l.chave) {
+                <option [value]="l.chave" [selected]="s('chave') === l.chave">
+                  {{ l.rotulo }}
+                </option>
+              }
+            </select>
+          </label>
+          <span class="ajuda"
+            >Os logotipos vêm do cadastro da unidade (Identidade visual) e dos parceiros do
+            evento.</span
+          >
+        }
+        @case ('moldura') {
+          <div class="campo">
+            <span class="rotulo">Moldura</span>
+            <div class="molduras" role="radiogroup" aria-label="Moldura">
+              @for (m of molduras(); track m.chave) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="s('chave') === m.chave"
+                  [class.ativa]="s('chave') === m.chave"
+                  (click)="prop('chave', m.chave, false)"
+                >
+                  {{ m.nome }}
+                </button>
+              }
+            </div>
+          </div>
+          <app-seletor-cor
+            rotulo="Cor da moldura"
+            [valor]="s('cor', '#b08d57')"
+            [paleta]="paleta()"
+            (mudou)="prop('cor', $event ?? '#b08d57')"
+          />
+        }
+        @case ('programacao') {
+          <app-seletor-cor
+            rotulo="Fundo do cabeçalho"
+            [valor]="s('corCabecalho', '#1f2a44')"
+            [paleta]="paleta()"
+            (mudou)="prop('corCabecalho', $event)"
+          />
+          <app-seletor-cor
+            rotulo="Texto do cabeçalho"
+            [valor]="s('corTextoCabecalho', '#ffffff')"
+            [paleta]="paleta()"
+            (mudou)="prop('corTextoCabecalho', $event)"
+          />
+          <app-seletor-cor
+            rotulo="Linhas"
+            [valor]="s('corLinhas', '#e5e7eb')"
+            [paleta]="paleta()"
+            (mudou)="prop('corLinhas', $event)"
+          />
+          <span class="ajuda"
+            >As atividades, datas e cargas vêm da programação cadastrada no evento.</span
+          >
+        }
+      }
+      @if (t === 'assinatura' || t === 'assinaturas') {
+        <mat-slide-toggle
+          [checked]="b('mostrarImagem', true)"
+          (change)="prop('mostrarImagem', $event.checked, false)"
+          >Mostrar a imagem da assinatura</mat-slide-toggle
+        >
+        <mat-slide-toggle
+          [checked]="b('mostrarCargo', true)"
+          (change)="prop('mostrarCargo', $event.checked, false)"
+          >Mostrar o cargo</mat-slide-toggle
+        >
+        <app-seletor-cor
+          rotulo="Cor da linha"
+          [valor]="s('corLinha')"
+          [paleta]="paleta()"
+          [permitirVazio]="true"
+          (mudou)="prop('corLinha', $event)"
+        />
+        <span class="ajuda"
+          >Nomes, cargos e imagens vêm das assinaturas configuradas no evento.</span
+        >
+      }
+    </section>
+
+    @if (comTexto()) {
+      <section aria-labelledby="tit-estilo">
+        <h3 id="tit-estilo">Estilo do texto</h3>
+        <div class="grade-2">
+          <label class="largo"
+            ><span class="rotulo">Fonte</span>
+            <select
+              [value]="s('fonte')"
+              (change)="
+                $any($event.target).value === '__enviar'
+                  ? enviarFonte.emit()
+                  : trocarFonte($any($event.target).value)
+              "
+            >
+              @for (f of familias(); track f.familia) {
+                <option
+                  [value]="f.familia"
+                  [selected]="s('fonte') === f.familia"
+                  [style.font-family]="f.familia"
+                >
+                  {{ f.familia }}{{ f.enviada ? ' (da unidade)' : '' }}
+                </option>
+              }
+              @if (!soConteudo()) {
+                <option value="__enviar">Enviar fonte da unidade…</option>
+              }
+            </select>
+          </label>
+          <label
+            ><span class="rotulo">Tamanho (pt)</span>
+            <input
+              type="number"
+              min="4"
+              max="300"
+              step="0.5"
+              [value]="s('tamanho', '12')"
+              (change)="propNumero('tamanho', $any($event.target).value, 4, 300)"
+            />
+          </label>
+          <label
+            ><span class="rotulo">Peso</span>
+            <select
+              [value]="s('peso', '400')"
+              (change)="prop('peso', +$any($event.target).value, false)"
+            >
+              @for (p of pesos(); track p.valor) {
+                <option [value]="p.valor" [selected]="s('peso', '400') === '' + p.valor">
+                  {{ p.rotulo }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+        <app-seletor-cor
+          rotulo="Cor do texto"
+          [valor]="s('cor', '#111827')"
+          [paleta]="paleta()"
+          (mudou)="prop('cor', $event ?? '#111827')"
+        />
+        <div class="campo">
+          <span class="rotulo">Alinhamento</span>
+          <div class="alinhamentos">
+            <mat-button-toggle-group
+              [value]="s('alinhamento', t === 'texto' ? 'esquerda' : 'centro')"
+              (change)="prop('alinhamento', $event.value, false)"
+              aria-label="Alinhamento do texto"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="esquerda" aria-label="À esquerda"
+                ><mat-icon>format_align_left</mat-icon></mat-button-toggle
+              >
+              <mat-button-toggle value="centro" aria-label="Centralizado"
+                ><mat-icon>format_align_center</mat-icon></mat-button-toggle
+              >
+              <mat-button-toggle value="direita" aria-label="À direita"
+                ><mat-icon>format_align_right</mat-icon></mat-button-toggle
+              >
+              <mat-button-toggle value="justificado" aria-label="Justificado"
+                ><mat-icon>format_align_justify</mat-icon></mat-button-toggle
+              >
+            </mat-button-toggle-group>
+            <button
+              mat-icon-button
+              type="button"
+              [class.ligado]="b('italico')"
+              [attr.aria-pressed]="b('italico')"
+              (click)="prop('italico', !b('italico') || null, false)"
+              matTooltip="Itálico (o texto todo)"
+              aria-label="Itálico no texto todo"
+            >
+              <mat-icon>format_italic</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [class.ligado]="b('maiusculas')"
+              [attr.aria-pressed]="b('maiusculas')"
+              (click)="prop('maiusculas', !b('maiusculas') || null, false)"
+              matTooltip="Tudo em maiúsculas"
+              aria-label="Tudo em maiúsculas"
+            >
+              <mat-icon>text_fields</mat-icon>
+            </button>
+          </div>
+        </div>
+        @if (t === 'texto') {
+          <div class="campo">
+            <span class="rotulo">Posição vertical na caixa</span>
+            <mat-button-toggle-group
+              [value]="s('vertical', 'topo')"
+              (change)="prop('vertical', $event.value, false)"
+              aria-label="Posição vertical"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="topo" aria-label="Topo"
+                ><mat-icon>vertical_align_top</mat-icon></mat-button-toggle
+              >
+              <mat-button-toggle value="meio" aria-label="Meio"
+                ><mat-icon>vertical_align_center</mat-icon></mat-button-toggle
+              >
+              <mat-button-toggle value="base" aria-label="Base"
+                ><mat-icon>vertical_align_bottom</mat-icon></mat-button-toggle
+              >
+            </mat-button-toggle-group>
+          </div>
+        }
+        <div class="grade-3">
+          <label
+            ><span class="rotulo">Entrelinha</span>
+            <input
+              type="number"
+              min="0.6"
+              max="4"
+              step="0.05"
+              [value]="s('entrelinha', '1.25')"
+              (change)="propNumero('entrelinha', $any($event.target).value, 0.6, 4)"
+            />
+          </label>
+          <label
+            ><span class="rotulo">Entre letras</span>
+            <input
+              type="number"
+              min="-0.2"
+              max="2"
+              step="0.01"
+              [value]="s('espacamento', '0')"
+              (change)="propNumero('espacamento', $any($event.target).value, -0.2, 2)"
+            />
+          </label>
+          <label
+            ><span class="rotulo">Entre palavras</span>
+            <input
+              type="number"
+              min="-0.5"
+              max="3"
+              step="0.02"
+              [value]="s('espacoPalavras', '0')"
+              (change)="propNumero('espacoPalavras', $any($event.target).value, -0.5, 3)"
+            />
+          </label>
+        </div>
+        @if (t === 'texto') {
+          <mat-slide-toggle
+            [checked]="s('ajuste') === 'reduzir'"
+            (change)="prop('ajuste', $event.checked ? 'reduzir' : null, false)"
+            >Reduzir para caber (nomes longos)</mat-slide-toggle
+          >
+          @if (s('ajuste') === 'reduzir') {
+            <label class="campo"
+              ><span class="rotulo">Tamanho mínimo (pt)</span>
+              <input
+                type="number"
+                min="4"
+                max="300"
+                step="0.5"
+                [value]="s('tamanhoMinimo')"
+                placeholder="automático"
+                (change)="propNumero('tamanhoMinimo', $any($event.target).value, 4, 300, true)"
+              />
+            </label>
+          }
+          <mat-slide-toggle
+            [checked]="b('quebrar', true)"
+            (change)="prop('quebrar', $event.checked ? null : false, false)"
+            >Quebrar em várias linhas</mat-slide-toggle
+          >
+        }
+      </section>
+    }
+  }
+
+  @if (!soConteudo()) {
+    <section aria-labelledby="tit-regra">
+      <h3 id="tit-regra">Exibir só se…</h3>
+      <mat-slide-toggle [checked]="!!regraAtual()" (change)="regraLigada($event.checked)"
+        >Mostrar só quando uma condição for verdadeira</mat-slide-toggle
+      >
+      @if (regraAtual(); as r) {
+        <label class="campo"
+          ><span class="rotulo">Variável</span>
+          <select [value]="r.variavel" (change)="regra('variavel', $any($event.target).value)">
+            @for (v of variaveisRegra(); track v.nome) {
+              <option [value]="v.nome" [selected]="r.variavel === v.nome">
+                {{ v.grupo }}: {{ v.descricao }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="campo"
+          ><span class="rotulo">Condição</span>
+          <select [value]="r.operador" (change)="regra('operador', $any($event.target).value)">
+            @for (o of operadores; track o.valor) {
+              <option [value]="o.valor" [selected]="r.operador === o.valor">{{ o.rotulo }}</option>
+            }
+          </select>
+        </label>
+        @if (r.operador !== 'preenchido' && r.operador !== 'vazio') {
+          <label class="campo"
+            ><span class="rotulo">Valor</span>
+            <input
+              class="txt"
+              maxlength="200"
+              [value]="r.valor ?? ''"
+              (input)="regra('valor', $any($event.target).value)"
+            />
+          </label>
+        }
+        <span class="ajuda"
+          >No editor, o elemento escondido pela regra aparece apagado e listrado.</span
+        >
+      }
+    </section>
+    @if (tipo() === 'texto') {
+      <section aria-label="Modo conteúdo">
+        <mat-slide-toggle
+          [checked]="!!e()?.editavel"
+          (change)="campo('editavel', $event.checked || null, false)"
+          >Texto editável por quem configura o evento</mat-slide-toggle
+        >
+      </section>
+    }
+  }
+}

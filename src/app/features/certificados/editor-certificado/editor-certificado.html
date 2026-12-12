@@ -1,0 +1,499 @@
+<input
+  #entradaPdf
+  type="file"
+  accept="application/pdf"
+  hidden
+  (change)="arquivoEscolhido(entradaPdf, true)"
+/>
+<input
+  #entradaImagem
+  type="file"
+  accept="image/png,image/jpeg"
+  hidden
+  (change)="arquivoEscolhido(entradaImagem, false)"
+/>
+<div class="medidor" #medidor aria-hidden="true"></div>
+
+<header class="cabecalho">
+  <a
+    mat-icon-button
+    routerLink="/modelos-certificado"
+    aria-label="Voltar aos modelos de certificado"
+    ><mat-icon>arrow_back</mat-icon></a
+  >
+  <div class="titulo">
+    <label class="sr-only" for="nome-modelo">Nome do modelo</label>
+    <input
+      id="nome-modelo"
+      class="nome"
+      [ngModel]="nome()"
+      (ngModelChange)="nome.set($event)"
+      maxlength="120"
+      [readonly]="!podeEditar()"
+    />
+    <span class="status" [class.pendente]="alterado()" aria-live="polite">
+      @if (!podeEditar()) {
+        Somente leitura
+      } @else if (alterado()) {
+        Alterações não salvas
+      } @else if (template(); as t) {
+        Salvo · versão {{ t.versaoAtual }}
+      } @else {
+        Novo modelo
+      }
+    </span>
+  </div>
+  <span class="espaco"></span>
+  @if (!celular()) {
+    <button
+      mat-icon-button
+      type="button"
+      (click)="estado.desfazer()"
+      [disabled]="!estado.podeDesfazer()"
+      matTooltip="Desfazer (Ctrl+Z)"
+      aria-label="Desfazer"
+    >
+      <mat-icon>undo</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="estado.refazer()"
+      [disabled]="!estado.podeRefazer()"
+      matTooltip="Refazer (Ctrl+Shift+Z)"
+      aria-label="Refazer"
+    >
+      <mat-icon>redo</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      [matMenuTriggerFor]="menuAtalhos"
+      matTooltip="Atalhos do teclado"
+      aria-label="Atalhos do teclado"
+    >
+      <mat-icon>keyboard</mat-icon>
+    </button>
+  }
+  <button mat-stroked-button type="button" (click)="previaPdf()">
+    <mat-icon>picture_as_pdf</mat-icon> Prévia em PDF
+  </button>
+  @if (podeEditar()) {
+    <button mat-flat-button type="button" (click)="salvar()" [disabled]="salvando()">
+      <mat-icon>save</mat-icon> Salvar
+    </button>
+  }
+</header>
+<mat-menu #menuAtalhos="matMenu" class="menu-atalhos">
+  <div class="atalhos" (click)="$event.stopPropagation()" role="presentation">
+    <strong>Atalhos do teclado</strong>
+    <dl>
+      @for (a of atalhos; track a.teclas) {
+        <dt>{{ a.teclas }}</dt>
+        <dd>{{ a.acao }}</dd>
+      }
+    </dl>
+  </div>
+</mat-menu>
+
+@if (carregando() || salvando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+}
+
+@if (!carregando()) {
+  @if (celular()) {
+    <!-- Celular: ver e trocar textos -->
+    <div class="celular">
+      <div class="abas-paginas" role="tablist" aria-label="Páginas">
+        @for (p of estado.design().paginas; track p.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="estado.paginaAtual() === i"
+            [class.ativa]="estado.paginaAtual() === i"
+            (click)="estado.irParaPagina(i)"
+          >
+            {{ p.nome ?? (i ? 'Verso' : 'Frente') }}
+          </button>
+        }
+      </div>
+      <app-canvas-certificado
+        class="canvas-celular"
+        [style.aspect-ratio]="
+          estado.design().pagina.largura + ' / ' + estado.design().pagina.altura
+        "
+        [estado]="estado"
+        [desenho]="resolvido().design"
+        [ocultosPelaRegra]="resolvido().ocultosPelaRegra"
+        [recursos]="recursos"
+        [urlFontes]="urlFontes"
+        [somenteLeitura]="true"
+      />
+      <p class="ajuda">
+        No celular dá para conferir o certificado e trocar os textos. Para mudar o layout, use um
+        computador ou tablet.
+      </p>
+      @if (podeEditar()) {
+        <h2>Textos</h2>
+        @for (t of textosEditaveis(); track t.e.id) {
+          <label class="texto-celular">
+            <span
+              >{{ rotulo(t.e)
+              }}{{
+                estado.design().paginas.length > 1 ? ' · ' + (t.pagina ? 'verso' : 'frente') : ''
+              }}</span
+            >
+            <textarea
+              rows="2"
+              maxlength="2000"
+              [value]="t.e.props.texto"
+              (input)="textoCelular(t.pagina, t.e.id, $any($event.target).value)"
+            ></textarea>
+          </label>
+        }
+      }
+    </div>
+  } @else {
+    <div class="barra" role="toolbar" aria-label="Ferramentas">
+      @if (compacto()) {
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="painelEsquerdo.set(!painelEsquerdo())"
+          [attr.aria-expanded]="painelEsquerdo()"
+        >
+          <mat-icon>add_box</mat-icon> Elementos e camadas
+        </button>
+      }
+      <div class="abas-paginas" role="tablist" aria-label="Páginas">
+        @for (p of estado.design().paginas; track p.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="estado.paginaAtual() === i"
+            [class.ativa]="estado.paginaAtual() === i"
+            (click)="estado.irParaPagina(i)"
+          >
+            {{ p.nome ?? (i ? 'Verso' : 'Frente') }}
+          </button>
+        }
+        @if (estado.design().paginas.length < 2 && podeEditar()) {
+          <button
+            type="button"
+            class="mais"
+            (click)="estado.adicionarVerso()"
+            matTooltip="Adicionar verso"
+            aria-label="Adicionar verso"
+          >
+            <mat-icon>add</mat-icon> Verso
+          </button>
+        }
+      </div>
+      <span class="espaco"></span>
+      <button
+        mat-stroked-button
+        type="button"
+        class="dados"
+        (click)="previaPdf()"
+        matTooltip="Com que dados o certificado aparece no editor"
+      >
+        <mat-icon>person</mat-icon> {{ rotuloDados() }}
+      </button>
+      <div class="grupo" role="group" aria-label="Zoom">
+        <button
+          mat-icon-button
+          type="button"
+          (click)="canvas.zoomMenos()"
+          aria-label="Diminuir zoom"
+          matTooltip="Diminuir (Ctrl −)"
+        >
+          <mat-icon>zoom_out</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="pct"
+          (click)="canvas.ajustar()"
+          matTooltip="Ajustar à tela (Ctrl+0)"
+          aria-label="Ajustar à tela"
+        >
+          {{ (zoom() * 100).toFixed(0) }}%
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="canvas.zoomMais()"
+          aria-label="Aumentar zoom"
+          matTooltip="Aumentar (Ctrl +)"
+        >
+          <mat-icon>zoom_in</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="canvas.definirZoom(1)"
+          aria-label="Tamanho real"
+          matTooltip="Tamanho real (100%)"
+        >
+          <mat-icon>crop_free</mat-icon>
+        </button>
+      </div>
+      <div class="grupo" role="group" aria-label="Ajudas de desenho">
+        <button
+          mat-icon-button
+          type="button"
+          [class.ligado]="grade()"
+          [attr.aria-pressed]="grade()"
+          (click)="grade.set(!grade())"
+          matTooltip="Grade de 5 mm"
+          aria-label="Grade"
+        >
+          <mat-icon>grid_4x4</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          [class.ligado]="regua()"
+          [attr.aria-pressed]="regua()"
+          (click)="regua.set(!regua())"
+          matTooltip="Réguas"
+          aria-label="Réguas"
+        >
+          <mat-icon>straighten</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          [class.ligado]="encaixe()"
+          [attr.aria-pressed]="encaixe()"
+          (click)="encaixe.set(!encaixe())"
+          matTooltip="Encaixe nas guias (Alt desliga ao arrastar)"
+          aria-label="Encaixe nas guias"
+        >
+          <mat-icon>border_vertical</mat-icon>
+        </button>
+      </div>
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="abaEsquerda.set(2); painelEsquerdo.set(true)"
+        [class.alerta]="problemas() > 0"
+      >
+        <mat-icon>{{ problemas() ? 'warning_amber' : 'task_alt' }}</mat-icon>
+        {{ problemas() ? problemas() + (problemas() === 1 ? ' aviso' : ' avisos') : 'Tudo certo' }}
+      </button>
+    </div>
+
+    <div class="corpo" [class.compacto]="compacto()">
+      <aside
+        class="esquerda"
+        [class.aberto]="painelEsquerdo()"
+        aria-label="Elementos, camadas e checagens"
+      >
+        <mat-tab-group
+          [selectedIndex]="abaEsquerda()"
+          (selectedIndexChange)="abaEsquerda.set($event)"
+          mat-stretch-tabs
+          [disablePagination]="true"
+          animationDuration="0ms"
+        >
+          <mat-tab label="Adicionar">
+            @if (podeEditar() && modoEdicao() === 'LIVRE') {
+              <div class="adicionar">
+                @for (g of grupos; track g) {
+                  <h3>{{ g }}</h3>
+                  <div class="botoes">
+                    @for (o of opcoesAdicionar; track o.item) {
+                      @if (o.grupo === g) {
+                        @switch (o.item) {
+                          @case ('imagem') {
+                            <button type="button" class="item" [matMenuTriggerFor]="menuImagem">
+                              <mat-icon>{{ o.icone }}</mat-icon>{{ o.rotulo }}
+                            </button>
+                          }
+                          @case ('logotipo') {
+                            <button type="button" class="item" [matMenuTriggerFor]="menuLogotipo">
+                              <mat-icon>{{ o.icone }}</mat-icon>{{ o.rotulo }}
+                            </button>
+                          }
+                          @case ('assinatura') {
+                            <button type="button" class="item" [matMenuTriggerFor]="menuAssinatura">
+                              <mat-icon>{{ o.icone }}</mat-icon>{{ o.rotulo }}
+                            </button>
+                          }
+                          @case ('moldura') {
+                            <button type="button" class="item" [matMenuTriggerFor]="menuMoldura">
+                              <mat-icon>{{ o.icone }}</mat-icon>{{ o.rotulo }}
+                            </button>
+                          }
+                          @default {
+                            <button type="button" class="item" (click)="adicionar(o.item)">
+                              <mat-icon>{{ o.icone }}</mat-icon>{{ o.rotulo }}
+                            </button>
+                          }
+                        }
+                      }
+                    }
+                  </div>
+                }
+                <h3>Fontes</h3>
+                <button mat-stroked-button type="button" (click)="abrirFontes()">
+                  <mat-icon>font_download</mat-icon> Fontes da unidade
+                </button>
+              </div>
+            } @else {
+              <p class="ajuda pad">
+                {{
+                  podeEditar()
+                    ? 'Modelo no modo "só conteúdo": troque os textos marcados como editáveis.'
+                    : 'Você pode ver este modelo, mas não alterá-lo.'
+                }}
+              </p>
+            }
+          </mat-tab>
+          <mat-tab label="Camadas">
+            <app-painel-camadas [estado]="estado" />
+          </mat-tab>
+          <mat-tab [label]="'Avisos' + (problemas() ? ' (' + problemas() + ')' : '')">
+            <ul class="checagens" aria-live="polite">
+              @for (c of checagens(); track $index) {
+                <li [class]="c.nivel">
+                  <button type="button" (click)="irPara(c)">
+                    <mat-icon aria-hidden="true">{{
+                      c.nivel === 'erro'
+                        ? 'error_outline'
+                        : c.nivel === 'aviso'
+                          ? 'warning_amber'
+                          : 'info'
+                    }}</mat-icon>
+                    <span>{{ c.mensagem }}</span>
+                  </button>
+                </li>
+              } @empty {
+                <li class="ok">
+                  <mat-icon aria-hidden="true">task_alt</mat-icon> Nenhum problema encontrado.
+                </li>
+              }
+            </ul>
+          </mat-tab>
+        </mat-tab-group>
+      </aside>
+
+      <app-canvas-certificado
+        #canvas
+        class="canvas"
+        [estado]="estado"
+        [desenho]="resolvido().design"
+        [ocultosPelaRegra]="resolvido().ocultosPelaRegra"
+        [recursos]="recursos"
+        [urlFontes]="urlFontes"
+        [grade]="grade()"
+        [regua]="regua()"
+        [encaixe]="encaixe()"
+        [somenteLeitura]="!podeEditar()"
+        (editarTexto)="editarTexto($event)"
+        (naoCabem)="naoCabem($event)"
+        (zoomMudou)="zoom.set($event)"
+      />
+
+      <aside class="direita" aria-label="Propriedades">
+        @if (!estado.selecao().length) {
+          <section class="modelo" aria-labelledby="tit-modelo">
+            <h3 id="tit-modelo">Modelo</h3>
+            <label>
+              <span class="rotulo">Unidade</span>
+              <select
+                [value]="unidadeId() ?? ''"
+                (change)="
+                  mudarUnidade($any($event.target).value ? +$any($event.target).value : null)
+                "
+                [disabled]="!podeEditar() || !!template()"
+              >
+                <option value="">Todas as unidades</option>
+                @for (u of unidadeAtual.unidades(); track u.id) {
+                  <option [value]="u.id" [selected]="u.id === unidadeId()">{{ u.nome }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span class="rotulo">Categoria</span>
+              <select
+                [value]="categoria()"
+                (change)="categoria.set($any($event.target).value)"
+                [disabled]="!podeEditar()"
+              >
+                @for (c of categorias; track c.valor) {
+                  <option [value]="c.valor">{{ c.rotulo }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span class="rotulo">Descrição (opcional)</span>
+              <textarea
+                rows="2"
+                maxlength="500"
+                [value]="descricao()"
+                (input)="descricao.set($any($event.target).value)"
+                [readonly]="!podeEditar()"
+              ></textarea>
+            </label>
+            <label>
+              <span class="rotulo">Quem configura o evento pode</span>
+              <select
+                [value]="modoEdicao()"
+                (change)="modoEdicao.set($any($event.target).value)"
+                [disabled]="!podeEditar()"
+              >
+                <option value="LIVRE">Mudar o layout à vontade</option>
+                <option value="CONTEUDO_APENAS">Só trocar os textos marcados</option>
+              </select>
+            </label>
+          </section>
+        }
+        @if (podeEditar()) {
+          <app-painel-propriedades
+            #propriedades
+            [estado]="estado"
+            [fontes]="fontes()"
+            [paleta]="paleta()"
+            [variaveis]="variaveis()"
+            [molduras]="molduras()"
+            [soConteudo]="modoEdicao() === 'CONTEUDO_APENAS'"
+            (escolherImagem)="escolherImagem($event)"
+            (enviarPdfFundo)="enviarPdfFundo()"
+            (enviarFonte)="abrirFontes()"
+          />
+        }
+      </aside>
+    </div>
+  }
+}
+
+<mat-menu #menuImagem="matMenu">
+  <button mat-menu-item type="button" (click)="escolherImagem('novo')">
+    <mat-icon>photo_library</mat-icon> Da biblioteca de imagens
+  </button>
+  <button mat-menu-item type="button" (click)="enviarDoComputador('novo')">
+    <mat-icon>upload</mat-icon> Enviar do computador
+  </button>
+</mat-menu>
+<mat-menu #menuLogotipo="matMenu">
+  @for (l of logotipos; track l.chave) {
+    <button mat-menu-item type="button" (click)="adicionar('logotipo', l.chave)">
+      {{ l.rotulo }}
+    </button>
+  }
+</mat-menu>
+<mat-menu #menuAssinatura="matMenu">
+  @for (n of [1, 2, 3, 4]; track n) {
+    <button mat-menu-item type="button" (click)="adicionar('assinatura', n)">
+      {{ n }}ª assinatura do evento
+    </button>
+  }
+</mat-menu>
+<mat-menu #menuMoldura="matMenu">
+  @for (m of molduras(); track m.chave) {
+    <button mat-menu-item type="button" (click)="adicionar('moldura', m.chave)">
+      {{ m.nome }}
+    </button>
+  }
+</mat-menu>

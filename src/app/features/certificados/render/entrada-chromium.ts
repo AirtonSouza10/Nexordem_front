@@ -10,12 +10,12 @@ const ORIGEM = 'https://nexordem.local';
 async function renderizar(json: string): Promise<number> {
   const design = JSON.parse(json) as DesignCertificado;
   const raiz = document.getElementById('raiz')!;
-  const paginas = await renderizarCertificado(design, raiz, {
+  const r = await renderizarCertificado(design, raiz, {
     urlFontes: `${ORIGEM}/fontes`,
     recurso: (ref) => `${ORIGEM}/recursos/${encodeURIComponent(ref)}`,
     modo: 'pdf',
   });
-  return paginas.length;
+  return r.paginas.length;
 }
 
 (globalThis as unknown as { NexCertificado: unknown }).NexCertificado = { renderizar };

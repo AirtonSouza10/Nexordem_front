@@ -20,7 +20,8 @@ function design(): DesignCertificado {
             altura: 20,
             rotacao: 5,
             props: {
-              texto: '<img src=x onerror=alert(1)> João',
+              texto:
+                '<img src=x onerror=alert(1)><b onclick="x()">João</b> <i>da</i> <script>alert(1)</script>Silva',
               fonte: 'Great Vibes',
               tamanho: 40,
               cor: 'red;background:url(https://x)',
@@ -65,7 +66,7 @@ describe('renderizarCertificado', () => {
   it('desenha as paginas em mm, sem interpretar HTML do texto e sem cor fora do padrao', async () => {
     const alvo = document.createElement('div');
     document.body.appendChild(alvo);
-    const paginas = await renderizarCertificado(design(), alvo, opcoes('previa'));
+    const { paginas } = await renderizarCertificado(design(), alvo, opcoes('previa'));
     expect(paginas).toHaveLength(1);
     const p = paginas[0];
     expect(p.style.width).toBe('297mm');
@@ -74,7 +75,12 @@ describe('renderizarCertificado', () => {
     expect(nome.style.left).toBe('10mm');
     expect(nome.style.transform).toBe('rotate(5deg)');
     expect(nome.querySelector('img')).toBeNull();
-    expect(nome.textContent).toContain('<img src=x');
+    expect(nome.textContent).toBe('João da Silva');
+    const b = nome.querySelector('b')!;
+    expect(b.textContent).toBe('João');
+    expect(b.getAttribute('onclick')).toBeNull();
+    expect(nome.querySelector('i')!.textContent).toBe('da');
+    expect(nome.querySelector('script')).toBeNull();
     const t = nome.firstElementChild as HTMLElement;
     expect(t.style.whiteSpace).toBe('pre');
     expect(t.style.fontFamily).toContain('Great Vibes');
@@ -90,7 +96,9 @@ describe('renderizarCertificado', () => {
 
   it('no PDF o fundo em PDF fica transparente (o backend poe o original por baixo)', async () => {
     const alvo = document.createElement('div');
-    const [p] = await renderizarCertificado(design(), alvo, opcoes('pdf'));
+    const {
+      paginas: [p],
+    } = await renderizarCertificado(design(), alvo, opcoes('pdf'));
     expect(p.querySelector('.nx-cert-fundo')).toBeNull();
   });
 
