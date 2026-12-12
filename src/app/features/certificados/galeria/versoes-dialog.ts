@@ -122,7 +122,7 @@ export interface DadosVersoes {
       min-width: 0;
     }
     .aviso {
-      color: var(--nx-warning);
+      color: var(--nx-warning-text);
       margin: var(--nx-space-2) 0 0;
     }
     @media (max-width: 700px) {

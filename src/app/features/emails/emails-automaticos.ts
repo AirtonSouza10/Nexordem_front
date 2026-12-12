@@ -195,8 +195,12 @@ import { PreviaEventoDialog } from './previa-evento-dialog';
       border: 1px solid var(--nx-border);
       border-radius: 12px;
       background: var(--nx-surface);
-      &.desligado .texto {
-        opacity: 0.6;
+      &.desligado {
+        background: var(--nx-bg);
+        strong,
+        .assunto {
+          color: var(--nx-text-muted);
+        }
       }
       mat-slide-toggle {
         margin-top: 2px;

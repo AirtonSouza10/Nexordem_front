@@ -38,7 +38,7 @@
             <a
               mat-button
               [routerLink]="['/modelos-certificado/visual', e.template!.id]"
-              [attr.aria-label]="'Editar a personalização de ' + e.t.rotulo"
+              [attr.aria-label]="'Editar personalização: ' + e.t.rotulo"
               ><mat-icon>edit</mat-icon> Editar personalização</a
             >
             <button mat-button type="button" (click)="voltar.emit(e.t.tipo)" [disabled]="ocupado()">

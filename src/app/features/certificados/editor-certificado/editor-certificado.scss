@@ -56,7 +56,7 @@
   padding-left: 7px;
 }
 .status.pendente {
-  color: var(--nx-warning, #b45309);
+  color: var(--nx-warning-text);
 }
 .espaco {
   flex: 1;
@@ -126,7 +126,7 @@
   border-radius: 8px;
 }
 .alerta {
-  color: var(--nx-warning, #b45309);
+  color: var(--nx-warning-text);
 }
 .dados {
   max-width: 240px;

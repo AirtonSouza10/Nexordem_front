@@ -260,7 +260,7 @@
           class="pct"
           (click)="canvas.ajustar()"
           matTooltip="Ajustar à tela (Ctrl+0)"
-          aria-label="Ajustar à tela"
+          [attr.aria-label]="(zoom() * 100).toFixed(0) + '%, ajustar à tela'"
         >
           {{ (zoom() * 100).toFixed(0) }}%
         </button>
