@@ -38,6 +38,7 @@ import {
   paraLista,
   problemasVariaveis,
 } from '../../core/variaveis/variaveis';
+import { TrocarModeloDialog } from '../emails/trocar-modelo-dialog';
 import { PreviaEventoDialog } from '../emails/previa-evento-dialog';
 import { PreviaModeloDialog } from '../emails/previa-modelo-dialog';
 import {
@@ -253,7 +254,11 @@ const ESPERA_SALVAR_MS = 1500;
               >
                 <mat-icon>history</mat-icon> Versões anteriores
               </button>
-            } @else if (!emModelo && !emEvento) {
+            } @else if (emEvento) {
+              <button mat-menu-item type="button" (click)="trocarModeloEvento()">
+                <mat-icon>dashboard_customize</mat-icon> Trocar modelo
+              </button>
+            } @else if (!emModelo) {
               @if (!emCampanha) {
                 <a mat-menu-item routerLink="/mailing/templates">
                   <mat-icon>dashboard_customize</mat-icon> Usar um template
@@ -412,6 +417,7 @@ const ESPERA_SALVAR_MS = 1500;
           [toleradas]="toleradas()"
           [assinaturas]="assinaturas()"
           [marca]="marca()"
+          [modoEvento]="emModelo || emEvento"
           (pronto)="aoFicarPronto()"
           (alterado)="agendarSalvar()"
           (desconhecidas)="desconhecidasCorpo.set($event)"
@@ -807,6 +813,36 @@ export class EditorEmail implements OnDestroy {
     } finally {
       this.salvandoTemplate.set(false);
     }
+  }
+
+  /** Galeria de modelos: troca o conteúdo do personalizado do evento (o anterior fica nas versões). */
+  protected async trocarModeloEvento(): Promise<void> {
+    const t = this.templateEvento();
+    if (!t) return;
+    if (this.alteradoSemSalvar()) {
+      const ok = await firstValueFrom(
+        confirmar(this.dialog, {
+          titulo: 'Descartar alterações?',
+          mensagem: 'Há alterações não salvas. Trocar o modelo descarta essas alterações.',
+          confirmar: 'Trocar modelo',
+          perigo: true,
+        }),
+      );
+      if (!ok) return;
+    }
+    const ref = this.dialog.open(TrocarModeloDialog, {
+      data: { eventoId: t.eventoId, finalidade: t.finalidade, rotulo: t.rotulo },
+      width: '880px',
+      maxWidth: '96vw',
+    });
+    const novo = await firstValueFrom(ref.afterClosed());
+    if (!novo) return;
+    this.templateEvento.set(novo);
+    this.assunto.set(novo.assunto ?? '');
+    this.preHeader.set(novo.preHeader ?? '');
+    this.editor()?.load(this.conteudoDe(novo));
+    this.alteradoSemSalvar.set(false);
+    this.notificacao.sucesso('Modelo aplicado. Ajuste o que quiser e salve.');
   }
 
   /** Prévia ou teste do personalizado do evento, com o conteúdo ainda em edição. */

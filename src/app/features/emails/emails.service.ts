@@ -9,6 +9,7 @@ import {
   ConfiguracaoEmailEvento,
   EmailAutomatico,
   EmailEventoTemplate,
+  ModeloEmailEvento,
   EmailEventoTemplateRequest,
   EmailMensagem,
   EmailsAutomaticosEvento,
@@ -131,6 +132,22 @@ export class EmailsService {
     dados: EmailEventoTemplateRequest,
   ): Observable<EmailEventoTemplate> {
     return this.http.put<EmailEventoTemplate>(`${this.finalidades(eventoId)}/${f}/template`, dados);
+  }
+
+  modelosEvento(eventoId: number, f: FinalidadeEmailEvento): Observable<ModeloEmailEvento[]> {
+    return this.http.get<ModeloEmailEvento[]>(`${this.finalidades(eventoId)}/${f}/modelos`);
+  }
+
+  /** Troca o conteúdo do personalizado do evento pelo do modelo escolhido na galeria. */
+  usarModeloEvento(
+    eventoId: number,
+    f: FinalidadeEmailEvento,
+    modeloId: number,
+  ): Observable<EmailEventoTemplate> {
+    return this.http.post<EmailEventoTemplate>(
+      `${this.finalidades(eventoId)}/${f}/template/modelo/${modeloId}`,
+      {},
+    );
   }
 
   voltarAoPadrao(eventoId: number, f: FinalidadeEmailEvento): Observable<EmailAutomatico> {

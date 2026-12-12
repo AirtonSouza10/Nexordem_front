@@ -19,6 +19,13 @@ import ptGrapes from 'grapesjs/locale/pt.mjs';
 import {
   aspas,
   blocos,
+  blocosEvento,
+  classeCondicao,
+  CONDICOES_EVENTO,
+  condicaoDasClasses,
+  cssCondicoes,
+  PREFIXO_CONDICAO,
+  rodapeTransacionalMjml,
   CLASSE_ASSINATURA,
   CLASSE_EDITAVEL,
   CLASSE_RODAPE,
@@ -159,6 +166,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   readonly assinaturas = input<Assinatura[]>([]);
   /** Logotipo da unidade para o bloco "Logo" (sem ele o bloco nao aparece). */
   readonly marca = input<MarcaUnidade | null>(null);
+  /** E-mails dos eventos: blocos de evento, "Exibir só se..." e rodapé transacional (sem descadastro). */
+  readonly modoEvento = input(false);
 
   /** O editor terminou de carregar (load ja pode ser chamado). */
   readonly pronto = output<void>();
@@ -253,7 +262,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         `.${CLASSE_EDITAVEL}{outline:1px dashed rgba(18,165,148,.35);outline-offset:-1px}` +
         `.nx-modo-conteudo .${CLASSE_EDITAVEL}{outline:2px dashed rgba(18,165,148,.75);outline-offset:-2px;cursor:pointer}` +
         `.nx-modo-conteudo .${CLASSE_EDITAVEL}:hover{background-color:rgba(18,165,148,.06)}` +
-        `::highlight(${DESTAQUE}){background-color:#fee4e2;color:#b42318;text-decoration:underline wavy #d92d20}`,
+        `::highlight(${DESTAQUE}){background-color:#fee4e2;color:#b42318;text-decoration:underline wavy #d92d20}` +
+        (this.modoEvento() ? cssCondicoes() : ''),
     });
     this.editor = editor;
     this.registrarTraits(editor);
@@ -545,7 +555,12 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     const bm = editor.Blocks;
     for (const b of [...bm.getAll()]) bm.remove(b.getId());
     const extras = { marca: this.marca(), assinatura: assinaturaPadrao(this.assinaturas()) };
-    for (const b of blocos(imagemExemplo(), this.estiloBlocos, extras)) {
+    const evento = this.modoEvento();
+    const lista = blocos(imagemExemplo(), this.estiloBlocos, extras).map((b) =>
+      evento && b.id === 'nx-rodape' ? { ...b, conteudo: rodapeTransacionalMjml() } : b,
+    );
+    if (evento) lista.unshift(...blocosEvento(this.estiloBlocos));
+    for (const b of lista) {
       if (b.somenteAdmin && !this.permitirHtml()) continue;
       bm.add(b.id, {
         label: `${icone(b.icone)}<span class="nx-ee-bloco-rotulo">${b.rotulo}</span>`,
@@ -558,6 +573,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
   private registrarTipos(editor: Editor): void {
     const dc = editor.Components;
+    const cond = this.modoEvento() ? [TRAIT_CONDICAO] : [];
     dc.addType('mj-image', {
       model: {
         defaults: {
@@ -580,6 +596,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
             { type: 'nx-link', name: 'href', label: 'Link (opcional)' },
             { type: 'nx-largura', name: 'width', label: 'Largura (px)' },
             TRAIT_EDITAVEL,
+            ...cond,
           ],
         },
       },
@@ -588,14 +605,14 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-text', {
       extendFn: ['init'],
       model: {
-        defaults: { traits: [TRAIT_EDITAVEL] },
+        defaults: { traits: [TRAIT_EDITAVEL, ...cond] },
         init(this: Bloco) {
           configurarAssinatura(this);
         },
       },
     });
+    dc.addType('mj-section', { model: { defaults: { traits: [...cond] } } });
     for (const tipo of [
-      'mj-section',
       'mj-column',
       'mj-body',
       'mj-wrapper',
@@ -608,7 +625,11 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-button', {
       model: {
         defaults: {
-          traits: [{ type: 'nx-link', name: 'href', label: 'Link do botão' }, TRAIT_EDITAVEL],
+          traits: [
+            { type: 'nx-link', name: 'href', label: 'Link do botão' },
+            TRAIT_EDITAVEL,
+            ...cond,
+          ],
         },
       },
     });
@@ -657,6 +678,41 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
   private registrarTraits(editor: Editor): void {
     const tm = editor.Traits;
+    const atalhos = this.modoEvento()
+      ? `<button type="button" data-v="{{inscricao.linkConsulta}}">Minha inscrição</button>
+            <button type="button" data-v="{{evento.link}}">Página do evento</button>
+            <button type="button" data-v="{{evento.linkTransmissao}}">Transmissão</button>
+            <button type="button" data-v="{{evento.linkAgenda}}">Agenda</button>`
+      : `<button type="button" data-v="{{link.descadastro}}">Descadastro</button>
+            <button type="button" data-v="{{link.preferencias}}">Preferências</button>
+            <button type="button" data-v="{{link.verNoNavegador}}">Ver no navegador</button>`;
+    tm.addType('nx-condicao', {
+      createInput: () => {
+        const el = document.createElement('div');
+        el.className = 'nx-trait-condicao';
+        el.innerHTML = `<select aria-label="Exibir só se">
+            <option value="">Sempre</option>
+            ${CONDICOES_EVENTO.map((c) => `<option value="${c.variavel}">Se ${escapar(c.rotulo)}</option>`).join('')}
+          </select>`;
+        el.title =
+          'O bloco some do e-mail quando o dado não existir para aquele evento ou participante.';
+        return el;
+      },
+      onEvent: ({ elInput, component }) => {
+        const v = elInput.querySelector('select')!.value;
+        const atual = String(component.getAttributes()['css-class'] ?? '')
+          .split(/\s+/)
+          .filter((x) => x && !x.startsWith(PREFIXO_CONDICAO));
+        if (v) atual.push(classeCondicao(v));
+        if (atual.length) component.addAttributes({ 'css-class': atual.join(' ') });
+        else component.removeAttributes('css-class');
+      },
+      onUpdate: ({ elInput, component }) => {
+        const v = condicaoDasClasses(String(component.getAttributes()['css-class'] ?? ''));
+        elInput.querySelector('select')!.value =
+          v && CONDICOES_EVENTO.some((c) => c.variavel === v) ? v : '';
+      },
+    });
     tm.addType('nx-link', {
       createInput({ trait }) {
         const el = document.createElement('div');
@@ -664,9 +720,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         el.innerHTML = `<input type="text" placeholder="https://" spellcheck="false">
           <div class="nx-trait-erro" role="alert"></div>
           <div class="nx-trait-atalhos">
-            <button type="button" data-v="{{link.descadastro}}">Descadastro</button>
-            <button type="button" data-v="{{link.preferencias}}">Preferências</button>
-            <button type="button" data-v="{{link.verNoNavegador}}">Ver no navegador</button>
+            ${atalhos}
           </div>`;
         const inp = el.querySelector('input')!;
         inp.setAttribute('aria-label', String(trait.get('label') ?? 'Endereço'));
@@ -1089,6 +1143,13 @@ function setoresEstilo() {
     },
   ];
 }
+
+const TRAIT_CONDICAO = {
+  type: 'nx-condicao',
+  name: 'nx-condicao',
+  label: 'Exibir só se…',
+  changeProp: true,
+};
 
 const TRAIT_EDITAVEL = {
   type: 'nx-editavel',

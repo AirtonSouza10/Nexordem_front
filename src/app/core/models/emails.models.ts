@@ -162,6 +162,19 @@ export interface EmailEventoTemplate {
   atualizadoEm: string;
 }
 
+/** Modelo da galeria do "Trocar modelo" de um e-mail do evento. */
+export interface ModeloEmailEvento {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  thumbnailUrl: string | null;
+  /** Modelo de fábrica (do sistema). */
+  sistema: boolean;
+  /** É o padrão em uso quando o evento não personaliza. */
+  padrao: boolean;
+  assunto: string | null;
+}
+
 export interface EmailEventoTemplateRequest {
   assunto: string | null;
   preHeader: string | null;
