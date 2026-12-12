@@ -9,7 +9,7 @@ import { VisualizadorPdf } from './visualizador-pdf';
   imports: [MatDialogModule, MatButtonModule, VisualizadorPdf],
   template: `
     <h2 mat-dialog-title>{{ dados.titulo }}</h2>
-    <mat-dialog-content>
+    <mat-dialog-content tabindex="0" [attr.aria-label]="dados.titulo">
       <app-visualizador-pdf [pdf]="dados.pdf" />
     </mat-dialog-content>
     <mat-dialog-actions align="end">

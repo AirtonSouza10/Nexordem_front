@@ -160,7 +160,10 @@
           <mat-icon>data_object</mat-icon> Inserir variável
         </button>
         <mat-menu #menuVariaveis="matMenu">
-          @for (v of variaveisDeTexto(); track v.nome) {
+          @for (v of variaveisDeTexto(); track v.nome; let i = $index) {
+            @if (v.grupo && v.grupo !== variaveisDeTexto()[i - 1]?.grupo) {
+              <div class="grupo-menu" role="presentation">{{ v.grupo }}</div>
+            }
             <button mat-menu-item type="button" (click)="inserirVariavel(v.nome, area)">
               <span>{{ v.descricao }}</span>
             </button>

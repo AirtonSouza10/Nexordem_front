@@ -60,6 +60,49 @@ export interface ModeloEmail {
   /** Montado no editor visual do mailing (o corpo e um documento completo). */
   visual: boolean;
   atualizadoEm: string;
+  /** Migrado para os templates: fica só para consulta. */
+  migradoEm: string | null;
+  /** Template que substituiu o modelo (null quando o de fábrica ocupou o lugar). */
+  templateId: number | null;
+}
+
+// ------------------------------ migracao dos modelos antigos ------------------------------
+
+export type AcaoMigracao = 'MIGRAR' | 'SUBSTITUIDO_PELA_FABRICA' | 'JA_MIGRADO';
+
+export interface ItemMigracao {
+  modeloId: number;
+  nome: string;
+  unidadeId: number | null;
+  unidadeNome: string | null;
+  finalidadeAntiga: FinalidadeEmail;
+  /** E-mails do evento que o template cobre. */
+  finalidades: FinalidadeEmailEvento[];
+  escopo: 'EVENTO_TRANSACIONAL' | 'EVENTO_DIVULGACAO' | null;
+  visual: boolean;
+  ativo: boolean;
+  acao: AcaoMigracao;
+  /** Vira o padrão da unidade (ou do sistema). */
+  padrao: boolean;
+  /** Sai com o mesmo texto, imagens e links com dados de exemplo. */
+  identico: boolean;
+  diferencas: string[];
+  variaveisDesconhecidas: string[];
+  templateIds: number[];
+  observacao: string | null;
+}
+
+export interface RelatorioMigracao {
+  simulacao: boolean;
+  geradoEm: string;
+  total: number;
+  aMigrar: number;
+  migrados: number;
+  substituidosPelaFabrica: number;
+  jaMigrados: number;
+  comDiferencas: number;
+  comVariaveisDesconhecidas: number;
+  itens: ItemMigracao[];
 }
 
 /** Estado do editor visual de um modelo de evento. */
@@ -81,6 +124,13 @@ export interface VariavelEmail {
   nome: string;
   descricao: string;
   exemplo: string;
+  /** Grupo do menu (Participante, Evento...), quando vem do registro central de variaveis. */
+  grupo?: string;
+  tipo?: 'TEXTO' | 'DATA' | 'NUMERO' | 'IMAGEM' | 'URL' | 'LISTA';
+  /** HTML gerado pelo sistema (QR code, logotipo): sem formatacao nem valor padrao. */
+  bruta?: boolean;
+  /** Formatacoes sugeridas, com o resultado no exemplo. */
+  formatacoes?: { expressao: string; rotulo: string; exemplo: string }[];
 }
 
 export interface PreviaEmail {
@@ -97,6 +147,107 @@ export interface ConfiguracaoEmailEvento {
   cancelamento: boolean;
   lembrete: boolean;
   lembreteDiasAntes: number;
+}
+
+/** E-mails dos eventos que usam template (aba "E-mails automáticos"). */
+export type FinalidadeEmailEvento =
+  | 'INSCRICAO_RECEBIDA'
+  | 'PENDENTE_PAGAMENTO'
+  | 'CONFIRMACAO_INSCRICAO'
+  | 'PAGAMENTO_CONFIRMADO'
+  | 'LEMBRETE'
+  | 'LISTA_ESPERA'
+  | 'VAGA_LIBERADA'
+  | 'CANCELAMENTO_INSCRICAO'
+  | 'CANCELAMENTO_EVENTO'
+  | 'CERTIFICADO_DISPONIVEL'
+  | 'COMUNICADO_PARTICIPANTES'
+  | 'CONVITE_PALESTRANTE';
+
+/** Nome de cada e-mail do evento (o mesmo do servidor). */
+export const ROTULO_FINALIDADE_EVENTO: Record<FinalidadeEmailEvento, string> = {
+  INSCRICAO_RECEBIDA: 'Inscrição recebida',
+  PENDENTE_PAGAMENTO: 'Pagamento pendente',
+  CONFIRMACAO_INSCRICAO: 'Inscrição confirmada',
+  PAGAMENTO_CONFIRMADO: 'Pagamento confirmado',
+  LEMBRETE: 'Lembrete',
+  LISTA_ESPERA: 'Lista de espera',
+  VAGA_LIBERADA: 'Vaga liberada',
+  CANCELAMENTO_INSCRICAO: 'Inscrição cancelada',
+  CANCELAMENTO_EVENTO: 'Evento cancelado',
+  CERTIFICADO_DISPONIVEL: 'Certificado disponível',
+  COMUNICADO_PARTICIPANTES: 'Comunicado aos participantes',
+  CONVITE_PALESTRANTE: 'Convite para palestrante',
+};
+
+/** De onde vem o template: do evento, padrão da unidade, padrão do sistema ou modelo antigo. */
+export type OrigemTemplateEmail = 'EVENTO' | 'UNIDADE' | 'SISTEMA' | 'LEGADO';
+
+export interface EmailAutomatico {
+  finalidade: FinalidadeEmailEvento;
+  rotulo: string;
+  descricao: string;
+  /** O sistema envia sozinho (os outros são bases do envio manual). */
+  automatico: boolean;
+  ativo: boolean;
+  /** null: não há template e o e-mail não sai. */
+  origem: OrigemTemplateEmail | null;
+  origemRotulo: string;
+  templateId: number | null;
+  templateNome: string | null;
+  assunto: string | null;
+  personalizado: boolean;
+  atualizadoEm: string | null;
+}
+
+export interface EmailsAutomaticosEvento {
+  lembreteDiasAntes: number;
+  itens: EmailAutomatico[];
+}
+
+export interface EmailEventoTemplate {
+  id: number;
+  eventoId: number;
+  unidadeId: number;
+  finalidade: FinalidadeEmailEvento;
+  rotulo: string;
+  nome: string;
+  assunto: string | null;
+  preHeader: string | null;
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  htmlCompilado: string;
+  versao: number;
+  atualizadoEm: string;
+}
+
+/** Modelo da galeria do "Trocar modelo" de um e-mail do evento. */
+export interface ModeloEmailEvento {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  thumbnailUrl: string | null;
+  /** Modelo de fábrica (do sistema). */
+  sistema: boolean;
+  /** É o padrão em uso quando o evento não personaliza. */
+  padrao: boolean;
+  assunto: string | null;
+}
+
+export interface EmailEventoTemplateRequest {
+  assunto: string | null;
+  preHeader: string | null;
+  conteudoJson: unknown | null;
+  html: string;
+}
+
+/** Prévia ou teste: sem html usa o template em uso; sem código, participante de exemplo. */
+export interface PreviaEmailEventoRequest {
+  codigoInscricao: string | null;
+  assunto?: string | null;
+  preHeader?: string | null;
+  html?: string | null;
+  emails?: string[];
 }
 
 export interface EmailMensagem {

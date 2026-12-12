@@ -1,0 +1,195 @@
+<app-page-header
+  titulo="Modelos de certificado"
+  subtitulo='Layouts A4 dos certificados. Cada evento escolhe o seu na aba "Certificados".'
+>
+  <button acoes mat-flat-button type="button" (click)="novoModelo()" [disabled]="!fabrica().length">
+    <mat-icon>add</mat-icon> Novo modelo
+  </button>
+</app-page-header>
+
+<div class="filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+    <mat-label>Buscar modelo</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+  </mat-form-field>
+  <app-filtro-chips
+    rotulo="Escopo"
+    rotuloTodos="Todos"
+    [opcoes]="opcoesEscopo"
+    [ngModel]="escopo()"
+    (ngModelChange)="escopo.set($event)"
+  />
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Orientação</mat-label>
+    <mat-select [value]="orientacao()" (valueChange)="orientacao.set($event)">
+      <mat-option [value]="null">Todas</mat-option>
+      <mat-option value="PAISAGEM">Paisagem</mat-option>
+      <mat-option value="RETRATO">Retrato</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Categoria</mat-label>
+    <mat-select [value]="categoria()" (valueChange)="categoria.set($event)">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (c of categorias; track c.valor) {
+        <mat-option [value]="c.valor">{{ c.rotulo }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Situação</mat-label>
+    <mat-select [value]="situacao()" (valueChange)="situacao.set($event)">
+      <mat-option value="ativos">Ativos</mat-option>
+      <mat-option value="inativos">Desativados</mat-option>
+      <mat-option value="todos">Todos</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+}
+
+<p class="contagem" aria-live="polite">
+  {{ filtrados().length }} {{ filtrados().length === 1 ? 'modelo' : 'modelos' }}
+</p>
+<ul class="galeria">
+  @for (t of filtrados(); track t.id) {
+    <li class="cartao" [class.inativo]="!t.ativo">
+      <a
+        class="capa"
+        [class.retrato]="t.orientacao === 'RETRATO'"
+        [routerLink]="['/modelos-certificado/visual', t.id]"
+        [attr.aria-label]="'Abrir ' + t.nome"
+      >
+        <app-miniatura-template [template]="t" />
+      </a>
+      <div class="corpo">
+        <a class="nome" [routerLink]="['/modelos-certificado/visual', t.id]">{{ t.nome }}</a>
+        <div class="chips">
+          @if (t.fabrica) {
+            <span class="chip sistema">Do sistema</span>
+          } @else {
+            <span class="chip">{{ t.unidadeNome ?? 'Todas as unidades' }}</span>
+          }
+          <span class="chip apagado">{{ rotuloCategoria(t) }}</span>
+          <span class="chip apagado">{{
+            t.orientacao === 'PAISAGEM' ? 'Paisagem' : 'Retrato'
+          }}</span>
+          @if (t.modoEdicao === 'CONTEUDO_APENAS') {
+            <span class="chip apagado">Só conteúdo</span>
+          }
+          @if (!t.ativo) {
+            <span class="chip alerta">Desativado</span>
+          }
+        </div>
+        <small class="meta"
+          >Versão {{ t.versaoAtual }} · alterado em {{ t.atualizadoEm | date: 'dd/MM/yyyy' }}</small
+        >
+      </div>
+      <div class="rodape">
+        <a mat-button [routerLink]="['/modelos-certificado/visual', t.id]">
+          <mat-icon>{{ t.podeEditar ? 'edit' : 'visibility' }}</mat-icon>
+          {{ t.podeEditar ? 'Editar' : 'Ver' }}
+        </a>
+        <button mat-button type="button" (click)="duplicar(t)">
+          <mat-icon>content_copy</mat-icon> Duplicar
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Mais ações de ' + t.nome"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item type="button" (click)="versoes(t)">
+            <mat-icon>history</mat-icon> Versões
+          </button>
+          @if (podeGerenciar(t)) {
+            <button mat-menu-item type="button" (click)="alternarAtivo(t)">
+              <mat-icon>{{ t.ativo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              {{ t.ativo ? 'Desativar' : 'Ativar' }}
+            </button>
+          }
+          @if (t.podeEditar) {
+            <button mat-menu-item type="button" class="perigo" (click)="excluir(t)">
+              <mat-icon>delete</mat-icon> Excluir
+            </button>
+          }
+        </mat-menu>
+      </div>
+    </li>
+  } @empty {
+    @if (!carregando()) {
+      <li class="vazio">
+        <app-empty-state
+          icone="workspace_premium"
+          titulo="Nenhum modelo encontrado"
+          descricao="Ajuste os filtros ou crie um novo modelo."
+        />
+      </li>
+    }
+  }
+</ul>
+
+<mat-expansion-panel class="avancado">
+  <mat-expansion-panel-header>
+    <mat-panel-title>Modelos HTML (avançado)</mat-panel-title>
+    <mat-panel-description
+      >{{ modelosHtml().length }} modelos do formato anterior</mat-panel-description
+    >
+  </mat-expansion-panel-header>
+  <p class="ajuda">
+    Modelos escritos em HTML e CSS ou com imagem de fundo. Continuam funcionando nos eventos que já
+    os usam.
+  </p>
+  <a mat-stroked-button routerLink="/modelos-certificado/novo"
+    ><mat-icon>code</mat-icon> Novo modelo HTML</a
+  >
+  <ul class="lista-html">
+    @for (m of modelosHtml(); track m.id) {
+      <li>
+        <a [routerLink]="['/modelos-certificado', m.id]" [class.inativo]="!m.ativo">
+          <strong>{{ m.nome }}</strong>
+          <span class="chips">
+            <span class="chip">{{ m.unidadeNome ?? 'Todas as unidades' }}</span>
+            <span class="chip apagado">{{
+              m.tipo === 'IMAGEM_FUNDO' ? 'Imagem de fundo' : 'HTML'
+            }}</span>
+            @if (m.padrao) {
+              <span class="chip apagado">Do sistema</span>
+            }
+            @if (!m.ativo) {
+              <span class="chip alerta">Desativado</span>
+            }
+          </span>
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </a>
+        @if (migracao()[m.id]; as mg) {
+          @if (mg.situacao === 'CONVERTIDO' && mg.templateId) {
+            <p class="migracao">
+              <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+              <span>
+                Convertido para o editor visual
+                @if (mg.similaridade != null) {
+                  ({{ mg.similaridade * 100 | number: '1.0-0' }}% igual ao PDF antigo)
+                }
+                @for (a of mg.avisos; track a) {
+                  <br /><small>{{ a }}</small>
+                }
+              </span>
+              <a mat-button [routerLink]="['/modelos-certificado/visual', mg.templateId]"
+                >Abrir versão do editor</a
+              >
+            </p>
+          } @else if (mg.situacao === 'PENDENTE') {
+            <p class="migracao"><small>Conversão pendente: confira o log do servidor.</small></p>
+          }
+        }
+      </li>
+    }
+  </ul>
+</mat-expansion-panel>

@@ -4,7 +4,15 @@ import {
   assinaturaMjml,
   idAssinatura,
   blocos,
+  blocosEvento,
   cabecaMjml,
+  classeCondicao,
+  CONDICOES_EVENTO,
+  condicaoDasClasses,
+  cssCondicoes,
+  documentoInicialDivulgacao,
+  rodapeDivulgacaoMjml,
+  rodapeTransacionalMjml,
   CLASSE_RODAPE,
   documentoInicial,
   ESTILO_PADRAO,
@@ -95,5 +103,43 @@ describe('editor de e-mail: configuracao', () => {
     expect(assinaturaPadrao([x(1, false, false), x(3, true, true)])?.id).toBe(3);
     expect(assinaturaPadrao([x(4, false, false)])?.id).toBe(4);
     expect(assinaturaPadrao([])).toBeNull();
+  });
+
+  it('condicao "Exibir só se": classe nx-se- vai e volta para a variavel', () => {
+    expect(classeCondicao('evento.linkTransmissao')).toBe('nx-se-evento__linkTransmissao');
+    expect(condicaoDasClasses('nx-editavel nx-se-inscricao__qrcode')).toBe('inscricao.qrcode');
+    expect(condicaoDasClasses('nx-editavel')).toBeNull();
+    expect(condicaoDasClasses(null)).toBeNull();
+    const css = cssCondicoes();
+    for (const c of CONDICOES_EVENTO)
+      expect(css).toContain(`.${classeCondicao(c.variavel)}::before`);
+  });
+
+  it('blocos de evento: categoria Evento, links de evento e condicoes nos trechos opcionais', () => {
+    const lista = blocosEvento();
+    expect(lista.length).toBeGreaterThanOrEqual(6);
+    expect(lista.every((b) => b.categoria === 'Evento')).toBe(true);
+    const tudo = lista.map((b) => b.conteudo).join('\n');
+    expect(tudo).toContain('{{inscricao.linkConsulta}}');
+    expect(tudo).toContain('{{evento.linkAgenda}}');
+    expect(tudo).toContain(classeCondicao('evento.linkTransmissao'));
+    expect(tudo).toContain(classeCondicao('inscricao.qrcode'));
+    expect(new Set(lista.map((b) => b.id)).size).toBe(lista.length);
+  });
+
+  it('rodape transacional nao tem descadastro', () => {
+    const r = rodapeTransacionalMjml();
+    expect(r).toContain(CLASSE_RODAPE);
+    expect(r).not.toContain('link.descadastro');
+  });
+
+  it('comunicado do evento: rodape com descadastro e documento em branco com o participante', () => {
+    expect(rodapeDivulgacaoMjml()).toContain('{{link.descadastro}}');
+    expect(rodapeDivulgacaoMjml()).toContain(CLASSE_RODAPE);
+    const doc = documentoInicialDivulgacao();
+    expect(doc).toContain('{{link.descadastro}}');
+    expect(doc).not.toContain('contato.');
+    expect(doc).not.toContain('link.preferencias');
+    expect(doc).toContain('{{participante.primeiroNome');
   });
 });

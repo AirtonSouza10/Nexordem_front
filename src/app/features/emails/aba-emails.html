@@ -1,56 +1,5 @@
 <section class="bloco">
-  <div class="topo-aba">
-    <div>
-      <h2>E-mails automáticos</h2>
-      <p class="secundario">
-        Escolha quais e-mails o sistema envia sozinho neste evento. O texto vem dos
-        <a routerLink="/modelos-email">modelos de e-mail</a>.
-      </p>
-    </div>
-    @if (podeEditar()) {
-      <button
-        mat-flat-button
-        type="button"
-        (click)="salvarConfig()"
-        [disabled]="!config() || salvandoConfig()"
-      >
-        <mat-icon>save</mat-icon> Salvar
-      </button>
-    }
-  </div>
-
-  @if (config(); as c) {
-    <ul class="opcoes">
-      @for (o of opcoes; track o.campo) {
-        <li>
-          <mat-slide-toggle
-            [checked]="c[o.campo]"
-            (change)="alternar(o.campo, $event.checked)"
-            [disabled]="!podeEditar()"
-          >
-            {{ o.rotulo }}
-          </mat-slide-toggle>
-          <span class="secundario">{{ o.ajuda }}</span>
-          @if (o.campo === 'lembrete' && c.lembrete) {
-            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dias">
-              <mat-label>Dias antes</mat-label>
-              <input
-                matInput
-                type="number"
-                min="1"
-                max="30"
-                [ngModel]="c.lembreteDiasAntes"
-                (ngModelChange)="dias($event)"
-                [disabled]="!podeEditar()"
-              />
-            </mat-form-field>
-          }
-        </li>
-      }
-    </ul>
-  } @else {
-    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
-  }
+  <app-emails-automaticos [evento]="evento()" [podeEditar]="podeEditar()" />
 </section>
 
 <section class="bloco">

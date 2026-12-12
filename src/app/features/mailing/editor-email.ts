@@ -23,8 +23,23 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { filter, firstValueFrom, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
-import { ModeloEmail, VariavelEmail } from '../../core/models/emails.models';
+import {
+  EmailEventoTemplate,
+  FinalidadeEmailEvento,
+  ModeloEmail,
+  VariavelEmail,
+} from '../../core/models/emails.models';
+import { documentoInicial } from './email-editor/editor-config';
 import { EmailsService } from '../emails/emails.service';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
+import {
+  mensagemProblemas,
+  nomesAceitos,
+  paraLista,
+  problemasVariaveis,
+} from '../../core/variaveis/variaveis';
+import { TrocarModeloDialog } from '../emails/trocar-modelo-dialog';
+import { PreviaEventoDialog } from '../emails/previa-evento-dialog';
 import { PreviaModeloDialog } from '../emails/previa-modelo-dialog';
 import {
   Assinatura,
@@ -107,7 +122,7 @@ const ESPERA_SALVAR_MS = 1500;
           <a
             mat-icon-button
             [routerLink]="voltarPara()"
-            [queryParams]="emCampanha ? { passo: 2 } : null"
+            [queryParams]="emCampanha ? { passo: 2 } : emEvento ? { aba: 'emails' } : null"
             matTooltip="Voltar"
             aria-label="Voltar"
           >
@@ -125,6 +140,20 @@ const ESPERA_SALVAR_MS = 1500;
                   {{ modeloAtual()?.visual ? 'Sem alterações' : 'Ainda no modelo simples' }}
                 }
               </span>
+            } @else if (emEvento) {
+              <span class="nome">E-mail do evento · {{ templateEvento()?.rotulo ?? '…' }}</span>
+              <span class="status" aria-live="polite">
+                @if (templateEvento(); as t) {
+                  Personalizado para este evento · versão {{ t.versao }} ·
+                }
+                @if (alteradoSemSalvar()) {
+                  Alterações não salvas
+                } @else if (salvoEm(); as s) {
+                  Salvo às {{ s | date: 'HH:mm' }}
+                } @else {
+                  Sem alterações
+                }
+              </span>
             } @else if (emCampanha) {
               <span class="nome">Campanha · {{ campanhaAtual()?.nome ?? '…' }}</span>
               <span class="status" aria-live="polite">
@@ -137,7 +166,10 @@ const ESPERA_SALVAR_MS = 1500;
                 }
               </span>
             } @else if (emTemplate) {
-              <span class="nome">Template · {{ templateAtual()?.nome ?? 'novo' }}</span>
+              <span class="nome"
+                >{{ emTemplateEvento ? 'E-mail de evento' : 'Template' }} ·
+                {{ templateAtual()?.nome ?? 'novo' }}</span
+              >
               <span class="status" aria-live="polite">
                 @if (templateAtual(); as t) {
                   Versão {{ t.versao }} ·
@@ -225,6 +257,10 @@ const ESPERA_SALVAR_MS = 1500;
               >
                 <mat-icon>history</mat-icon> Versões anteriores
               </button>
+            } @else if (emEvento) {
+              <button mat-menu-item type="button" (click)="trocarModeloEvento()">
+                <mat-icon>dashboard_customize</mat-icon> Trocar modelo
+              </button>
             } @else if (!emModelo) {
               @if (!emCampanha) {
                 <a mat-menu-item routerLink="/mailing/templates">
@@ -265,6 +301,15 @@ const ESPERA_SALVAR_MS = 1500;
             >
               <mat-icon>save</mat-icon> Salvar e-mail
             </button>
+          } @else if (emEvento) {
+            <button
+              mat-flat-button
+              type="button"
+              (click)="salvarEvento()"
+              [disabled]="!pronto() || salvandoTemplate()"
+            >
+              <mat-icon>save</mat-icon> Salvar e-mail
+            </button>
           } @else if (emTemplate) {
             <button
               mat-flat-button
@@ -290,6 +335,15 @@ const ESPERA_SALVAR_MS = 1500;
           }
         </header>
 
+        @if (emEvento) {
+          <div class="faixa-conteudo" role="status">
+            <mat-icon>event</mat-icon>
+            <span
+              >Vale só para este evento. Use as variáveis do participante, da inscrição e do evento.
+              O rodapé de descadastro vira um aviso de que o e-mail decorre da inscrição.</span
+            >
+          </div>
+        }
         @if (emModelo) {
           <div class="faixa-conteudo" role="status">
             <mat-icon>event</mat-icon>
@@ -337,6 +391,15 @@ const ESPERA_SALVAR_MS = 1500;
           </div>
         }
 
+        @if (problemaVariaveis(); as aviso) {
+          <div class="faixa-variaveis" role="alert">
+            <mat-icon>error</mat-icon>
+            <span
+              >{{ aviso }} Elas aparecem destacadas em vermelho no e-mail. Corrija ou remova antes
+              de salvar.</span
+            >
+          </div>
+        }
         @if (editor()?.modoConteudo()) {
           <div class="faixa-conteudo" role="status">
             <mat-icon>lock</mat-icon>
@@ -354,10 +417,13 @@ const ESPERA_SALVAR_MS = 1500;
           [permitirHtml]="superAdmin"
           [escolherImagem]="escolherImagem"
           [variaveis]="variaveis()"
+          [toleradas]="toleradas()"
           [assinaturas]="assinaturas()"
           [marca]="marca()"
+          [modoEvento]="emModelo || emEvento || emTemplateEvento"
           (pronto)="aoFicarPronto()"
           (alterado)="agendarSalvar()"
+          (desconhecidas)="desconhecidasCorpo.set($event)"
         />
       </div>
     }
@@ -367,6 +433,16 @@ const ESPERA_SALVAR_MS = 1500;
       display: block;
       height: 100dvh;
       background: var(--nx-neutral-50);
+    }
+    .faixa-variaveis {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--nx-danger-50, #fef3f2);
+      color: var(--nx-danger-700, #b42318);
+      border-bottom: 1px solid var(--nx-danger-200, #fecdca);
+      font-size: 14px;
     }
     .pagina {
       display: grid;
@@ -504,6 +580,7 @@ const ESPERA_SALVAR_MS = 1500;
 export class EditorEmail implements OnDestroy {
   private readonly service = inject(MailingService);
   private readonly emails = inject(EmailsService);
+  private readonly registro = inject(VariaveisService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   protected readonly unidadeAtual = inject(UnidadeAtualService);
@@ -521,6 +598,13 @@ export class EditorEmail implements OnDestroy {
   readonly modeloId = input<string>();
   protected readonly emModelo = /^\/modelos-email\/\d+\/editor/.test(this.router.url);
   protected readonly modeloAtual = signal<ModeloEmail | null>(null);
+  /** /eventos/:eventoId/emails-automaticos/:finalidade/editor (personalizado do evento). */
+  readonly eventoId = input<string>();
+  readonly finalidade = input<FinalidadeEmailEvento>();
+  protected readonly emEvento = /^\/eventos\/\d+\/emails-automaticos\/[A-Z_]+\/editor/.test(
+    this.router.url,
+  );
+  protected readonly templateEvento = signal<EmailEventoTemplate | null>(null);
   /** /mailing/campanhas/:campanhaId/conteudo (conteudo de uma campanha). */
   readonly campanhaId = input<string>();
   /** ?branco=1: a campanha recomeca do documento inicial. */
@@ -531,12 +615,19 @@ export class EditorEmail implements OnDestroy {
   protected readonly voltarPara = computed(() =>
     this.emModelo
       ? ['/modelos-email', this.modeloId()]
-      : this.emCampanha
-        ? ['/mailing/campanhas', this.campanhaId()]
-        : ['/mailing/templates'],
+      : this.emEvento
+        ? ['/eventos', this.eventoId()]
+        : this.emCampanha
+          ? ['/mailing/campanhas', this.campanhaId()]
+          : this.emTemplateEvento
+            ? ['/modelos-email']
+            : ['/mailing/templates'],
   );
   /** Editando um template (novo ou existente) em vez do rascunho. */
   protected readonly emTemplate = this.router.url.startsWith('/mailing/templates/');
+  /** Template de e-mail de evento (automático ou de divulgação), aberto pela galeria dos modelos de e-mail. */
+  protected readonly emTemplateEvento =
+    this.emTemplate && /[?&]evento=1(&|$)/.test(this.router.url);
   protected readonly templateAtual = signal<TemplateMailing | null>(null);
   protected readonly alteradoSemSalvar = signal(false);
   protected readonly salvandoTemplate = signal(false);
@@ -554,6 +645,20 @@ export class EditorEmail implements OnDestroy {
   protected readonly salvoEm = signal<Date | null>(null);
   private readonly unidadeId = computed(() => this.unidadeAtual.id());
   protected readonly variaveis = signal<VariavelEmail[]>([]);
+  protected readonly toleradas = signal<string[]>([]);
+  /** Variaveis desconhecidas no corpo (o editor confere e destaca). */
+  protected readonly desconhecidasCorpo = signal<string[]>([]);
+  /** Aviso das variaveis que nao existem (corpo, assunto e pre-header); null = tudo certo. */
+  protected readonly problemaVariaveis = computed(() => {
+    const lista = this.variaveis();
+    if (!lista.length) return null;
+    const p = problemasVariaveis(
+      [this.assunto(), this.preHeader()],
+      nomesAceitos(lista, this.toleradas()),
+    );
+    const desconhecidas = [...new Set([...p.desconhecidas, ...this.desconhecidasCorpo()])];
+    return mensagemProblemas({ desconhecidas, formatacoes: p.formatacoes });
+  });
   protected readonly assinaturas = signal<Assinatura[]>([]);
   protected readonly marca = signal<MarcaUnidade | null>(null);
   private espera?: ReturnType<typeof setTimeout>;
@@ -596,7 +701,8 @@ export class EditorEmail implements OnDestroy {
 
   @HostListener('window:beforeunload', ['$event'])
   protected aoSair(e: BeforeUnloadEvent): void {
-    if ((this.emTemplate || this.emModelo) && this.alteradoSemSalvar()) e.preventDefault();
+    if ((this.emTemplate || this.emModelo || this.emEvento) && this.alteradoSemSalvar())
+      e.preventDefault();
   }
 
   protected async aoFicarPronto(): Promise<void> {
@@ -606,6 +712,8 @@ export class EditorEmail implements OnDestroy {
     try {
       if (this.emModelo) {
         await this.carregarModelo();
+      } else if (this.emEvento) {
+        await this.carregarEvento();
       } else if (this.emCampanha) {
         await this.carregarCampanha();
       } else if (this.emTemplate) {
@@ -645,14 +753,18 @@ export class EditorEmail implements OnDestroy {
     ]);
     this.modeloAtual.set(m);
     this.assunto.set(m.assunto);
-    this.editor()?.load((v.conteudoJson as ConteudoEditor | null) ?? null);
+    // primeiro uso: o documento da marca com a saudacao do participante (contato.* nao existe nos eventos)
+    this.editor()?.load(
+      (v.conteudoJson as ConteudoEditor | null) ??
+        documentoInicial().replaceAll('{{contato.primeiroNome', '{{participante.primeiroNome'),
+    );
   }
 
   protected async salvarModelo(): Promise<void> {
     const ed = this.editor();
     const m = this.modeloAtual();
     const html = this.compilar();
-    if (!ed || !m || !html) return;
+    if (!ed || !m || !html || !this.variaveisValidas()) return;
     this.salvandoTemplate.set(true);
     try {
       const r = await firstValueFrom(
@@ -667,6 +779,96 @@ export class EditorEmail implements OnDestroy {
     } finally {
       this.salvandoTemplate.set(false);
     }
+  }
+
+  /** Personalizado do evento (criado pelo "Personalizar para este evento", se ainda nao existe). */
+  private async carregarEvento(): Promise<void> {
+    const eventoId = Number(this.eventoId());
+    const f = this.finalidade()!;
+    let t: EmailEventoTemplate;
+    try {
+      t = await firstValueFrom(this.emails.templateEvento(eventoId, f));
+    } catch {
+      t = await firstValueFrom(this.emails.personalizar(eventoId, f));
+    }
+    this.templateEvento.set(t);
+    this.assunto.set(t.assunto ?? '');
+    this.preHeader.set(t.preHeader ?? '');
+    this.editor()?.load(this.conteudoDe(t));
+  }
+
+  protected async salvarEvento(): Promise<void> {
+    const ed = this.editor();
+    const t = this.templateEvento();
+    const html = this.compilar();
+    if (!ed || !t || !html || !this.variaveisValidas()) return;
+    this.salvandoTemplate.set(true);
+    try {
+      const r = await firstValueFrom(
+        this.emails.salvarTemplateEvento(t.eventoId, t.finalidade, {
+          assunto: this.assunto() || null,
+          preHeader: this.preHeader() || null,
+          conteudoJson: ed.getJson(),
+          html,
+        }),
+      );
+      this.templateEvento.set(r);
+      this.alteradoSemSalvar.set(false);
+      this.salvoEm.set(new Date());
+      this.notificacao.sucesso('E-mail do evento salvo. Os próximos envios já usam esta versão.');
+    } catch {
+      // erro avisado pelo interceptor
+    } finally {
+      this.salvandoTemplate.set(false);
+    }
+  }
+
+  /** Galeria de modelos: troca o conteúdo do personalizado do evento (o anterior fica nas versões). */
+  protected async trocarModeloEvento(): Promise<void> {
+    const t = this.templateEvento();
+    if (!t) return;
+    if (this.alteradoSemSalvar()) {
+      const ok = await firstValueFrom(
+        confirmar(this.dialog, {
+          titulo: 'Descartar alterações?',
+          mensagem: 'Há alterações não salvas. Trocar o modelo descarta essas alterações.',
+          confirmar: 'Trocar modelo',
+          perigo: true,
+        }),
+      );
+      if (!ok) return;
+    }
+    const ref = this.dialog.open(TrocarModeloDialog, {
+      data: { eventoId: t.eventoId, finalidade: t.finalidade, rotulo: t.rotulo },
+      width: '880px',
+      maxWidth: '96vw',
+    });
+    const novo = await firstValueFrom(ref.afterClosed());
+    if (!novo) return;
+    this.templateEvento.set(novo);
+    this.assunto.set(novo.assunto ?? '');
+    this.preHeader.set(novo.preHeader ?? '');
+    this.editor()?.load(this.conteudoDe(novo));
+    this.alteradoSemSalvar.set(false);
+    this.notificacao.sucesso('Modelo aplicado. Ajuste o que quiser e salve.');
+  }
+
+  /** Prévia ou teste do personalizado do evento, com o conteúdo ainda em edição. */
+  private abrirEvento(modo: 'previa' | 'teste'): void {
+    const t = this.templateEvento();
+    const html = this.compilar();
+    if (!t || !html) return;
+    this.dialog.open(PreviaEventoDialog, {
+      data: {
+        eventoId: t.eventoId,
+        finalidade: t.finalidade,
+        rotulo: t.rotulo,
+        modo,
+        conteudo: { assunto: this.assunto() || null, preHeader: this.preHeader() || null, html },
+      },
+      width: modo === 'teste' ? '620px' : '960px',
+      maxWidth: '96vw',
+    });
   }
 
   /** Conteudo da campanha (ou de um template escolhido no assistente, ou em branco). */
@@ -755,7 +957,7 @@ export class EditorEmail implements OnDestroy {
 
   protected agendarSalvar(): void {
     if (!this.pronto()) return;
-    if (this.emTemplate || this.emModelo) {
+    if (this.emTemplate || this.emModelo || this.emEvento) {
       this.alteradoSemSalvar.set(true);
       return;
     }
@@ -772,7 +974,7 @@ export class EditorEmail implements OnDestroy {
     }
     const ed = this.editor();
     const id = this.unidadeId();
-    if (!ed || !id || this.emTemplate || this.emModelo) return;
+    if (!ed || !id || this.emTemplate || this.emModelo || this.emEvento) return;
     const r: Rascunho = {
       modoConteudo: ed.modoConteudo(),
       conteudo: ed.getJson(),
@@ -871,6 +1073,10 @@ export class EditorEmail implements OnDestroy {
   }
 
   protected previa(): void {
+    if (this.emEvento) {
+      this.abrirEvento('previa');
+      return;
+    }
     if (this.emModelo) {
       const html = this.compilar();
       if (!html) return;
@@ -887,6 +1093,10 @@ export class EditorEmail implements OnDestroy {
   }
 
   protected testar(): void {
+    if (this.emEvento) {
+      this.abrirEvento('teste');
+      return;
+    }
     const dados = this.requisicao();
     if (!dados) return;
     if (!dados.assunto.trim()) {
@@ -921,11 +1131,25 @@ export class EditorEmail implements OnDestroy {
   private async carregarVariaveis(): Promise<void> {
     const id = this.unidadeId();
     if (this.variaveis().length || !id) return;
-    if (this.emModelo) {
-      this.variaveis.set(await firstValueFrom(this.emails.variaveis()));
-      return;
+    // registro central: e-mails dos eventos ou do mailing (com os campos extras dos contatos da unidade)
+    const c = await firstValueFrom(
+      this.emModelo || this.emEvento || this.emTemplateEvento
+        ? this.registro.contexto('EVENTO_INSCRICAO')
+        : this.registro.contexto('MAILING_CONTATO', id),
+    );
+    this.toleradas.set(c.toleradas);
+    this.variaveis.set(paraLista(c));
+  }
+
+  /** Recusa salvar com variavel desconhecida (o servidor tambem recusa); confere o corpo na hora. */
+  private variaveisValidas(): boolean {
+    this.editor()?.conferirVariaveis();
+    const aviso = this.problemaVariaveis();
+    if (aviso) {
+      this.notificacao.erro(aviso + ' Corrija antes de salvar.');
+      return false;
     }
-    this.variaveis.set(await firstValueFrom(this.service.variaveis(id)));
+    return true;
   }
 
   /** Assinaturas (bloco "Assinatura") e logotipo da unidade (bloco "Logo" e templates de fabrica). */
@@ -997,6 +1221,7 @@ export class EditorEmail implements OnDestroy {
     unidadeId: number | null,
   ): TemplateRequest | null {
     const ed = this.editor();
+    const atual = this.templateAtual();
     const html = this.compilar();
     if (!ed || !html) return null;
     return {
@@ -1010,12 +1235,16 @@ export class EditorEmail implements OnDestroy {
       conteudoJson: ed.getJson(),
       mjml: null,
       html,
+      // template de evento: continua no mesmo escopo, finalidade e padrao
+      escopo: atual?.escopo,
+      finalidade: atual?.finalidade ?? null,
+      padrao: atual?.padrao ?? false,
     };
   }
 
   protected async salvarTemplate(): Promise<void> {
     const unidadeId = this.unidadeId();
-    if (!unidadeId) return;
+    if (!unidadeId || !this.variaveisValidas()) return;
     const atual = this.templateAtual();
     let p: PropriedadesTemplate | null | undefined = atual
       ? {
@@ -1065,7 +1294,7 @@ export class EditorEmail implements OnDestroy {
 
   protected async salvarComoTemplate(): Promise<void> {
     const unidadeId = this.unidadeId();
-    if (!unidadeId) return;
+    if (!unidadeId || !this.variaveisValidas()) return;
     const p = await this.pedirPropriedades({
       titulo: 'Salvar como template',
       permitirGlobal: this.superAdmin,

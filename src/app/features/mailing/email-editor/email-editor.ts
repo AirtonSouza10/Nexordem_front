@@ -12,12 +12,21 @@ import {
 } from '@angular/core';
 import grapesjs, { Component as Bloco, Editor, ProjectData } from 'grapesjs';
 import { VariavelEmail } from '../../../core/models/emails.models';
+import { expressoes, nomesAceitos, ocorrencias } from '../../../core/variaveis/variaveis';
 import { Assinatura, assinaturaPadrao, MarcaUnidade } from '../../../core/models/mailing.models';
 import mjml from 'grapesjs-mjml';
 import ptGrapes from 'grapesjs/locale/pt.mjs';
 import {
   aspas,
   blocos,
+  blocosEvento,
+  classeCondicao,
+  CONDICOES_EVENTO,
+  condicaoDasClasses,
+  cssCondicoes,
+  PREFIXO_CONDICAO,
+  rodapeDivulgacaoMjml,
+  rodapeTransacionalMjml,
   CLASSE_ASSINATURA,
   CLASSE_EDITAVEL,
   CLASSE_RODAPE,
@@ -51,6 +60,8 @@ export type DispositivoEditor = 'desktop' | 'celular';
 export type ConteudoEditor = ProjectData;
 
 const ESTILO_ID = 'nx-editor-email-css';
+/** Nome do destaque (CSS Custom Highlight API) das variaveis desconhecidas no canvas. */
+const DESTAQUE = 'nx-variavel-desconhecida';
 
 /** Orientacao mostrada no painel da direita conforme o elemento selecionado. */
 const DICAS: Record<string, string> = {
@@ -150,15 +161,23 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   readonly escolherImagem = input<() => Promise<ImagemEscolhida | null>>(async () => null);
   /** Variaveis oferecidas na barra do texto (as padrao e os campos extras da unidade). */
   readonly variaveis = input<VariavelEmail[]>([]);
+  /** Variaveis aceitas sem aparecer no menu (ex.: links do rodape do mailing nos e-mails de eventos). */
+  readonly toleradas = input<string[]>([]);
   /** Assinaturas salvas (o bloco "Assinatura" vem com a padrao do usuario). */
   readonly assinaturas = input<Assinatura[]>([]);
   /** Logotipo da unidade para o bloco "Logo" (sem ele o bloco nao aparece). */
   readonly marca = input<MarcaUnidade | null>(null);
+  /** E-mails dos eventos: blocos de evento, "Exibir só se..." e rodapé transacional (sem descadastro). */
+  readonly modoEvento = input(false);
+  /** Comunicado do evento (campanha): o rodapé leva o link de descadastro em vez do aviso transacional. */
+  readonly rodapeDescadastro = input(false);
 
   /** O editor terminou de carregar (load ja pode ser chamado). */
   readonly pronto = output<void>();
   /** Qualquer alteracao no conteudo (para salvar o rascunho). */
   readonly alterado = output<void>();
+  /** Variaveis que nao existem no contexto (destacadas no canvas); vazio = tudo certo. */
+  readonly desconhecidas = output<string[]>();
 
   protected readonly abaEsquerda = signal<'blocos' | 'camadas'>('blocos');
   protected readonly selecionado = signal<string | null>(null);
@@ -181,6 +200,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
   private ultimaSelecao: Range | null = null;
   /** Estilo usado nos blocos novos (fonte e cor do texto). */
   private estiloBlocos: EstiloGlobal = ESTILO_PADRAO;
+  private esperaDestaque?: ReturnType<typeof setTimeout>;
+  private ultimasDesconhecidas = '';
 
   constructor() {
     // a lista de variaveis chega depois (campos extras da unidade): atualiza o seletor da barra do texto
@@ -188,6 +209,8 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       const lista = this.variaveis();
       const sel = this.editor?.RichTextEditor.get('nx-variavel')?.btn?.querySelector('select');
       if (sel) sel.innerHTML = opcoesVariaveis(lista);
+      this.toleradas();
+      this.agendarDestaque();
     });
     // assinaturas e logotipo chegam depois: refaz os blocos e o seletor da assinatura selecionada
     effect(() => {
@@ -241,7 +264,9 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         '[contenteditable="true"]{outline:2px dashed #12a594 !important;outline-offset:2px}' +
         `.${CLASSE_EDITAVEL}{outline:1px dashed rgba(18,165,148,.35);outline-offset:-1px}` +
         `.nx-modo-conteudo .${CLASSE_EDITAVEL}{outline:2px dashed rgba(18,165,148,.75);outline-offset:-2px;cursor:pointer}` +
-        `.nx-modo-conteudo .${CLASSE_EDITAVEL}:hover{background-color:rgba(18,165,148,.06)}`,
+        `.nx-modo-conteudo .${CLASSE_EDITAVEL}:hover{background-color:rgba(18,165,148,.06)}` +
+        `::highlight(${DESTAQUE}){background-color:#fee4e2;color:#b42318;text-decoration:underline wavy #d92d20}` +
+        (this.modoEvento() ? cssCondicoes() : ''),
     });
     this.editor = editor;
     this.registrarTraits(editor);
@@ -266,6 +291,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       this.atualizarHistorico();
       // o canvas ainda ajusta estilos sozinho depois de carregar; so conta o que entrou no historico
       if (!this.carregando && editor.UndoManager.hasUndo()) this.alterado.emit();
+      this.agendarDestaque();
     });
     editor.on('load', () => {
       const doc = editor.Canvas.getDocument();
@@ -281,16 +307,67 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
       editor.Canvas.getBody()?.classList.toggle('nx-modo-conteudo', this.modoConteudo());
       editor.UndoManager.clear();
       this.atualizarHistorico();
+      this.agendarDestaque();
       this.pronto.emit();
     });
   }
 
   ngOnDestroy(): void {
+    if (this.esperaDestaque) clearTimeout(this.esperaDestaque);
     this.editor?.destroy();
     this.editor = undefined;
   }
 
   // ------------------------------ API publica ------------------------------
+
+  /**
+   * Destaca no canvas as variaveis que nao existem no contexto (sem mexer no conteudo: usa a CSS Custom
+   * Highlight API) e avisa quem usa o componente. Sem lista de variaveis carregada, nao confere nada.
+   */
+  conferirVariaveis(): string[] {
+    const doc = this.editor?.Canvas.getDocument();
+    const lista = this.variaveis();
+    if (!doc?.body || !lista.length) return [];
+    const aceitas = nomesAceitos(lista, this.toleradas());
+    const desconhecidas = new Set<string>();
+    const intervalos: Range[] = [];
+    const caminho = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    for (let no = caminho.nextNode(); no; no = caminho.nextNode()) {
+      const texto = no.nodeValue ?? '';
+      if (!texto.includes('{{')) continue;
+      for (const o of ocorrencias(texto)) {
+        if (aceitas.has(o.nome)) continue;
+        desconhecidas.add(`{{${o.nome}}}`);
+        const r = doc.createRange();
+        r.setStart(no, o.inicio);
+        r.setEnd(no, o.fim);
+        intervalos.push(r);
+      }
+    }
+    // enderecos de links e imagens tambem contam
+    for (const e of expressoes(doc.body.innerHTML)) {
+      if (!aceitas.has(e.nome)) desconhecidas.add(`{{${e.nome}}}`);
+    }
+    const janela = doc.defaultView as
+      (Window & { CSS?: typeof CSS; Highlight?: typeof Highlight }) | null;
+    const registro = janela?.CSS?.highlights;
+    if (registro && janela?.Highlight) {
+      if (intervalos.length) registro.set(DESTAQUE, new janela.Highlight(...intervalos));
+      else registro.delete(DESTAQUE);
+    }
+    const r = [...desconhecidas];
+    const chave = r.join('|');
+    if (chave !== this.ultimasDesconhecidas) {
+      this.ultimasDesconhecidas = chave;
+      this.desconhecidas.emit(r);
+    }
+    return r;
+  }
+
+  private agendarDestaque(): void {
+    if (this.esperaDestaque) clearTimeout(this.esperaDestaque);
+    this.esperaDestaque = setTimeout(() => this.conferirVariaveis(), 300);
+  }
 
   /** Carrega um conteudo salvo (JSON do editor), um MJML ou, sem nada, o documento inicial da marca. */
   load(conteudo: ConteudoEditor | string | null, modoConteudo = false): void {
@@ -481,7 +558,17 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     const bm = editor.Blocks;
     for (const b of [...bm.getAll()]) bm.remove(b.getId());
     const extras = { marca: this.marca(), assinatura: assinaturaPadrao(this.assinaturas()) };
-    for (const b of blocos(imagemExemplo(), this.estiloBlocos, extras)) {
+    const evento = this.modoEvento();
+    const lista = blocos(imagemExemplo(), this.estiloBlocos, extras).map((b) =>
+      evento && b.id === 'nx-rodape'
+        ? {
+            ...b,
+            conteudo: this.rodapeDescadastro() ? rodapeDivulgacaoMjml() : rodapeTransacionalMjml(),
+          }
+        : b,
+    );
+    if (evento) lista.unshift(...blocosEvento(this.estiloBlocos));
+    for (const b of lista) {
       if (b.somenteAdmin && !this.permitirHtml()) continue;
       bm.add(b.id, {
         label: `${icone(b.icone)}<span class="nx-ee-bloco-rotulo">${b.rotulo}</span>`,
@@ -494,6 +581,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
   private registrarTipos(editor: Editor): void {
     const dc = editor.Components;
+    const cond = this.modoEvento() ? [TRAIT_CONDICAO] : [];
     dc.addType('mj-image', {
       model: {
         defaults: {
@@ -516,6 +604,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
             { type: 'nx-link', name: 'href', label: 'Link (opcional)' },
             { type: 'nx-largura', name: 'width', label: 'Largura (px)' },
             TRAIT_EDITAVEL,
+            ...cond,
           ],
         },
       },
@@ -524,14 +613,14 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-text', {
       extendFn: ['init'],
       model: {
-        defaults: { traits: [TRAIT_EDITAVEL] },
+        defaults: { traits: [TRAIT_EDITAVEL, ...cond] },
         init(this: Bloco) {
           configurarAssinatura(this);
         },
       },
     });
+    dc.addType('mj-section', { model: { defaults: { traits: [...cond] } } });
     for (const tipo of [
-      'mj-section',
       'mj-column',
       'mj-body',
       'mj-wrapper',
@@ -544,7 +633,11 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
     dc.addType('mj-button', {
       model: {
         defaults: {
-          traits: [{ type: 'nx-link', name: 'href', label: 'Link do botão' }, TRAIT_EDITAVEL],
+          traits: [
+            { type: 'nx-link', name: 'href', label: 'Link do botão' },
+            TRAIT_EDITAVEL,
+            ...cond,
+          ],
         },
       },
     });
@@ -593,6 +686,46 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
   private registrarTraits(editor: Editor): void {
     const tm = editor.Traits;
+    const atalhos = this.modoEvento()
+      ? `<button type="button" data-v="{{inscricao.linkConsulta}}">Minha inscrição</button>
+            <button type="button" data-v="{{evento.link}}">Página do evento</button>
+            <button type="button" data-v="{{evento.linkTransmissao}}">Transmissão</button>
+            <button type="button" data-v="{{evento.linkAgenda}}">Agenda</button>${
+              this.rodapeDescadastro()
+                ? `
+            <button type="button" data-v="{{link.descadastro}}">Descadastro</button>`
+                : ''
+            }`
+      : `<button type="button" data-v="{{link.descadastro}}">Descadastro</button>
+            <button type="button" data-v="{{link.preferencias}}">Preferências</button>
+            <button type="button" data-v="{{link.verNoNavegador}}">Ver no navegador</button>`;
+    tm.addType('nx-condicao', {
+      createInput: () => {
+        const el = document.createElement('div');
+        el.className = 'nx-trait-condicao';
+        el.innerHTML = `<select aria-label="Exibir só se">
+            <option value="">Sempre</option>
+            ${CONDICOES_EVENTO.map((c) => `<option value="${c.variavel}">Se ${escapar(c.rotulo)}</option>`).join('')}
+          </select>`;
+        el.title =
+          'O bloco some do e-mail quando o dado não existir para aquele evento ou participante.';
+        return el;
+      },
+      onEvent: ({ elInput, component }) => {
+        const v = elInput.querySelector('select')!.value;
+        const atual = String(component.getAttributes()['css-class'] ?? '')
+          .split(/\s+/)
+          .filter((x) => x && !x.startsWith(PREFIXO_CONDICAO));
+        if (v) atual.push(classeCondicao(v));
+        if (atual.length) component.addAttributes({ 'css-class': atual.join(' ') });
+        else component.removeAttributes('css-class');
+      },
+      onUpdate: ({ elInput, component }) => {
+        const v = condicaoDasClasses(String(component.getAttributes()['css-class'] ?? ''));
+        elInput.querySelector('select')!.value =
+          v && CONDICOES_EVENTO.some((c) => c.variavel === v) ? v : '';
+      },
+    });
     tm.addType('nx-link', {
       createInput({ trait }) {
         const el = document.createElement('div');
@@ -600,9 +733,7 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
         el.innerHTML = `<input type="text" placeholder="https://" spellcheck="false">
           <div class="nx-trait-erro" role="alert"></div>
           <div class="nx-trait-atalhos">
-            <button type="button" data-v="{{link.descadastro}}">Descadastro</button>
-            <button type="button" data-v="{{link.preferencias}}">Preferências</button>
-            <button type="button" data-v="{{link.verNoNavegador}}">Ver no navegador</button>
+            ${atalhos}
           </div>`;
         const inp = el.querySelector('input')!;
         inp.setAttribute('aria-label', String(trait.get('label') ?? 'Endereço'));
@@ -882,22 +1013,37 @@ export class EmailEditorComponent implements AfterViewInit, OnDestroy {
 
 // ------------------------------ funcoes de apoio ------------------------------
 
-/** Opcoes do seletor de variaveis; o primeiro nome ja vem com valor padrao. */
+/**
+ * Opcoes do seletor de variaveis, agrupadas como no registro central (Participante, Evento...); o primeiro nome
+ * ja vem com valor padrao. Variaveis de imagem (logotipo, QR code) ficam de fora: entram por blocos proprios.
+ */
 function opcoesVariaveis(lista: VariavelEmail[]): string {
   const base = lista.length
     ? lista
-    : [{ nome: 'contato.primeiroNome', descricao: 'Primeiro nome', exemplo: '' }];
+    : [{ nome: 'contato.primeiroNome', descricao: 'Primeiro nome', exemplo: '' } as VariavelEmail];
+  const opcao = (v: VariavelEmail) => {
+    const valor =
+      v.nome === 'contato.primeiroNome'
+        ? montarVariavel(v.nome, 'Prezado(a)')
+        : montarVariavel(v.nome);
+    return `<option value="${escapar(valor)}">${escapar(v.descricao)}</option>`;
+  };
+  const visiveis = base.filter(
+    (v) => v.nome !== 'unidade.logo' && v.nome !== 'unidade.logoUrl' && v.tipo !== 'IMAGEM',
+  );
+  const grupos = new Map<string, VariavelEmail[]>();
+  for (const v of visiveis) {
+    const g = v.grupo ?? '';
+    grupos.set(g, [...(grupos.get(g) ?? []), v]);
+  }
   return (
     '<option value="">Variável</option>' +
-    base
-      .filter((v) => v.nome !== 'unidade.logo' && v.nome !== 'unidade.logoUrl')
-      .map((v) => {
-        const valor =
-          v.nome === 'contato.primeiroNome'
-            ? montarVariavel(v.nome, 'Prezado(a)')
-            : montarVariavel(v.nome);
-        return `<option value="${escapar(valor)}">${escapar(v.descricao)}</option>`;
-      })
+    [...grupos.entries()]
+      .map(([g, vs]) =>
+        g
+          ? `<optgroup label="${escapar(g)}">${vs.map(opcao).join('')}</optgroup>`
+          : vs.map(opcao).join(''),
+      )
       .join('')
   );
 }
@@ -1010,6 +1156,13 @@ function setoresEstilo() {
     },
   ];
 }
+
+const TRAIT_CONDICAO = {
+  type: 'nx-condicao',
+  name: 'nx-condicao',
+  label: 'Exibir só se…',
+  changeProp: true,
+};
 
 const TRAIT_EDITAVEL = {
   type: 'nx-editavel',

@@ -1,7 +1,8 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
 import {
   CertificadoParticipante,
   CertificadoResumo,
@@ -18,6 +19,7 @@ import {
 } from '../../core/models/certificados.models';
 import { VariavelEmail } from '../../core/models/emails.models';
 import { SEM_AVISO_DE_ERRO } from '../../core/http/erro.interceptor';
+import { CertificadoTemplate } from './editor-certificado/editor-certificado.service';
 
 const SILENCIOSO = () => new HttpContext().set(SEM_AVISO_DE_ERRO, true);
 
@@ -26,7 +28,7 @@ const SILENCIOSO = () => new HttpContext().set(SEM_AVISO_DE_ERRO, true);
 export class CertificadosService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
-  private variaveis$?: Observable<VariavelEmail[]>;
+  private readonly registro = inject(VariaveisService);
 
   // modelos
   modelos(): Observable<ModeloCertificado[]> {
@@ -47,11 +49,9 @@ export class CertificadosService {
     return this.http.delete<void>(`${this.api}/modelos-certificado/${id}`);
   }
 
+  /** Variaveis dos certificados (registro central, contexto CERTIFICADO). */
   variaveis(): Observable<VariavelEmail[]> {
-    this.variaveis$ ??= this.http
-      .get<VariavelEmail[]>(`${this.api}/modelos-certificado/variaveis`)
-      .pipe(shareReplay(1));
-    return this.variaveis$;
+    return this.registro.lista('CERTIFICADO');
   }
 
   /** Envia a imagem de fundo (PNG, JPG ou PDF de uma pagina). */
@@ -90,6 +90,16 @@ export class CertificadosService {
   // por evento
   private base(eventoId: number): string {
     return `${this.api}/eventos/${eventoId}/certificados`;
+  }
+
+  /** Copia o modelo do tipo para o evento e passa a usa-la; devolve a copia (abrir no editor). */
+  personalizar(eventoId: number, tipo: TipoCertificado): Observable<CertificadoTemplate> {
+    return this.http.post<CertificadoTemplate>(`${this.base(eventoId)}/personalizacao/${tipo}`, {});
+  }
+
+  /** O tipo volta ao modelo de origem (a copia do evento e arquivada). */
+  voltarAoModelo(eventoId: number, tipo: TipoCertificado): Observable<void> {
+    return this.http.delete<void>(`${this.base(eventoId)}/personalizacao/${tipo}`);
   }
 
   configuracao(eventoId: number): Observable<ConfiguracaoCertificado> {

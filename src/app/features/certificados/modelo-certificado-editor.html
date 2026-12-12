@@ -156,27 +156,17 @@
         <code>{{ '{{{assinaturas}}}' }}</code>.
       </p>
     }
+    <app-aviso-variaveis [textos]="textosComVariaveis()" [variaveis]="variaveis()" />
   </form>
 
   <aside class="variaveis">
     <h2>Variáveis</h2>
     <p class="secundario">Clique para inserir onde está o cursor.</p>
-    <ul>
-      @for (v of variaveis(); track v.nome) {
-        <li>
-          <button
-            type="button"
-            class="variavel"
-            (click)="inserir(v.nome)"
-            [disabled]="!podeEditar()"
-            [matTooltip]="v.exemplo ? 'Exemplo: ' + v.exemplo : ''"
-          >
-            <code>{{ '{{' + v.nome + '}}' }}</code>
-            <span>{{ v.descricao }}</span>
-          </button>
-        </li>
-      }
-    </ul>
+    <app-lista-variaveis
+      [variaveis]="variaveis()"
+      [desabilitado]="!podeEditar()"
+      (inserir)="inserir($event)"
+    />
   </aside>
 </div>
 

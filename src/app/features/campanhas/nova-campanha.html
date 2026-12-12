@@ -102,51 +102,135 @@
   </mat-step>
 
   <!-- 2. conteudo -->
-  <mat-step label="Texto do e-mail">
-    <div class="conteudo">
-      <div class="campos">
-        <mat-form-field appearance="outline">
-          <mat-label>Começar de um modelo (opcional)</mat-label>
-          <mat-select [value]="modeloId" (selectionChange)="usarModelo($event.value)">
-            <mat-option [value]="null">Escrever do zero</mat-option>
-            @for (m of modelos(); track m.id) {
-              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Assunto</mat-label>
-          <input
-            matInput
-            #campoAssunto
-            [(ngModel)]="assunto"
-            maxlength="200"
-            (focus)="focoAssunto()"
-          />
-        </mat-form-field>
-        <quill-editor
-          [(ngModel)]="corpo"
-          [modules]="{ toolbar: barra }"
-          (onEditorCreated)="editorCriado($event)"
-          placeholder="Escreva a mensagem. As variáveis trocam pelos dados de cada pessoa."
-          class="editor-rico"
-        />
-      </div>
-      <div class="variaveis-menu">
-        <button mat-stroked-button type="button" [matMenuTriggerFor]="menuVariaveis">
-          <mat-icon>data_object</mat-icon> Inserir variável
-        </button>
-        <mat-menu #menuVariaveis="matMenu">
-          @for (v of variaveis(); track v.nome) {
-            <button mat-menu-item type="button" (click)="inserir(v.nome)">{{ v.descricao }}</button>
-          }
-        </mat-menu>
-        <p class="secundario">
-          A variável entra onde está o cursor, no assunto ou no texto. Os dados da inscrição ficam
-          vazios para a equipe.
+  <mat-step label="Conteúdo do e-mail">
+    <mat-button-toggle-group
+      [value]="modo()"
+      (change)="mudarModo($event.value)"
+      aria-label="Como montar o e-mail"
+      hideSingleSelectionIndicator
+      class="modo"
+    >
+      <mat-button-toggle value="visual"
+        ><mat-icon>dashboard_customize</mat-icon> Editor visual</mat-button-toggle
+      >
+      <mat-button-toggle value="simples"
+        ><mat-icon>notes</mat-icon> Texto simples</mat-button-toggle
+      >
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" class="assunto-visual">
+      <mat-label>Assunto</mat-label>
+      <input matInput #campoAssunto [(ngModel)]="assunto" maxlength="200" (focus)="focoAssunto()" />
+    </mat-form-field>
+
+    @if (modo() === 'visual') {
+      <mat-form-field appearance="outline" class="assunto-visual" subscriptSizing="dynamic">
+        <mat-label>Pré-header (opcional)</mat-label>
+        <input matInput [(ngModel)]="preHeader" maxlength="250" />
+        <mat-hint>Texto curto que aparece ao lado do assunto na caixa de entrada.</mat-hint>
+      </mat-form-field>
+
+      @if (visual(); as v) {
+        <div class="visual-pronto">
+          <div class="cabeca-visual">
+            <div>
+              <strong>{{ v.nome }}</strong>
+              <span class="secundario"
+                >Montado no editor visual. As variáveis viram os dados de cada pessoa no
+                envio.</span
+              >
+            </div>
+            <span class="espaco"></span>
+            <button mat-stroked-button type="button" (click)="trocarModeloVisual()">
+              <mat-icon>swap_horiz</mat-icon> Trocar modelo
+            </button>
+            <button mat-flat-button type="button" (click)="editarVisual()">
+              <mat-icon>edit</mat-icon> Editar no editor
+            </button>
+          </div>
+          <app-previa-email [html]="v.html" />
+        </div>
+      } @else {
+        @if (telaPequena) {
+          <p class="aviso">
+            <mat-icon>desktop_windows</mat-icon> O editor visual precisa de uma tela maior
+            (computador). No celular, use o texto simples.
+          </p>
+        }
+        <p class="secundario explica-galeria">
+          Escolha um ponto de partida. O editor abre em tela cheia, com os blocos do evento e o
+          rodapé de descadastro.
         </p>
+        @if (abrindoModelo()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+        }
+        <ul class="galeria" role="list">
+          <li>
+            <button type="button" class="modelo" (click)="escolherModeloVisual(null)">
+              <span class="mini branco"><mat-icon aria-hidden="true">add</mat-icon></span>
+              <span class="nome">Em branco</span>
+              <span class="secundario">Só o cabeçalho e o rodapé da unidade.</span>
+            </button>
+          </li>
+          @for (m of modelosVisuais(); track m.id) {
+            <li>
+              <button type="button" class="modelo" (click)="escolherModeloVisual(m)">
+                <span class="mini">
+                  @if (m.thumbnailUrl) {
+                    <img [src]="m.thumbnailUrl" [alt]="'Miniatura de ' + m.nome" loading="lazy" />
+                  } @else {
+                    <mat-icon aria-hidden="true">mail</mat-icon>
+                  }
+                </span>
+                <span class="nome">{{ m.nome }}</span>
+                <span class="secundario">{{ m.sistema ? 'De fábrica' : 'Da unidade' }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <div class="conteudo">
+        <div class="campos">
+          <mat-form-field appearance="outline">
+            <mat-label>Começar de um modelo (opcional)</mat-label>
+            <mat-select [value]="modeloId" (selectionChange)="usarModelo($event.value)">
+              <mat-option [value]="null">Escrever do zero</mat-option>
+              @for (m of modelos(); track m.id) {
+                <mat-option [value]="m.id">{{ m.nome }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <quill-editor
+            [(ngModel)]="corpo"
+            [modules]="{ toolbar: barra }"
+            (onEditorCreated)="editorCriado($event)"
+            placeholder="Escreva a mensagem. As variáveis trocam pelos dados de cada pessoa."
+            class="editor-rico"
+          />
+        </div>
+        <div class="variaveis-menu">
+          <button mat-stroked-button type="button" [matMenuTriggerFor]="menuVariaveis">
+            <mat-icon>data_object</mat-icon> Inserir variável
+          </button>
+          <mat-menu #menuVariaveis="matMenu">
+            @for (v of variaveis(); track v.nome; let i = $index) {
+              @if (v.grupo && v.grupo !== variaveis()[i - 1]?.grupo) {
+                <div class="grupo-menu" role="presentation">{{ v.grupo }}</div>
+              }
+              <button mat-menu-item type="button" (click)="inserir(v.nome)">
+                {{ v.descricao }}
+              </button>
+            }
+          </mat-menu>
+          <p class="secundario">
+            A variável entra onde está o cursor, no assunto ou no texto. Os dados da inscrição ficam
+            vazios para a equipe.
+          </p>
+          <app-aviso-variaveis [textos]="[assunto, corpo]" [variaveis]="variaveis()" />
+        </div>
       </div>
-    </div>
+    }
     <div class="navegacao">
       <button mat-button matStepperPrevious type="button">Voltar</button>
       <button mat-flat-button matStepperNext type="button">Próximo</button>

@@ -21,7 +21,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { filter, Observable, switchMap } from 'rxjs';
 import {
   CargaEquipe,
@@ -42,6 +42,7 @@ import { NotificacaoService } from '../../shared/notificacao.service';
 import { MotivoDialog } from '../eventos/motivo-dialog';
 import { CertificadosService } from './certificados.service';
 import { mensagemDeErro } from './modelo-certificado-editor';
+import { ModelosDoEvento, TIPOS } from './modelos-do-evento';
 import { PreviaCertificadoDialog } from './previa-dialog';
 
 type Filtro = 'TODOS' | 'A_EMITIR' | 'EMITIDOS' | 'SEM_DIREITO';
@@ -64,6 +65,7 @@ type Filtro = 'TODOS' | 'A_EMITIR' | 'EMITIDOS' | 'SEM_DIREITO';
     MatSelectModule,
     MatSlideToggleModule,
     MatTooltipModule,
+    ModelosDoEvento,
   ],
   templateUrl: './aba-certificados.html',
   styleUrls: ['../eventos/abas.scss', './aba-certificados.scss'],
@@ -77,6 +79,9 @@ export class AbaCertificados {
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
   private readonly exportacao = inject(ExportacaoService);
+  private readonly router = inject(Router);
+  /** Configuracao como esta no servidor (para saber se ha alteracao a salvar antes de personalizar). */
+  private readonly configSalva = signal('');
 
   protected readonly nomeTipo = NOME_TIPO_CERTIFICADO;
   protected readonly nomeStatus = NOME_STATUS_CERTIFICADO;
@@ -99,7 +104,6 @@ export class AbaCertificados {
 
   private sondagem?: ReturnType<typeof setTimeout>;
 
-  protected readonly modelosAtivos = computed(() => this.modelos().filter((m) => m.ativo));
   protected readonly emAndamento = computed(() => this.painel()?.emissao?.status === 'PROCESSANDO');
 
   protected readonly participantes = computed(() =>
@@ -130,6 +134,7 @@ export class AbaCertificados {
       untracked(() => {
         this.service.configuracao(id).subscribe((c) => {
           this.config.set(c);
+          this.configSalva.set(JSON.stringify(c));
           this.carregarImagens(c);
         });
         if (this.podeConfigurar()) this.service.modelos().subscribe((l) => this.modelos.set(l));
@@ -232,12 +237,70 @@ export class AbaCertificados {
     this.service.salvarConfiguracao(this.evento().id, c).subscribe({
       next: (r) => {
         this.config.set(r);
+        this.configSalva.set(JSON.stringify(r));
         this.salvando.set(false);
         this.notificacao.sucesso('Configuração dos certificados salva.');
         this.carregar();
       },
       error: () => this.salvando.set(false),
     });
+  }
+
+  protected alterarVarios(mudancas: Partial<ConfiguracaoCertificado>): void {
+    const c = this.config();
+    if (c) this.config.set({ ...c, ...mudancas });
+  }
+
+  protected previaDe(tipo: TipoCertificado): void {
+    this.tipoPrevia = tipo;
+    this.previa();
+  }
+
+  /** Salva o que mudou (a copia sai do modelo escolhido) e abre a copia do evento no editor. */
+  protected personalizar(tipo: TipoCertificado): void {
+    const c = this.config();
+    if (!c || !this.validarConfig(c)) return;
+    const id = this.evento().id;
+    const alterado = JSON.stringify(c) !== this.configSalva();
+    this.salvando.set(true);
+    (alterado
+      ? this.service
+          .salvarConfiguracao(id, c)
+          .pipe(switchMap(() => this.service.personalizar(id, tipo)))
+      : this.service.personalizar(id, tipo)
+    ).subscribe({
+      next: (t) => {
+        this.salvando.set(false);
+        this.notificacao.sucesso('Cópia criada para este evento. Ajuste no editor e salve.');
+        void this.router.navigate(['/modelos-certificado/visual', t.id]);
+      },
+      error: () => this.salvando.set(false),
+    });
+  }
+
+  protected voltarAoModelo(tipo: TipoCertificado): void {
+    const rotulo = TIPOS.find((t) => t.tipo === tipo)?.rotulo ?? '';
+    confirmar(this.dialog, {
+      titulo: 'Voltar ao modelo da unidade?',
+      mensagem: `A personalização de "${rotulo}" deixa de valer neste evento. Certificados já emitidos não mudam.`,
+      confirmar: 'Voltar ao modelo',
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.service.voltarAoModelo(this.evento().id, tipo)),
+        switchMap(() => this.service.configuracao(this.evento().id)),
+      )
+      .subscribe((salva) => {
+        const c = this.config();
+        const campos = {
+          templateParticipanteId: salva.templateParticipanteId,
+          templatePalestranteId: salva.templatePalestranteId,
+          templateOrganizadorId: salva.templateOrganizadorId,
+        };
+        this.config.set(c ? { ...c, ...campos } : salva);
+        this.configSalva.set(JSON.stringify(salva));
+        this.notificacao.sucesso('O tipo voltou ao modelo da unidade.');
+      });
   }
 
   protected previa(): void {

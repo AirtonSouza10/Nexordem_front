@@ -87,6 +87,33 @@ export interface CampanhaRequest {
   anexos: string[];
   agendadoPara: string | null;
   indice?: number | null;
+  /** Feita no editor visual: corpoHtml é o documento completo. */
+  visual?: boolean;
+  editorJson?: unknown | null;
+  preHeader?: string | null;
+  /** Template da galeria usado como ponto de partida. */
+  templateId?: number | null;
+}
+
+/** Template da galeria para começar a campanha no editor visual. */
+export interface ModeloCampanha {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  thumbnailUrl: string | null;
+  sistema: boolean;
+  padrao: boolean;
+  assunto: string | null;
+}
+
+export interface ConteudoModeloCampanha {
+  id: number;
+  nome: string;
+  assunto: string | null;
+  preHeader: string | null;
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  html: string;
 }
 
 export type StatusEnvioEmail =
@@ -119,6 +146,8 @@ export interface EnvioEmail {
   criadoEm: string;
   iniciadoEm: string | null;
   concluidoEm: string | null;
+  visual?: boolean;
+  preHeader?: string | null;
 }
 
 /** Percentual ja processado (enviados + falhas + cancelados) do total. */

@@ -53,7 +53,8 @@
   type="button"
   class="busca"
   (click)="abrirBusca.emit()"
-  aria-label="Buscar pessoas e eventos"
+  [attr.aria-label]="'Buscar… ' + atalhoBusca + ', pessoas e eventos'"
+  aria-keyshortcuts="Control+K Meta+K"
 >
   <mat-icon aria-hidden="true">search</mat-icon>
   <span class="texto-busca">Buscar…</span>

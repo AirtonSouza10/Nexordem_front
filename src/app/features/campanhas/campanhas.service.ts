@@ -8,7 +8,9 @@ import { Pagina } from '../../core/models/auth.models';
 import {
   AnexoCampanha,
   CampanhaRequest,
+  ConteudoModeloCampanha,
   DestinatariosCampanha,
+  ModeloCampanha,
   EnvioEmail,
   FiltroDestinatarios,
 } from '../../core/models/campanhas.models';
@@ -38,6 +40,15 @@ export class CampanhasService {
     return this.http.post<PreviaEmail>(`${this.base(eventoId)}/pre-visualizar`, dados, {
       context: new HttpContext().set(SEM_AVISO_DE_ERRO, true),
     });
+  }
+
+  /** Galeria do editor visual: modelos de divulgação e de comunicado (de fábrica e da unidade). */
+  modelos(eventoId: number): Observable<ModeloCampanha[]> {
+    return this.http.get<ModeloCampanha[]>(`${this.base(eventoId)}/modelos`);
+  }
+
+  modelo(eventoId: number, templateId: number): Observable<ConteudoModeloCampanha> {
+    return this.http.get<ConteudoModeloCampanha>(`${this.base(eventoId)}/modelos/${templateId}`);
   }
 
   enviarAnexo(eventoId: number, arquivo: File): Observable<AnexoCampanha> {

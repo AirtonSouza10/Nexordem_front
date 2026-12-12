@@ -9,7 +9,9 @@
     "test": "ng test",
     "icones": "python3 scripts/subset-icones.py",
     "marca:icones": "node scripts/gerar-icones-marca.mjs",
-    "marca:otimizar": "svgo --config scripts/svgo.config.mjs -f public/assets/brand"
+    "marca:otimizar": "svgo --config scripts/svgo.config.mjs -f public/assets/brand",
+    "certificado:render": "node scripts/gerar-render-certificado.mjs",
+    "certificado:render:verificar": "node scripts/gerar-render-certificado.mjs --verificar"
   },
   "private": true,
   "packageManager": "npm@9.2.0",

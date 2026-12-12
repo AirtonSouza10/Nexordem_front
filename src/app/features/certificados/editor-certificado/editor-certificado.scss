@@ -1,0 +1,173 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 112px);
+  min-height: 560px;
+  gap: 8px;
+}
+.medidor {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.titulo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.nome {
+  font: inherit;
+  font-family: var(--nx-font-display, inherit);
+  font-size: 1.35rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--nx-radius-sm, 6px);
+  padding: 2px 6px;
+  background: transparent;
+  color: var(--nx-text);
+  min-width: 0;
+  max-width: 560px;
+}
+.nome:hover:not([readonly]),
+.nome:focus {
+  border-color: var(--nx-border-strong);
+  background: var(--nx-surface);
+  outline: none;
+}
+.status {
+  font-size: 0.75rem;
+  color: var(--nx-text-muted);
+  padding-left: 7px;
+}
+.status.pendente {
+  color: var(--nx-warning-text);
+}
+.espaco {
+  flex: 1;
+}
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.abas-paginas {
+  display: flex;
+  gap: 2px;
+  background: var(--nx-surface-muted);
+  padding: 3px;
+  border-radius: 10px;
+}
+.abas-paginas button {
+  font: inherit;
+  font-size: 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--nx-text-muted);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.abas-paginas button.ativa {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.abas-paginas button mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+.grupo {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  padding: 0 2px;
+}
+.grupo button[mat-icon-button] {
+  --mat-icon-button-state-layer-size: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+.pct {
+  font: inherit;
+  font-size: 0.8rem;
+  min-width: 48px;
+  border: 0;
+  background: none;
+  color: var(--nx-text);
+  cursor: pointer;
+}
+.ligado {
+  background: color-mix(in srgb, var(--nx-primary) 16%, transparent);
+  color: var(--nx-primary);
+  border-radius: 8px;
+}
+.alerta {
+  color: var(--nx-warning-text);
+}
+.dados {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.corpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 290px;
+  gap: 10px;
+  position: relative;
+}
+.esquerda,
+.direita {
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-radius: 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.corpo.compacto {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+.corpo.compacto .esquerda {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 270px;
+  box-shadow: var(--nx-shadow-lg);
+}
+.corpo.compacto .esquerda.aberto {
+  display: block;
+}
+.canvas {
+  min-height: 0;
+  height: 100%;
+}

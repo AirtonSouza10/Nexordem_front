@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { HttpContext } from '@angular/common/http';
 import { SEM_AVISO_DE_ERRO } from '../../core/http/erro.interceptor';
 import { montarParams } from '../../core/http/params';
+import { VariaveisService } from '../../core/variaveis/variaveis.service';
 import { Pagina } from '../../core/models/auth.models';
 import {
   Campanha,
@@ -29,6 +30,7 @@ import {
   StatusCampanha,
   StatusEnvioCampanha,
   CategoriaTemplate,
+  EscopoTemplate,
   TemplateMailing,
   TemplateRequest,
   TemplateResumo,
@@ -64,6 +66,7 @@ import { ExportacaoService } from '../../shared/exportacao.service';
 @Injectable({ providedIn: 'root' })
 export class MailingService {
   private readonly http = inject(HttpClient);
+  private readonly registro = inject(VariaveisService);
   private readonly exportacao = inject(ExportacaoService);
   readonly url = `${environment.apiUrl}/mailing`;
 
@@ -260,10 +263,9 @@ export class MailingService {
 
   // ------------------------------ editor ------------------------------
 
+  /** Variaveis do mailing (registro central): as padrao e os campos extras dos contatos da unidade. */
   variaveis(unidadeId: number): Observable<VariavelEmail[]> {
-    return this.http.get<VariavelEmail[]>(`${this.url}/editor/variaveis`, {
-      params: montarParams({ unidadeId }),
-    });
+    return this.registro.lista('MAILING_CONTATO', unidadeId);
   }
 
   previa(dados: EmailEditorRequest): Observable<PreviaEmail> {
@@ -313,10 +315,22 @@ export class MailingService {
     unidadeId: number,
     categoria?: CategoriaTemplate | null,
     arquivados = false,
+    escopo?: EscopoTemplate | null,
   ): Observable<TemplateResumo[]> {
     return this.http.get<TemplateResumo[]>(`${this.url}/templates`, {
-      params: montarParams({ unidadeId, categoria, arquivados }),
+      params: montarParams({ unidadeId, categoria, arquivados, escopo }),
     });
+  }
+
+  /** Marca (ou desmarca) o template de evento como o padrão da finalidade no nível dele. */
+  padraoTemplate(id: number, padrao: boolean): Observable<TemplateResumo> {
+    return this.http.put<TemplateResumo>(
+      `${this.url}/templates/${id}/padrao`,
+      {},
+      {
+        params: montarParams({ padrao }),
+      },
+    );
   }
 
   template(id: number): Observable<TemplateMailing> {

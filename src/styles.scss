@@ -269,3 +269,9 @@ table,
     overflow-wrap: anywhere;
   }
 }
+
+/* dialogo em tela cheia (editor visual dentro de um assistente) */
+.nx-dialogo-tela-cheia .mat-mdc-dialog-surface {
+  border-radius: 0;
+  padding: 0;
+}

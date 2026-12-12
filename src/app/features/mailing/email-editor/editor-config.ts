@@ -94,6 +94,241 @@ export function rodapeMjml(): string {
 </mj-section>`;
 }
 
+/** Rodape dos e-mails dos eventos: aviso transacional, sem descadastro (o e-mail decorre da inscricao). */
+export function rodapeTransacionalMjml(): string {
+  return `<mj-section css-class="${CLASSE_RODAPE}" background-color="${MARCA.fundo}" padding="16px 0 28px">
+  <mj-column>
+    <mj-text align="center" font-family="${aspas(MARCA.fonte)}" font-size="12px" line-height="1.6" color="${MARCA.secundario}">
+      <strong style="color:${MARCA.navy};">{{unidade.nome}}</strong><br>
+      Você recebeu este e-mail por causa da sua inscrição em um evento da {{unidade.nome}}.
+    </mj-text>
+  </mj-column>
+</mj-section>`;
+}
+
+/** Rodape dos comunicados do evento (campanhas): aviso e link de descadastro, obrigatorio em todo comunicado. */
+export function rodapeDivulgacaoMjml(): string {
+  const link = `color:${MARCA.secundario};text-decoration:underline;`;
+  return `<mj-section css-class="${CLASSE_RODAPE}" background-color="${MARCA.fundo}" padding="16px 0 28px">
+  <mj-column>
+    <mj-text align="center" font-family="${aspas(MARCA.fonte)}" font-size="12px" line-height="1.6" color="${MARCA.secundario}">
+      <strong style="color:${MARCA.navy};">{{unidade.nome}}</strong><br>
+      Você recebeu este comunicado porque participa de um evento da {{unidade.nome}}.<br>
+      <a href="{{link.descadastro}}" style="${link}">Não quero mais receber comunicados</a>
+    </mj-text>
+  </mj-column>
+</mj-section>`;
+}
+
+/** Documento em branco de um comunicado do evento: saudação do participante e rodapé com descadastro. */
+export function documentoInicialDivulgacao(): string {
+  return documentoInicial()
+    .replaceAll('{{contato.primeiroNome', '{{participante.primeiroNome')
+    .replace(rodapeMjml(), rodapeDivulgacaoMjml());
+}
+
+/**
+ * "Exibir só se...": o bloco só aparece no e-mail quando a variável tem valor. Vira a classe nx-se-<variavel>
+ * (ponto trocado por "__"), que o servidor confere no envio.
+ */
+export interface CondicaoEvento {
+  variavel: string;
+  /** Texto do seletor e do aviso no canvas. */
+  rotulo: string;
+}
+
+export const CONDICOES_EVENTO: CondicaoEvento[] = [
+  { variavel: 'evento.linkTransmissao', rotulo: 'o evento tiver transmissão' },
+  { variavel: 'evento.endereco', rotulo: 'o evento tiver endereço' },
+  { variavel: 'evento.bannerUrl', rotulo: 'o evento tiver banner' },
+  { variavel: 'evento.instrucoesPagamento', rotulo: 'houver instruções de pagamento' },
+  { variavel: 'inscricao.qrcode', rotulo: 'houver QR code (inscrição confirmada)' },
+  { variavel: 'inscricao.orientacao', rotulo: 'houver próximo passo para o participante' },
+  { variavel: 'inscricao.motivo', rotulo: 'houver motivo do cancelamento' },
+  { variavel: 'comissao.nome', rotulo: 'o evento tiver comissão organizadora' },
+  { variavel: 'certificado.codigo', rotulo: 'houver certificado' },
+];
+
+export const PREFIXO_CONDICAO = 'nx-se-';
+
+export function classeCondicao(variavel: string): string {
+  return PREFIXO_CONDICAO + variavel.replace(/\./g, '__');
+}
+
+/** Variavel da condicao a partir das classes do bloco (null = sempre aparece). */
+export function condicaoDasClasses(cssClass: string | null | undefined): string | null {
+  const c = String(cssClass ?? '')
+    .split(/\s+/)
+    .find((x) => x.startsWith(PREFIXO_CONDICAO));
+  return c ? c.slice(PREFIXO_CONDICAO.length).replace(/__/g, '.') : null;
+}
+
+/** Aviso no canvas do editor: contorno e etiqueta "Só aparece se..." nos blocos com condição. */
+export function cssCondicoes(): string {
+  const base = `[class*="${PREFIXO_CONDICAO}"]{outline:1px dashed #d97706 !important;outline-offset:-1px;position:relative}`;
+  return (
+    base +
+    CONDICOES_EVENTO.map(
+      (c) =>
+        `.${classeCondicao(c.variavel)}::before{content:"Só aparece se ${c.rotulo}";position:absolute;top:0;right:0;z-index:2;padding:1px 6px;font:600 10px/1.6 Inter,sans-serif;color:#92400e;background:#fef3c7;border-radius:0 0 0 6px;pointer-events:none}`,
+    ).join('')
+  );
+}
+
+/**
+ * Blocos dos e-mails dos eventos: dados do evento e da inscrição sem precisar digitar variáveis. Os trechos que
+ * dependem do evento (transmissão, banner, QR code) já vêm com "Exibir só se...".
+ */
+export function blocosEvento(e: EstiloGlobal = ESTILO_PADRAO): BlocoEditor[] {
+  const fonte = aspas(e.fonte);
+  const texto = (t: string, extra = '') =>
+    `<mj-text css-class="${CLASSE_EDITAVEL}" ${atributosTexto(e)}${extra}>${t}</mj-text>`;
+  const secao = (c: string, cond?: string) =>
+    `<mj-section${cond ? ` css-class="${classeCondicao(cond)}"` : ''} background-color="#ffffff" padding="8px 16px">${c}</mj-section>`;
+  const col = (c: string) => `<mj-column>${c}</mj-column>`;
+  const rotulo = (r: string) =>
+    `<span style="display:block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${MARCA.tealEscuro};">${r}</span>`;
+  const botao = (t: string, href: string, secundario = false) =>
+    `<mj-button css-class="${CLASSE_EDITAVEL}" font-family="${fonte}" background-color="${secundario ? '#ffffff' : MARCA.tealEscuro}" color="${secundario ? MARCA.tealEscuro : '#ffffff'}" border="${secundario ? `1px solid ${MARCA.tealEscuro}` : 'none'}" border-radius="8px" font-size="15px" font-weight="600" inner-padding="12px 24px" href="${href}" align="left">${t}</mj-button>`;
+  const linha = (r: string, v: string) =>
+    `<tr><td style="padding:6px 0;border-bottom:1px solid ${MARCA.borda};color:${MARCA.secundario};width:40%;">${r}</td><td style="padding:6px 0;border-bottom:1px solid ${MARCA.borda};">${v}</td></tr>`;
+  return [
+    {
+      id: 'nx-ev-cartao',
+      rotulo: 'Cartão do evento',
+      categoria: 'Evento',
+      icone: 'event',
+      conteudo:
+        secao(
+          col(
+            texto(
+              `${rotulo('Evento')}<strong style="color:${MARCA.navy};font-size:16px;">{{evento.titulo}}</strong><br><br>` +
+                `${rotulo('Quando')}{{evento.dataInicio}}, das {{evento.horaInicio}} às {{evento.horaFim}}<br><br>` +
+                `${rotulo('Onde')}{{evento.local}}{{#evento.endereco}}<br>{{evento.endereco}}{{/evento.endereco}}`,
+              ` container-background-color="#f8fafc" padding="16px 20px"`,
+            ),
+          ),
+        ) +
+        secao(
+          col(
+            texto(
+              `${rotulo('Transmissão')}<a href="{{evento.linkTransmissao}}">Assistir on-line</a>`,
+              ` container-background-color="#f8fafc" padding="0 20px 16px"`,
+            ),
+          ),
+          'evento.linkTransmissao',
+        ),
+    },
+    {
+      id: 'nx-ev-banner',
+      rotulo: 'Banner do evento',
+      categoria: 'Evento',
+      icone: 'panorama',
+      conteudo: secao(
+        col(
+          `<mj-image src="{{evento.bannerUrl}}" alt="{{evento.titulo}}" padding="0 25px"></mj-image>`,
+        ),
+        'evento.bannerUrl',
+      ),
+    },
+    {
+      id: 'nx-ev-qrcode',
+      rotulo: 'QR code da inscrição',
+      categoria: 'Evento',
+      icone: 'qr_code_2',
+      conteudo: secao(
+        col(
+          texto('{{inscricao.qrcode}}', ' align="center"') +
+            texto(
+              'Apresente este QR code na entrada.<br>Código da inscrição: <strong>{{inscricao.codigo}}</strong>',
+              ` align="center" font-size="13px" color="${MARCA.secundario}"`,
+            ),
+        ),
+        'inscricao.qrcode',
+      ),
+    },
+    {
+      id: 'nx-ev-orientacao',
+      rotulo: 'Próximo passo',
+      categoria: 'Evento',
+      icone: 'directions',
+      conteudo: secao(
+        col(
+          texto(
+            '{{inscricao.orientacao}}',
+            ' container-background-color="#f8fafc" padding="12px 20px"',
+          ),
+        ),
+        'inscricao.orientacao',
+      ),
+    },
+    {
+      id: 'nx-ev-dados',
+      rotulo: 'Dados da inscrição',
+      categoria: 'Evento',
+      icone: 'badge',
+      conteudo: secao(
+        col(
+          texto(
+            `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;">` +
+              linha('Código', '<strong>{{inscricao.codigo}}</strong>') +
+              linha('Situação', '{{inscricao.situacao}}') +
+              linha('Categoria', '{{inscricao.categoria}}') +
+              linha('Valor', '{{inscricao.valor}}') +
+              `</table>`,
+          ),
+        ),
+      ),
+    },
+    {
+      id: 'nx-ev-minha-inscricao',
+      rotulo: 'Botão: minha inscrição',
+      categoria: 'Evento',
+      icone: 'how_to_reg',
+      conteudo: botao('Ver minha inscrição', '{{inscricao.linkConsulta}}'),
+    },
+    {
+      id: 'nx-ev-pagina',
+      rotulo: 'Botão: página do evento',
+      categoria: 'Evento',
+      icone: 'open_in_new',
+      conteudo: botao('Página do evento', '{{evento.link}}', true),
+    },
+    {
+      id: 'nx-ev-transmissao',
+      rotulo: 'Botão: transmissão',
+      categoria: 'Evento',
+      icone: 'live_tv',
+      conteudo: secao(
+        col(botao('Assistir à transmissão', '{{evento.linkTransmissao}}')),
+        'evento.linkTransmissao',
+      ),
+    },
+    {
+      id: 'nx-ev-agenda',
+      rotulo: 'Adicionar à agenda',
+      categoria: 'Evento',
+      icone: 'calendar_add_on',
+      conteudo: botao('Adicionar à agenda', '{{evento.linkAgenda}}', true),
+    },
+    {
+      id: 'nx-ev-certificado',
+      rotulo: 'Certificado',
+      categoria: 'Evento',
+      icone: 'workspace_premium',
+      conteudo: secao(
+        col(
+          texto(
+            'Código de validação: <strong>{{certificado.codigo}}</strong><br>Qualquer pessoa pode conferir a autenticidade no link abaixo.',
+            ' container-background-color="#f8fafc" padding="12px 20px"',
+          ) + botao('Validar certificado', '{{certificado.urlValidacao}}'),
+        ),
+        'certificado.codigo',
+      ),
+    },
+  ];
+}
+
 /**
  * Cabecalho do documento: fonte padrao (mj-all) e cor dos links. Os demais atributos vao explicitos em cada
  * bloco, porque o canvas do editor renderiza cada bloco sem o mj-head (e o e-mail ficaria diferente da tela).
@@ -140,7 +375,7 @@ export function documentoInicial(): string {
 export interface BlocoEditor {
   id: string;
   rotulo: string;
-  categoria: 'Estrutura' | 'Conteúdo';
+  categoria: 'Estrutura' | 'Conteúdo' | 'Evento';
   icone: string;
   conteudo: string;
   /** So SUPER_ADMIN (HTML livre). */
