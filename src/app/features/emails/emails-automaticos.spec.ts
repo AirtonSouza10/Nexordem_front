@@ -28,11 +28,7 @@ describe('EmailsAutomaticos', () => {
 
   function montar(podeEditar = true) {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     const f = TestBed.createComponent(EmailsAutomaticos);
