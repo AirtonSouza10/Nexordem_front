@@ -121,6 +121,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
+    // o mesmo editor, com o template personalizado de um e-mail do evento (aba E-mails)
+    path: 'eventos/:eventoId/emails-automaticos/:finalidade/editor',
+    title: 'E-mail do evento',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),

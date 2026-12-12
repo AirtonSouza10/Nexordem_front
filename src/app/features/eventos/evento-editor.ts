@@ -93,6 +93,8 @@ interface AcaoMenu {
 export class EventoEditor {
   /** Parametro da rota: id do evento ou "novo". */
   readonly id = input<string>();
+  /** ?aba=emails: abre direto na aba (volta do editor de e-mail do evento). */
+  readonly abaInicial = input<string>(undefined, { alias: 'aba' });
 
   private readonly service = inject(EventosService);
   private readonly mailing = inject(MailingService);
@@ -233,6 +235,10 @@ export class EventoEditor {
       next: (e) => {
         this.aplicar(e);
         this.carregando.set(false);
+        if (this.abaInicial() === 'emails') {
+          // Dados, Programacao, Equipe, Ingressos, Formulario, E-mails
+          setTimeout(() => this.aba.set(e.papel === 'CHECKIN' ? 3 : 5));
+        }
       },
       error: () => {
         this.carregando.set(false);

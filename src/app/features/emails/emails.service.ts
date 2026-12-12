@@ -7,11 +7,17 @@ import { VariaveisService } from '../../core/variaveis/variaveis.service';
 import { Pagina } from '../../core/models/auth.models';
 import {
   ConfiguracaoEmailEvento,
+  EmailAutomatico,
+  EmailEventoTemplate,
+  EmailEventoTemplateRequest,
   EmailMensagem,
+  EmailsAutomaticosEvento,
+  FinalidadeEmailEvento,
   ModeloEmail,
   ModeloEmailRequest,
   ModeloVisual,
   PreviaEmail,
+  PreviaEmailEventoRequest,
   StatusEmail,
   VariavelEmail,
 } from '../../core/models/emails.models';
@@ -85,6 +91,67 @@ export class EmailsService {
   ): Observable<ConfiguracaoEmailEvento> {
     return this.http.put<ConfiguracaoEmailEvento>(
       `${this.api}/eventos/${eventoId}/emails-automaticos`,
+      dados,
+    );
+  }
+
+  // aba "E-mails automáticos": um item por finalidade
+  private finalidades(eventoId: number): string {
+    return `${this.api}/eventos/${eventoId}/emails-automaticos/finalidades`;
+  }
+
+  automaticos(eventoId: number): Observable<EmailsAutomaticosEvento> {
+    return this.http.get<EmailsAutomaticosEvento>(this.finalidades(eventoId));
+  }
+
+  ativarAutomatico(
+    eventoId: number,
+    f: FinalidadeEmailEvento,
+    ativo: boolean,
+  ): Observable<EmailAutomatico> {
+    return this.http.put<EmailAutomatico>(`${this.finalidades(eventoId)}/${f}/ativo`, { ativo });
+  }
+
+  diasLembrete(eventoId: number, dias: number): Observable<void> {
+    return this.http.put<void>(`${this.finalidades(eventoId)}/LEMBRETE/dias/${dias}`, {});
+  }
+
+  templateEvento(eventoId: number, f: FinalidadeEmailEvento): Observable<EmailEventoTemplate> {
+    return this.http.get<EmailEventoTemplate>(`${this.finalidades(eventoId)}/${f}/template`);
+  }
+
+  /** "Personalizar para este evento": copia o template em uso (ou devolve o já personalizado). */
+  personalizar(eventoId: number, f: FinalidadeEmailEvento): Observable<EmailEventoTemplate> {
+    return this.http.post<EmailEventoTemplate>(`${this.finalidades(eventoId)}/${f}/template`, {});
+  }
+
+  salvarTemplateEvento(
+    eventoId: number,
+    f: FinalidadeEmailEvento,
+    dados: EmailEventoTemplateRequest,
+  ): Observable<EmailEventoTemplate> {
+    return this.http.put<EmailEventoTemplate>(`${this.finalidades(eventoId)}/${f}/template`, dados);
+  }
+
+  voltarAoPadrao(eventoId: number, f: FinalidadeEmailEvento): Observable<EmailAutomatico> {
+    return this.http.delete<EmailAutomatico>(`${this.finalidades(eventoId)}/${f}/template`);
+  }
+
+  previaEvento(
+    eventoId: number,
+    f: FinalidadeEmailEvento,
+    dados: PreviaEmailEventoRequest,
+  ): Observable<PreviaEmail> {
+    return this.http.post<PreviaEmail>(`${this.finalidades(eventoId)}/${f}/previa`, dados);
+  }
+
+  testeEvento(
+    eventoId: number,
+    f: FinalidadeEmailEvento,
+    dados: PreviaEmailEventoRequest,
+  ): Observable<{ enviadosPara: string[]; dadosDe: string }> {
+    return this.http.post<{ enviadosPara: string[]; dadosDe: string }>(
+      `${this.finalidades(eventoId)}/${f}/teste`,
       dados,
     );
   }

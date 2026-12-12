@@ -106,6 +106,78 @@ export interface ConfiguracaoEmailEvento {
   lembreteDiasAntes: number;
 }
 
+/** E-mails dos eventos que usam template (aba "E-mails automáticos"). */
+export type FinalidadeEmailEvento =
+  | 'INSCRICAO_RECEBIDA'
+  | 'PENDENTE_PAGAMENTO'
+  | 'CONFIRMACAO_INSCRICAO'
+  | 'PAGAMENTO_CONFIRMADO'
+  | 'LEMBRETE'
+  | 'LISTA_ESPERA'
+  | 'VAGA_LIBERADA'
+  | 'CANCELAMENTO_INSCRICAO'
+  | 'CANCELAMENTO_EVENTO'
+  | 'CERTIFICADO_DISPONIVEL'
+  | 'COMUNICADO_PARTICIPANTES'
+  | 'CONVITE_PALESTRANTE';
+
+/** De onde vem o template: do evento, padrão da unidade, padrão do sistema ou modelo antigo. */
+export type OrigemTemplateEmail = 'EVENTO' | 'UNIDADE' | 'SISTEMA' | 'LEGADO';
+
+export interface EmailAutomatico {
+  finalidade: FinalidadeEmailEvento;
+  rotulo: string;
+  descricao: string;
+  /** O sistema envia sozinho (os outros são bases do envio manual). */
+  automatico: boolean;
+  ativo: boolean;
+  /** null: não há template e o e-mail não sai. */
+  origem: OrigemTemplateEmail | null;
+  origemRotulo: string;
+  templateId: number | null;
+  templateNome: string | null;
+  assunto: string | null;
+  personalizado: boolean;
+  atualizadoEm: string | null;
+}
+
+export interface EmailsAutomaticosEvento {
+  lembreteDiasAntes: number;
+  itens: EmailAutomatico[];
+}
+
+export interface EmailEventoTemplate {
+  id: number;
+  eventoId: number;
+  unidadeId: number;
+  finalidade: FinalidadeEmailEvento;
+  rotulo: string;
+  nome: string;
+  assunto: string | null;
+  preHeader: string | null;
+  conteudoJson: unknown | null;
+  mjml: string | null;
+  htmlCompilado: string;
+  versao: number;
+  atualizadoEm: string;
+}
+
+export interface EmailEventoTemplateRequest {
+  assunto: string | null;
+  preHeader: string | null;
+  conteudoJson: unknown | null;
+  html: string;
+}
+
+/** Prévia ou teste: sem html usa o template em uso; sem código, participante de exemplo. */
+export interface PreviaEmailEventoRequest {
+  codigoInscricao: string | null;
+  assunto?: string | null;
+  preHeader?: string | null;
+  html?: string | null;
+  emails?: string[];
+}
+
 export interface EmailMensagem {
   id: number;
   inscricaoId: number | null;
