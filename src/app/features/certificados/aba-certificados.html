@@ -12,22 +12,24 @@
       </p>
     </div>
     <div class="botoes">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tipo-previa">
-        <mat-label>Prévia de</mat-label>
-        <mat-select [(ngModel)]="tipoPrevia">
-          <mat-option value="PARTICIPANTE">Participante</mat-option>
-          <mat-option value="PALESTRANTE">Palestrante</mat-option>
-          <mat-option value="ORGANIZADOR">Organização</mat-option>
-        </mat-select>
-      </mat-form-field>
-      <button
-        mat-stroked-button
-        type="button"
-        (click)="previa()"
-        [disabled]="!config() || gerandoPrevia()"
-      >
-        <mat-icon>visibility</mat-icon> Pré-visualizar
-      </button>
+      @if (!podeConfigurar()) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tipo-previa">
+          <mat-label>Prévia de</mat-label>
+          <mat-select [(ngModel)]="tipoPrevia">
+            <mat-option value="PARTICIPANTE">Participante</mat-option>
+            <mat-option value="PALESTRANTE">Palestrante</mat-option>
+            <mat-option value="ORGANIZADOR">Organização</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="previa()"
+          [disabled]="!config() || gerandoPrevia()"
+        >
+          <mat-icon>visibility</mat-icon> Pré-visualizar
+        </button>
+      }
       @if (podeConfigurar()) {
         <button
           mat-flat-button
@@ -46,44 +48,17 @@
 
   @if (config(); as c) {
     @if (podeConfigurar()) {
-      <div class="grade-campos">
-        <mat-form-field appearance="outline">
-          <mat-label>Modelo dos participantes</mat-label>
-          <mat-select
-            [ngModel]="c.modeloParticipanteId"
-            (ngModelChange)="alterar('modeloParticipanteId', $event)"
-          >
-            <mat-option [value]="null">Padrão da unidade</mat-option>
-            @for (m of modelosAtivos(); track m.id) {
-              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Modelo dos palestrantes</mat-label>
-          <mat-select
-            [ngModel]="c.modeloPalestranteId"
-            (ngModelChange)="alterar('modeloPalestranteId', $event)"
-          >
-            <mat-option [value]="null">O mesmo dos participantes</mat-option>
-            @for (m of modelosAtivos(); track m.id) {
-              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Modelo da organização e equipe</mat-label>
-          <mat-select
-            [ngModel]="c.modeloOrganizadorId"
-            (ngModelChange)="alterar('modeloOrganizadorId', $event)"
-          >
-            <mat-option [value]="null">O mesmo dos participantes</mat-option>
-            @for (m of modelosAtivos(); track m.id) {
-              <mat-option [value]="m.id">{{ m.nome }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
+      <app-modelos-do-evento
+        [evento]="evento()"
+        [config]="c"
+        [podeConfigurar]="podeConfigurar()"
+        [modelosHtml]="modelos()"
+        [ocupado]="gerandoPrevia() || salvando()"
+        (alterar)="alterarVarios($event)"
+        (previa)="previaDe($event)"
+        (personalizar)="personalizar($event)"
+        (voltar)="voltarAoModelo($event)"
+      />
     }
 
     <p class="secundario">

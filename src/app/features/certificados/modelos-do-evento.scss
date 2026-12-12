@@ -1,0 +1,115 @@
+.tipos {
+  list-style: none;
+  margin: 0 0 var(--nx-space-3);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--nx-space-3);
+}
+.tipo {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-lg);
+  background: var(--nx-surface);
+  overflow: hidden;
+}
+.capa {
+  height: 150px;
+  display: grid;
+  background: var(--nx-surface-muted);
+  app-miniatura-template {
+    height: 150px;
+    padding: var(--nx-space-2);
+  }
+  &.vazia {
+    place-items: center;
+    color: var(--nx-text-muted);
+    mat-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+.corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--nx-space-3) var(--nx-space-3) 0;
+  flex: 1;
+  h3 {
+    margin: 0;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--nx-text-muted);
+  }
+}
+.nome {
+  font-weight: 600;
+}
+.chip {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-primary) 12%, transparent);
+  &.evento {
+    background: color-mix(in srgb, var(--nx-success) 18%, transparent);
+  }
+  &.apagado {
+    background: var(--nx-surface-muted);
+    color: var(--nx-text-muted);
+  }
+}
+.dica {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--nx-text-muted);
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: var(--nx-space-2) var(--nx-space-2);
+  margin-top: var(--nx-space-2);
+  border-top: 1px solid var(--nx-border);
+}
+.linha {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-top: 1px dashed var(--nx-border);
+  padding-top: 4px;
+}
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 var(--nx-space-4);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--nx-surface-muted);
+  font-size: 0.88rem;
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--nx-primary);
+  }
+}
+@media (max-width: 600px) {
+  .tipos {
+    grid-template-columns: 1fr;
+  }
+}

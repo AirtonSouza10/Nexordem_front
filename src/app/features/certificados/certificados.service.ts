@@ -19,6 +19,7 @@ import {
 } from '../../core/models/certificados.models';
 import { VariavelEmail } from '../../core/models/emails.models';
 import { SEM_AVISO_DE_ERRO } from '../../core/http/erro.interceptor';
+import { CertificadoTemplate } from './editor-certificado/editor-certificado.service';
 
 const SILENCIOSO = () => new HttpContext().set(SEM_AVISO_DE_ERRO, true);
 
@@ -89,6 +90,16 @@ export class CertificadosService {
   // por evento
   private base(eventoId: number): string {
     return `${this.api}/eventos/${eventoId}/certificados`;
+  }
+
+  /** Copia o modelo do tipo para o evento e passa a usa-la; devolve a copia (abrir no editor). */
+  personalizar(eventoId: number, tipo: TipoCertificado): Observable<CertificadoTemplate> {
+    return this.http.post<CertificadoTemplate>(`${this.base(eventoId)}/personalizacao/${tipo}`, {});
+  }
+
+  /** O tipo volta ao modelo de origem (a copia do evento e arquivada). */
+  voltarAoModelo(eventoId: number, tipo: TipoCertificado): Observable<void> {
+    return this.http.delete<void>(`${this.base(eventoId)}/personalizacao/${tipo}`);
   }
 
   configuracao(eventoId: number): Observable<ConfiguracaoCertificado> {

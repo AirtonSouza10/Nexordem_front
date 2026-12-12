@@ -33,7 +33,23 @@ export interface CertificadoTemplate {
   /** Personalizacao de evento de um modelo "so conteudo": so os textos editaveis mudam. */
   layoutTravado: boolean;
   origemId: number | null;
+  /** Modelo antigo (imagem de fundo) do qual este foi convertido. */
+  modeloLegadoId: number | null;
   design: DesignCertificado | null;
+}
+
+/** Situacao de um modelo antigo na conversao para o editor visual. */
+export interface MigracaoModelo {
+  modeloId: number;
+  nome: string;
+  tipo: 'HTML' | 'IMAGEM_FUNDO';
+  unidadeNome: string | null;
+  ativo: boolean;
+  situacao: 'CONVERTIDO' | 'HTML' | 'PENDENTE';
+  templateId: number | null;
+  /** 0..1 entre o PDF antigo e o novo com os dados de exemplo. */
+  similaridade: number | null;
+  avisos: string[];
 }
 
 export interface VersaoTemplate {
@@ -97,6 +113,10 @@ export class EditorCertificadoService {
 
   salvar(id: number, dados: CertificadoTemplateRequest): Observable<CertificadoTemplate> {
     return this.http.put<CertificadoTemplate>(`${this.templates}/${id}`, dados);
+  }
+
+  migracao(): Observable<MigracaoModelo[]> {
+    return this.http.get<MigracaoModelo[]>(`${this.templates}/migracao`);
   }
 
   versoes(id: number): Observable<VersaoTemplate[]> {

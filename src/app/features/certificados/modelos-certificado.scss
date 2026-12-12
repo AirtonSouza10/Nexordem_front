@@ -131,8 +131,28 @@
     height: 200px;
   }
 }
+.migracao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px 10px;
+  font-size: 0.85rem;
+  color: var(--nx-text-muted);
+  border-bottom: 1px solid var(--nx-border);
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin: 0 !important;
+  }
+}
 @media (max-width: 600px) {
   .filtros mat-form-field:not(.busca) {
     flex: 1 1 40%;
   }
+}
+.lista-html li:has(.migracao) > a {
+  border-bottom: none;
 }

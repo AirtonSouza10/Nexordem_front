@@ -93,7 +93,7 @@ interface AcaoMenu {
 export class EventoEditor {
   /** Parametro da rota: id do evento ou "novo". */
   readonly id = input<string>();
-  /** ?aba=emails: abre direto na aba (volta do editor de e-mail do evento). */
+  /** ?aba=emails ou ?aba=certificados: abre direto na aba (volta dos editores do evento). */
   readonly abaInicial = input<string>(undefined, { alias: 'aba' });
 
   private readonly service = inject(EventosService);
@@ -238,6 +238,9 @@ export class EventoEditor {
         if (this.abaInicial() === 'emails') {
           // Dados, Programacao, Equipe, Ingressos, Formulario, E-mails
           setTimeout(() => this.aba.set(e.papel === 'CHECKIN' ? 3 : 5));
+        } else if (this.abaInicial() === 'certificados' && e.papel !== 'CHECKIN') {
+          // ... E-mails, Certificados (volta do editor de certificado do evento)
+          setTimeout(() => this.aba.set(6));
         }
       },
       error: () => {

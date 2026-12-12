@@ -1,0 +1,70 @@
+<ul class="tipos">
+  @for (e of escolhas(); track e.t.tipo) {
+    <li class="tipo">
+      <div class="capa" [class.vazia]="!e.template">
+        @if (e.template; as t) {
+          <app-miniatura-template [template]="t" />
+        } @else {
+          <mat-icon aria-hidden="true">{{
+            e.modelo?.tipo === 'IMAGEM_FUNDO' ? 'image' : 'code'
+          }}</mat-icon>
+        }
+      </div>
+      <div class="corpo">
+        <h3>{{ e.t.rotulo }}</h3>
+        <strong class="nome">{{ e.nome }}</strong>
+        <span class="chip" [class.evento]="e.template?.eventoId" [class.apagado]="e.herdado">{{
+          e.origem
+        }}</span>
+        @if (e.convertido && podeConfigurar()) {
+          <p class="dica">
+            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+            <span>Este modelo já tem uma versão no editor visual.</span>
+            <button mat-button type="button" (click)="usarConvertido(e)">Usar</button>
+          </p>
+        }
+      </div>
+      <div class="acoes">
+        @if (podeConfigurar()) {
+          <button mat-stroked-button type="button" (click)="trocar(e)" [disabled]="ocupado()">
+            <mat-icon>swap_horiz</mat-icon> Trocar
+          </button>
+        }
+        <button mat-button type="button" (click)="previa.emit(e.t.tipo)" [disabled]="ocupado()">
+          <mat-icon>visibility</mat-icon> Pré-visualizar
+        </button>
+        @if (!e.herdado && e.template?.eventoId && podeConfigurar()) {
+          <div class="linha">
+            <a
+              mat-button
+              [routerLink]="['/modelos-certificado/visual', e.template!.id]"
+              [attr.aria-label]="'Editar a personalização de ' + e.t.rotulo"
+              ><mat-icon>edit</mat-icon> Editar personalização</a
+            >
+            <button mat-button type="button" (click)="voltar.emit(e.t.tipo)" [disabled]="ocupado()">
+              <mat-icon>undo</mat-icon> Voltar ao modelo da unidade
+            </button>
+          </div>
+        } @else if (podePersonalizar(e) && !e.herdado) {
+          <div class="linha">
+            <button
+              mat-button
+              type="button"
+              (click)="personalizar.emit(e.t.tipo)"
+              [disabled]="ocupado()"
+            >
+              <mat-icon>tune</mat-icon> Personalizar para este evento
+            </button>
+          </div>
+        }
+      </div>
+    </li>
+  }
+</ul>
+<p class="aviso" role="note">
+  <mat-icon aria-hidden="true">info</mat-icon>
+  <span
+    >Certificados já emitidos não mudam. Uma reemissão usa o modelo que estiver escolhido aqui no
+    momento.</span
+  >
+</p>

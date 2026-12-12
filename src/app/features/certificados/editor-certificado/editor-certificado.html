@@ -15,12 +15,22 @@
 <div class="medidor" #medidor aria-hidden="true"></div>
 
 <header class="cabecalho">
-  <a
-    mat-icon-button
-    routerLink="/modelos-certificado"
-    aria-label="Voltar aos modelos de certificado"
-    ><mat-icon>arrow_back</mat-icon></a
-  >
+  @if (template()?.eventoId; as ev) {
+    <a
+      mat-icon-button
+      [routerLink]="['/eventos', ev]"
+      [queryParams]="{ aba: 'certificados' }"
+      aria-label="Voltar aos certificados do evento"
+      ><mat-icon>arrow_back</mat-icon></a
+    >
+  } @else {
+    <a
+      mat-icon-button
+      routerLink="/modelos-certificado"
+      aria-label="Voltar aos modelos de certificado"
+      ><mat-icon>arrow_back</mat-icon></a
+    >
+  }
   <div class="titulo">
     <label class="sr-only" for="nome-modelo">Nome do modelo</label>
     <input

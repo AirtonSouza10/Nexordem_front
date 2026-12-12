@@ -90,6 +90,10 @@ export interface ConfiguracaoCertificado {
   incluirVerso: boolean;
   cargaEquipe: CargaEquipe;
   emitirAoFinalizar: boolean;
+  /** Template do editor visual do tipo (tem precedencia sobre o modelo antigo). */
+  templateParticipanteId: number | null;
+  templatePalestranteId: number | null;
+  templateOrganizadorId: number | null;
 }
 
 export interface CertificadoResumo {

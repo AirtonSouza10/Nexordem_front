@@ -168,6 +168,27 @@
           </span>
           <mat-icon aria-hidden="true">chevron_right</mat-icon>
         </a>
+        @if (migracao()[m.id]; as mg) {
+          @if (mg.situacao === 'CONVERTIDO' && mg.templateId) {
+            <p class="migracao">
+              <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+              <span>
+                Convertido para o editor visual
+                @if (mg.similaridade != null) {
+                  ({{ mg.similaridade * 100 | number: '1.0-0' }}% igual ao PDF antigo)
+                }
+                @for (a of mg.avisos; track a) {
+                  <br /><small>{{ a }}</small>
+                }
+              </span>
+              <a mat-button [routerLink]="['/modelos-certificado/visual', mg.templateId]"
+                >Abrir versão do editor</a
+              >
+            </p>
+          } @else if (mg.situacao === 'PENDENTE') {
+            <p class="migracao"><small>Conversão pendente: confira o log do servidor.</small></p>
+          }
+        }
       </li>
     }
   </ul>

@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,6 +26,7 @@ import {
   CategoriaCertificado,
   CertificadoTemplate,
   EditorCertificadoService,
+  MigracaoModelo,
 } from './editor-certificado/editor-certificado.service';
 import { Orientacao } from './render/design-certificado';
 import { filtrarGaleria, FiltrosGaleria, ordemGaleria } from './galeria/filtro-galeria';
@@ -38,6 +39,7 @@ import { DadosVersoes, VersoesDialog } from './galeria/versoes-dialog';
   selector: 'app-modelos-certificado',
   imports: [
     DatePipe,
+    DecimalPipe,
     FormsModule,
     RouterLink,
     MatButtonModule,
@@ -73,6 +75,8 @@ export class ModelosCertificado {
   protected readonly templates = signal<CertificadoTemplate[]>([]);
   protected readonly modelosHtml = signal<ModeloCertificado[]>([]);
   protected readonly carregando = signal(true);
+  /** Conversao de cada modelo antigo para o editor visual, por id do modelo. */
+  protected readonly migracao = signal<Record<number, MigracaoModelo>>({});
 
   protected readonly busca = signal('');
   protected readonly escopo = signal<FiltrosGaleria['escopo']>(null);
@@ -100,6 +104,9 @@ export class ModelosCertificado {
     inject(CertificadosService)
       .modelos()
       .subscribe((l) => this.modelosHtml.set(l));
+    this.api
+      .migracao()
+      .subscribe((l) => this.migracao.set(Object.fromEntries(l.map((m) => [m.modeloId, m]))));
   }
 
   private recarregar(): void {
