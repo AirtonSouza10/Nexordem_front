@@ -32,7 +32,7 @@ export class VisualizadorPdf {
     this.liberar();
     if (!b) return null;
     this.ultimo = URL.createObjectURL(b);
-    return this.sanitizer.bypassSecurityTrustResourceUrl(this.ultimo + '#view=FitH');
+    return this.sanitizer.bypassSecurityTrustResourceUrl(this.ultimo + '#view=FitH&navpanes=0');
   });
 
   constructor() {

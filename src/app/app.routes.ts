@@ -217,6 +217,13 @@ export const routes: Routes = [
           import('./features/certificados/modelos-certificado').then((m) => m.ModelosCertificado),
       },
       {
+        path: 'modelos-certificado/editor-visual-previa',
+        title: 'Editor visual de certificados (prévia)',
+        canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],
+        loadComponent: () =>
+          import('./features/certificados/editor-visual-previa').then((m) => m.EditorVisualPrevia),
+      },
+      {
         path: 'modelos-certificado/:id',
         title: 'Modelo de certificado',
         canActivate: [perfilGuard('SUPER_ADMIN', 'GESTOR')],

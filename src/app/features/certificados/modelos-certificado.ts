@@ -14,9 +14,14 @@ import { CertificadosService } from './certificados.service';
   template: `
     <div class="cabecalho">
       <h1>Modelos de certificado</h1>
-      <a mat-flat-button routerLink="/modelos-certificado/novo"
-        ><mat-icon>add</mat-icon> Novo modelo</a
-      >
+      <span class="acoes">
+        <a mat-stroked-button routerLink="/modelos-certificado/editor-visual-previa"
+          ><mat-icon>science</mat-icon> Editor visual (prévia)</a
+        >
+        <a mat-flat-button routerLink="/modelos-certificado/novo"
+          ><mat-icon>add</mat-icon> Novo modelo</a
+        >
+      </span>
     </div>
     <p class="ajuda">
       Layouts usados nos certificados dos eventos (A4). Cada evento escolhe o modelo e o texto na
@@ -71,6 +76,11 @@ import { CertificadosService } from './certificados.service';
   `,
   styleUrl: '../precos/precos.scss',
   styles: `
+    .acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .link-cartao {
       color: inherit;
       text-decoration: none;
