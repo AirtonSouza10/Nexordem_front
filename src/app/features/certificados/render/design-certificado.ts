@@ -85,6 +85,8 @@ export interface PropsTexto extends EstiloTexto {
   /** reduzir: diminui a fonte ate caber na caixa (nomes longos), sem passar de `tamanhoMinimo`. */
   ajuste?: 'nenhum' | 'reduzir';
   tamanhoMinimo?: number;
+  /** Recuo da primeira linha do paragrafo, em mm (texto de ata, como o termo de posse). */
+  recuoPrimeiraLinha?: number;
   /** false: uma linha so (o nome nunca quebra). */
   quebrar?: boolean;
 }
