@@ -94,6 +94,22 @@ describe('renderizarCertificado', () => {
     );
   });
 
+  it('recuo da primeira linha vira text-indent; sem o campo, nada muda', async () => {
+    const d = design();
+    const el = d.paginas[0].elementos[0];
+    if (el.tipo !== 'texto') throw new Error('esperava texto');
+    const alvo = document.createElement('div');
+    let t = (
+      await renderizarCertificado(d, alvo, opcoes('previa'))
+    ).paginas[0].querySelector<HTMLElement>('[data-elemento="nome"] > div')!;
+    expect(t.style.textIndent).toBe('');
+    el.props.recuoPrimeiraLinha = 12.7;
+    t = (
+      await renderizarCertificado(d, alvo, opcoes('previa'))
+    ).paginas[0].querySelector<HTMLElement>('[data-elemento="nome"] > div')!;
+    expect(t.style.textIndent).toBe('12.7mm');
+  });
+
   it('no PDF o fundo em PDF fica transparente (o backend poe o original por baixo)', async () => {
     const alvo = document.createElement('div');
     const {

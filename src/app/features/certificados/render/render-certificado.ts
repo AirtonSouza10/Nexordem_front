@@ -362,6 +362,9 @@ function texto(ctx: Contexto, el: HTMLElement, p: PropsTexto): void {
   textoRico(ctx.doc, p.texto ?? '', t);
   aplicarEstilo(ctx, t, p);
   t.style.whiteSpace = p.quebrar === false ? 'pre' : 'pre-wrap';
+  if (p.recuoPrimeiraLinha) {
+    t.style.textIndent = `${Number(p.recuoPrimeiraLinha)}mm`;
+  }
   if (p.ajuste === 'reduzir') {
     el.dataset['ajuste'] = 'reduzir';
     el.dataset['tamanho'] = String(p.tamanho);
