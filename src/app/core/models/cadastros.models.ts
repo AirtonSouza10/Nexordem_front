@@ -30,14 +30,37 @@ export interface Usuario {
   unidades: UnidadeResumo[];
   criadoEm: string;
   atualizadoEm: string;
+  /** Hub: administrador da empresa (todos os sistemas liberados). */
+  administrador?: boolean;
+  /** Hub: acesso a cada sistema (desligado = sem acesso, perfil guardado). */
+  acessos?: AcessoUsuario[];
+}
+
+export interface AcessoUsuario {
+  sistema: string;
+  nome: string;
+  perfil: Perfil;
+  ativo: boolean;
+}
+
+/** Sistema liberado para a empresa e os perfis que ele aceita. */
+export interface SistemaDisponivel {
+  codigo: string;
+  nome: string;
+  icone: string;
+  cor: string;
+  perfis: Perfil[];
 }
 
 export interface UsuarioRequest {
   nome: string;
   email: string;
   senha: string | null;
-  perfil: Perfil;
   unidadeIds: number[];
+  /** Formato antigo (um perfil no sistema atual); com administrador/acessos, fica de fora. */
+  perfil?: Perfil;
+  administrador?: boolean;
+  acessos?: { sistema: string; perfil: Perfil }[];
 }
 
 export const NOME_PERFIL: Record<Perfil | string, string> = {

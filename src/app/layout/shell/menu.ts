@@ -97,7 +97,7 @@ export const MENU: SecaoMenu[] = [
         icone: 'branding_watermark',
         perfis: GESTAO,
       },
-      { rota: '/gestores', rotulo: 'Gestores', icone: 'manage_accounts', perfis: ADMIN },
+      { rota: '/usuarios', rotulo: 'Usuários', icone: 'manage_accounts', perfis: ADMIN },
       { rota: '/auditoria', rotulo: 'Auditoria', icone: 'history', perfis: ADMIN },
       { rota: '/design-system', rotulo: 'Design system', icone: 'palette', perfis: ADMIN },
     ],
