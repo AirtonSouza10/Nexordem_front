@@ -31,6 +31,9 @@ import { AuthService } from '../../core/auth/auth.service';
         <a routerLink="/master/sistemas" routerLinkActive="ativo">
           <mat-icon aria-hidden="true">apps</mat-icon><span>Sistemas</span>
         </a>
+        <a routerLink="/master/auditoria" routerLinkActive="ativo">
+          <mat-icon aria-hidden="true">history</mat-icon><span>Auditoria</span>
+        </a>
       </nav>
       <div class="usuario">
         <span class="nome">{{ auth.usuario()?.nome }}</span>
@@ -161,9 +164,17 @@ import { AuthService } from '../../core/auth/auth.service';
           display: block;
         }
       }
-      nav a span,
       .usuario .nome {
         display: none;
+      }
+      // so o icone na barra; o texto continua para o leitor de tela
+      nav a span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .conteudo {
         padding: var(--nx-space-5) var(--nx-space-4);

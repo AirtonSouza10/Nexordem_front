@@ -6,6 +6,8 @@ import { ContatoForm } from './contato-form';
 import { Landing } from './landing';
 
 describe('Landing', () => {
+  // outra suite pode deixar uma sessao no localStorage do mesmo worker: comeca sempre sem sessao
+  beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
   function montar() {

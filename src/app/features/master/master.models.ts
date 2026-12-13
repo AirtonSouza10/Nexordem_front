@@ -1,4 +1,5 @@
 import { Pagina } from '../../core/models/auth.models';
+import { AcaoAuditoria, RegistroAuditoria } from '../../core/models/auditoria.models';
 
 export type SituacaoEmpresa = 'ATIVA' | 'SUSPENSA';
 export type SituacaoLiberacao = 'ATIVA' | 'SUSPENSA';
@@ -75,6 +76,32 @@ export interface SistemaCatalogo {
 export type SistemaRequest = Omit<SistemaCatalogo, 'id' | 'codigo' | 'rotaEntrada' | 'empresas'>;
 
 export type PaginaEmpresas = Pagina<EmpresaResumoMaster>;
+
+/** Quem fez a acao na auditoria do painel master (usuarios comuns nao entram nesta consulta). */
+export type AutorAuditoria = 'ADMIN_MASTER' | 'ADMIN_EMPRESA';
+
+export const NOME_AUTOR: Record<AutorAuditoria, string> = {
+  ADMIN_MASTER: 'Administrador master',
+  ADMIN_EMPRESA: 'Administrador da empresa',
+};
+
+/** Registro da auditoria visto pelo master: com o papel do autor e a empresa afetada. */
+export interface RegistroAuditoriaMaster extends RegistroAuditoria {
+  usuarioPapel: AutorAuditoria | 'MEMBRO' | null;
+  empresaId: number | null;
+  empresaNome: string | null;
+}
+
+export interface FiltroAuditoriaMaster {
+  autor?: AutorAuditoria | null;
+  empresaId?: number | null;
+  entidade?: string | null;
+  acao?: AcaoAuditoria | null;
+  de?: string | null;
+  ate?: string | null;
+  page: number;
+  size: number;
+}
 
 /** Identificador de URL a partir de um nome: minusculas, sem acento, palavras unidas por hifen. */
 export function gerarSlug(nome: string): string {

@@ -91,7 +91,9 @@ import { MasterService } from './master.service';
           </td>
         </ng-container>
         <ng-container matColumnDef="acoes">
-          <th mat-header-cell *matHeaderCellDef class="acoes"></th>
+          <th mat-header-cell *matHeaderCellDef class="acoes">
+            <span class="cdk-visually-hidden">Ações</span>
+          </th>
           <td mat-cell *matCellDef="let e" class="acoes">
             <a
               mat-icon-button
