@@ -172,3 +172,75 @@
     display: none;
   }
 }
+
+// ---------- seletor de sistemas (hub) ----------
+.seletor-sistema {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--nx-space-2);
+  max-width: 280px;
+  padding: 4px var(--nx-space-2) 4px 4px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font: inherit;
+  font-size: var(--nx-text-sm);
+  font-weight: var(--nx-weight-medium);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nx-surface-hover, var(--nx-neutral-50));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nx-focus-ring, var(--nx-accent));
+    outline-offset: 2px;
+  }
+
+  .icone-sistema {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--nx-radius-sm);
+    color: #fff;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .nome-sistema {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .seta {
+    flex-shrink: 0;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--nx-text-muted);
+  }
+}
+
+@media (max-width: 1279.98px) {
+  .seletor-sistema .nome-sistema {
+    display: none;
+  }
+}
+
+.em-uso {
+  margin-left: var(--nx-space-2);
+  padding: 1px 6px;
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-success-bg, var(--nx-neutral-100));
+  color: var(--nx-success-text, var(--nx-text-muted));
+  font-size: var(--nx-text-xs);
+}

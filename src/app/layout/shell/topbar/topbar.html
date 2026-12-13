@@ -11,6 +11,47 @@
   <mat-icon>{{ modoDrawer() || !menuExpandido() ? 'menu' : 'menu_open' }}</mat-icon>
 </button>
 
+@if (sistemaAtual(); as atual) {
+  <button
+    type="button"
+    class="seletor-sistema"
+    [matMenuTriggerFor]="menuSistemas"
+    [attr.aria-label]="'Sistema: ' + atual.nome + '. Trocar de sistema'"
+  >
+    <span class="icone-sistema" [style.background]="atual.cor" aria-hidden="true">
+      <mat-icon>{{ atual.icone }}</mat-icon>
+    </span>
+    <span class="nome-sistema">{{ atual.nome }}</span>
+    <mat-icon class="seta" aria-hidden="true">expand_more</mat-icon>
+  </button>
+  <mat-menu #menuSistemas="matMenu" class="menu-sistemas">
+    <div class="cabecalho-menu" role="presentation">
+      <strong>{{ usuario()?.empresa?.nomeExibicao ?? 'Seus sistemas' }}</strong>
+      <span>Trocar de sistema</span>
+    </div>
+    <mat-divider />
+    @for (s of sistemas(); track s.codigo) {
+      <button
+        mat-menu-item
+        type="button"
+        (click)="trocarSistema(s)"
+        [attr.aria-current]="s.codigo === atual.codigo ? 'true' : null"
+      >
+        <mat-icon [style.color]="s.cor">{{ s.icone }}</mat-icon>
+        <span>{{ s.nome }}</span>
+        @if (s.codigo === atual.codigo) {
+          <span class="em-uso">em uso</span>
+        }
+      </button>
+    }
+    <mat-divider />
+    <a mat-menu-item routerLink="/sistemas" [queryParams]="{ hub: 1 }">
+      <mat-icon>grid_view</mat-icon>
+      <span>Meus sistemas</span>
+    </a>
+  </mat-menu>
+}
+
 <nav class="migalhas" aria-label="Você está em">
   <ol>
     @for (m of migalhas(); track $index) {
@@ -84,6 +125,10 @@
         <span>{{ sidebarRecolhida() ? 'Expandir menu lateral' : 'Recolher menu lateral' }}</span>
       </button>
     }
+    <a mat-menu-item routerLink="/sistemas" [queryParams]="{ hub: 1 }">
+      <mat-icon>grid_view</mat-icon>
+      <span>Meus sistemas</span>
+    </a>
     <button mat-menu-item type="button" (click)="sair.emit()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>
