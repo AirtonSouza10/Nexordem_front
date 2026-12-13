@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { AuthService } from './core/auth/auth.service';
 import {
   anonimoGuard,
   authGuard,
@@ -11,6 +13,19 @@ import {
 const GESTAO = 'GESTAO_COMISSOES_EVENTOS';
 
 export const routes: Routes = [
+  {
+    // pagina publica do hub (landing)
+    path: '',
+    pathMatch: 'full',
+    title: 'Sistemas para gestão institucional',
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: 'sistemas-nexordem/:codigo',
+    title: 'Sistema',
+    loadComponent: () =>
+      import('./features/landing/sistema-publico').then((m) => m.SistemaPublicoPagina),
+  },
   {
     path: 'login',
     title: 'Entrar',
@@ -184,7 +199,6 @@ export const routes: Routes = [
     data: { sistema: GESTAO },
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {
         path: 'inicio',
         title: 'Início',
@@ -487,5 +501,6 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: '' },
+  // endereco desconhecido: logado vai para os sistemas, visitante para a pagina publica
+  { path: '**', redirectTo: () => (inject(AuthService).autenticado() ? '/sistemas' : '/') },
 ];

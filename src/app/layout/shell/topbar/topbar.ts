@@ -88,7 +88,7 @@ export class Topbar {
   /** Troca de sistema sem novo login: vai para a entrada do outro sistema. */
   trocarSistema(s: SistemaLiberado): void {
     if (s.codigo !== this.sistemaAtual()?.codigo) {
-      this.router.navigateByUrl(s.rotaEntrada || '/');
+      this.router.navigateByUrl(s.rotaEntrada || '/inicio');
     }
   }
 
