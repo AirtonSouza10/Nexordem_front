@@ -184,6 +184,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/master/sistemas-catalogo').then((m) => m.SistemasCatalogo),
       },
+      {
+        path: 'auditoria',
+        title: 'Auditoria',
+        loadComponent: () =>
+          import('./features/master/auditoria-master').then((m) => m.AuditoriaMaster),
+      },
     ],
   },
   {

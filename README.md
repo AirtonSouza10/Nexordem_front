@@ -29,6 +29,10 @@ A URL da API fica em `src/environments/environment.ts` (`apiUrl`). A origem do f
 
 Identidade visual, tokens, componentes e padrões de tela: [docs/design-system.md](docs/design-system.md).
 
+Hub de sistemas (empresas, sistemas liberados, perfil por sistema) e o passo a passo para plugar um sistema
+novo (rotas com `sistemaGuard` e `data.sistema`, menu, cartão no hub e na landing): `docs/hub-sistemas.md` no
+repositório do backend.
+
 ## Telas
 
 | Rota | Tela | Quem acessa |

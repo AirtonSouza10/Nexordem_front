@@ -3,11 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
+import { Pagina } from '../../core/models/auth.models';
 import {
   AdministradorEmpresa,
   EmpresaMaster,
   EmpresaRequest,
+  FiltroAuditoriaMaster,
   PaginaEmpresas,
+  RegistroAuditoriaMaster,
   SistemaCatalogo,
   SistemaRequest,
   SituacaoEmpresa,
@@ -87,5 +90,15 @@ export class MasterService {
 
   atualizarSistema(id: number, dto: SistemaRequest): Observable<SistemaCatalogo> {
     return this.http.put<SistemaCatalogo>(`${this.url}/sistemas/${id}`, dto);
+  }
+
+  auditoria(filtros: FiltroAuditoriaMaster): Observable<Pagina<RegistroAuditoriaMaster>> {
+    return this.http.get<Pagina<RegistroAuditoriaMaster>>(`${this.url}/auditoria`, {
+      params: montarParams({ ...filtros }),
+    });
+  }
+
+  entidadesAuditadas(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.url}/auditoria/entidades`);
   }
 }
