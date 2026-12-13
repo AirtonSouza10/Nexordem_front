@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonimoGuard, authGuard, perfilGuard } from './core/auth/auth.guards';
+import { anonimoGuard, authGuard, foraDoMasterGuard, perfilGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -128,8 +128,35 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
+    // painel do administrador master (dono da plataforma), fora do shell dos sistemas
+    path: 'master',
+    canActivate: [authGuard, perfilGuard('ADMIN_MASTER')],
+    loadComponent: () => import('./features/master/master-shell').then((m) => m.MasterShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'empresas' },
+      {
+        path: 'empresas',
+        title: 'Empresas',
+        loadComponent: () =>
+          import('./features/master/empresas-lista').then((m) => m.EmpresasLista),
+      },
+      {
+        path: 'empresas/:id',
+        title: 'Empresa',
+        loadComponent: () =>
+          import('./features/master/empresa-detalhe').then((m) => m.EmpresaDetalhe),
+      },
+      {
+        path: 'sistemas',
+        title: 'Catálogo de sistemas',
+        loadComponent: () =>
+          import('./features/master/sistemas-catalogo').then((m) => m.SistemasCatalogo),
+      },
+    ],
+  },
+  {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, foraDoMasterGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },

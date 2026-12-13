@@ -22,3 +22,9 @@ export const anonimoGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.autenticado() ? inject(Router).createUrlTree(['/']) : true;
 };
+
+/** O administrador master nao usa os sistemas das empresas: vai para o painel master. */
+export const foraDoMasterGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.temPerfil('ADMIN_MASTER') ? inject(Router).createUrlTree(['/master']) : true;
+};
