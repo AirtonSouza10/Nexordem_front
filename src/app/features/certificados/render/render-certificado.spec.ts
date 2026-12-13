@@ -99,14 +99,14 @@ describe('renderizarCertificado', () => {
     const el = d.paginas[0].elementos[0];
     if (el.tipo !== 'texto') throw new Error('esperava texto');
     const alvo = document.createElement('div');
-    let t = (await renderizarCertificado(d, alvo, opcoes('previa'))).paginas[0].querySelector<HTMLElement>(
-      '[data-elemento="nome"] > div',
-    )!;
+    let t = (
+      await renderizarCertificado(d, alvo, opcoes('previa'))
+    ).paginas[0].querySelector<HTMLElement>('[data-elemento="nome"] > div')!;
     expect(t.style.textIndent).toBe('');
     el.props.recuoPrimeiraLinha = 12.7;
-    t = (await renderizarCertificado(d, alvo, opcoes('previa'))).paginas[0].querySelector<HTMLElement>(
-      '[data-elemento="nome"] > div',
-    )!;
+    t = (
+      await renderizarCertificado(d, alvo, opcoes('previa'))
+    ).paginas[0].querySelector<HTMLElement>('[data-elemento="nome"] > div')!;
     expect(t.style.textIndent).toBe('12.7mm');
   });
 
