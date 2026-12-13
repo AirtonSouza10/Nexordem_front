@@ -211,18 +211,20 @@
           <mat-icon>add_box</mat-icon> Elementos e camadas
         </button>
       }
-      <div class="abas-paginas" role="tablist" aria-label="Páginas">
-        @for (p of estado.design().paginas; track p.id; let i = $index) {
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="estado.paginaAtual() === i"
-            [class.ativa]="estado.paginaAtual() === i"
-            (click)="estado.irParaPagina(i)"
-          >
-            {{ p.nome ?? (i ? 'Verso' : 'Frente') }}
-          </button>
-        }
+      <div class="abas-paginas">
+        <div class="lista-abas" role="tablist" aria-label="Páginas">
+          @for (p of estado.design().paginas; track p.id; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="estado.paginaAtual() === i"
+              [class.ativa]="estado.paginaAtual() === i"
+              (click)="estado.irParaPagina(i)"
+            >
+              {{ p.nome ?? (i ? 'Verso' : 'Frente') }}
+            </button>
+          }
+        </div>
         @if (estado.design().paginas.length < 2 && podeEditar()) {
           <button
             type="button"

@@ -94,6 +94,8 @@ export interface ConfiguracaoCertificado {
   templateParticipanteId: number | null;
   templatePalestranteId: number | null;
   templateOrganizadorId: number | null;
+  /** Termo de posse: texto do periodo ("para o ano de 2026"); vazio = padrao. */
+  posseMandato?: string | null;
 }
 
 export interface CertificadoResumo {
@@ -122,7 +124,14 @@ export interface ElegivelCertificado {
   elegivel: boolean;
   motivo: string | null;
   certificado: CertificadoResumo | null;
+  /** Termo de posse: a comissao deste termo (um termo por comissao). */
+  comissaoPosseId?: number | null;
+  comissaoPosse?: string | null;
+  /** O que falta para emitir (atalho na tela). */
+  pendencia?: PendenciaCertificado | null;
 }
+
+export type PendenciaCertificado = 'ESCOLHER_COMISSAO' | 'MODELO_EQUIPE';
 
 export interface EmissaoCertificados {
   id: number;
@@ -146,6 +155,8 @@ export interface PainelCertificados {
   validos: number;
   revogados: number;
   emissao: EmissaoCertificados | null;
+  /** O modelo dos participantes e um termo de posse (um termo por comissao). */
+  termoPosse?: boolean;
 }
 
 export interface ValidacaoCertificado {
@@ -157,12 +168,17 @@ export interface ValidacaoCertificado {
   eventoTitulo: string;
   eventoPeriodo: string;
   unidade: string;
-  cargaHoraria: string;
+  /** Nulo no termo de posse. */
+  cargaHoraria: string | null;
   emitidoEm: string;
   motivoRevogacao: string | null;
   revogadoEm: string | null;
   hashArquivo: string;
   unidadeId: number;
+  /** "termo de posse" ou "certificado". */
+  documento?: string | null;
+  /** Termo de posse: a comissao. */
+  comissao?: string | null;
 }
 
 export interface CertificadoParticipante {

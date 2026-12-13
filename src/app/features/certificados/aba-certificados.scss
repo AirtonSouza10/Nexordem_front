@@ -241,3 +241,33 @@ code {
     color: var(--nx-error-text);
   }
 }
+
+.pendencias {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--nx-border);
+  background: var(--nx-surface-muted);
+  overflow-wrap: anywhere;
+
+  mat-icon {
+    flex: none;
+    color: var(--nx-navy);
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.resolver {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.mandato {
+  margin-bottom: 16px;
+}

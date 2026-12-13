@@ -2,7 +2,7 @@ import { VariavelEmail } from '../models/emails.models';
 import { VariaveisContexto } from './variaveis.models';
 
 /** Formatacoes aceitas (iguais as do backend: Formatadores.NOMES). */
-export const FORMATACOES = ['data', 'horas', 'maiusculas', 'minusculas', 'capitalizar'];
+export const FORMATACOES = ['data', 'horas', 'maiusculas', 'minusculas', 'capitalizar', 'extenso'];
 
 const ARG = '(?:"[^"]*"|&quot;.*?&quot;)';
 const FILTRO = `\\|\\s*(?:[A-Za-z]+(?:\\s*:\\s*${ARG})?|${ARG})\\s*`;

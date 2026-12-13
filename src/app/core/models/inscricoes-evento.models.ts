@@ -319,3 +319,18 @@ export interface MinhaInscricao {
   podeEnviarPagamento: boolean;
   posicaoListaEspera: number | null;
 }
+
+/** Comissao da posse de uma inscricao (termo de posse) ou opcao para escolher. */
+export interface ComissaoPosseItem {
+  comissaoId: number;
+  nome: string;
+  /** Cargo da pessoa na comissao ("membro(a)"), quando tem vinculo aprovado. */
+  cargo: string | null;
+  vinculoAprovado: boolean;
+}
+
+export interface ComissoesPosse {
+  selecionadas: ComissaoPosseItem[];
+  /** Comissoes ativas da unidade do evento. */
+  opcoes: ComissaoPosseItem[];
+}
