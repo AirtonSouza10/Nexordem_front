@@ -15,7 +15,7 @@ export const perfilGuard =
   (...perfis: Perfil[]): CanActivateFn =>
   () => {
     const auth = inject(AuthService);
-    return auth.temPerfil(...perfis) ? true : inject(Router).createUrlTree(['/']);
+    return auth.temPerfil(...perfis) ? true : inject(Router).createUrlTree(['/sistemas']);
   };
 
 /** Impede abrir o login estando autenticado. */
@@ -68,7 +68,7 @@ export const entradaHubGuard: CanActivateFn = (rota) => {
     if (auth.temPerfil('ADMIN_MASTER')) return router.createUrlTree(['/master']);
     const sistemas = auth.sistemas();
     if (sistemas.length === 1 && !rota.queryParamMap.has('hub')) {
-      return router.parseUrl(sistemas[0].rotaEntrada || '/');
+      return router.parseUrl(sistemas[0].rotaEntrada || '/inicio');
     }
     return true;
   });

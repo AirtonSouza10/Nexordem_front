@@ -293,6 +293,6 @@ export class MeusSistemas {
   );
 
   abrir(s: SistemaLiberado): void {
-    this.router.navigateByUrl(s.rotaEntrada || '/');
+    this.router.navigateByUrl(s.rotaEntrada || '/inicio');
   }
 }
