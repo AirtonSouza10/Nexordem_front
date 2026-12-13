@@ -78,18 +78,18 @@ import { CertificadosService } from './certificados.service';
           <div>
             @switch (r.status) {
               @case ('VALIDO') {
-                <strong>Certificado válido</strong>
+                <strong>{{ r.documento ?? 'Certificado' }} válido</strong>
               }
               @case ('REVOGADO') {
-                <strong>Certificado revogado</strong>
+                <strong>{{ r.documento ?? 'Certificado' }} revogado</strong>
                 <p>
                   Revogado em {{ r.revogadoEm | date: 'dd/MM/yyyy'
                   }}{{ r.motivoRevogacao ? ': ' + r.motivoRevogacao : '' }}
                 </p>
               }
               @case ('SUBSTITUIDO') {
-                <strong>Certificado substituído</strong>
-                <p>Este certificado foi reemitido; vale a versão mais recente, com outro código.</p>
+                <strong>{{ r.documento ?? 'Certificado' }} substituído</strong>
+                <p>Este documento foi reemitido; vale a versão mais recente, com outro código.</p>
               }
             }
           </div>
@@ -97,18 +97,27 @@ import { CertificadosService } from './certificados.service';
         <dl class="painel dados">
           <dt>Nome</dt>
           <dd>{{ r.nome }}</dd>
-          <dt>Certificado de</dt>
-          <dd>
-            {{ r.tipo }}{{ r.funcao && r.tipo !== 'Participante' ? ' (' + r.funcao + ')' : '' }}
-          </dd>
+          @if (r.comissao) {
+            <dt>Documento</dt>
+            <dd>{{ r.documento ?? r.tipo }}</dd>
+            <dt>Comissão</dt>
+            <dd>{{ r.comissao }}</dd>
+          } @else {
+            <dt>Certificado de</dt>
+            <dd>
+              {{ r.tipo }}{{ r.funcao && r.tipo !== 'Participante' ? ' (' + r.funcao + ')' : '' }}
+            </dd>
+          }
           <dt>Evento</dt>
           <dd>{{ r.eventoTitulo }}</dd>
           <dt>Realizado</dt>
           <dd>{{ r.eventoPeriodo }}</dd>
           <dt>Promovido por</dt>
           <dd>{{ r.unidade }}</dd>
-          <dt>Carga horária</dt>
-          <dd>{{ r.cargaHoraria }}</dd>
+          @if (r.cargaHoraria) {
+            <dt>Carga horária</dt>
+            <dd>{{ r.cargaHoraria }}</dd>
+          }
           <dt>Emitido em</dt>
           <dd>{{ r.emitidoEm | date: 'dd/MM/yyyy' }}</dd>
           <dt>Código</dt>

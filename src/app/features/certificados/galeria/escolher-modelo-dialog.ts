@@ -1,10 +1,14 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ModeloCertificado } from '../../../core/models/certificados.models';
-import { CertificadoTemplate } from '../editor-certificado/editor-certificado.service';
+import {
+  CATEGORIAS_CERTIFICADO,
+  CategoriaCertificado,
+  CertificadoTemplate,
+} from '../editor-certificado/editor-certificado.service';
 import { MiniaturaTemplate } from './miniatura-template';
 
 export interface DadosEscolherModelo {
@@ -41,8 +45,32 @@ export interface EscolhaModelo {
       </button>
       <mat-tab-group animationDuration="0ms" [selectedIndex]="dados.modeloId ? 1 : 0">
         <mat-tab label="Editor visual">
+          @if (categorias().length > 1) {
+            <div class="chips-filtro" role="group" aria-label="Filtrar por categoria">
+              <button
+                type="button"
+                class="chip-filtro"
+                [class.ativo]="!categoria()"
+                [attr.aria-pressed]="!categoria()"
+                (click)="categoria.set(null)"
+              >
+                Todas
+              </button>
+              @for (c of categorias(); track c.valor) {
+                <button
+                  type="button"
+                  class="chip-filtro"
+                  [class.ativo]="categoria() === c.valor"
+                  [attr.aria-pressed]="categoria() === c.valor"
+                  (click)="categoria.set(c.valor)"
+                >
+                  {{ c.rotulo }}
+                </button>
+              }
+            </div>
+          }
           <div class="grade">
-            @for (t of dados.templates; track t.id) {
+            @for (t of visiveis(); track t.id) {
               <button
                 type="button"
                 class="opcao"
@@ -121,6 +149,30 @@ export interface EscolhaModelo {
       padding: 10px 12px;
       margin-bottom: var(--nx-space-2);
     }
+    .chips-filtro {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: var(--nx-space-3) 3px 0;
+    }
+    .chip-filtro {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--nx-border);
+      background: transparent;
+      color: inherit;
+      font: var(--mat-sys-label-large);
+      cursor: pointer;
+    }
+    .chip-filtro.ativo {
+      background: var(--nx-navy-50);
+      color: var(--nx-navy);
+      border-color: transparent;
+    }
+    .chip-filtro:focus-visible {
+      outline: 2px solid var(--nx-primary);
+      outline-offset: 2px;
+    }
     .grade {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -172,6 +224,16 @@ export interface EscolhaModelo {
 export class EscolherModeloDialog {
   protected readonly dados = inject<DadosEscolherModelo>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<EscolherModeloDialog, EscolhaModelo>);
+
+  /** Categorias que tem modelo na lista (filtro "Termo de posse", "Palestrante"...). */
+  protected readonly categorias = computed(() =>
+    CATEGORIAS_CERTIFICADO.filter((c) => this.dados.templates.some((t) => t.categoria === c.valor)),
+  );
+  protected readonly categoria = signal<CategoriaCertificado | null>(null);
+  protected readonly visiveis = computed(() => {
+    const c = this.categoria();
+    return c ? this.dados.templates.filter((t) => t.categoria === c) : this.dados.templates;
+  });
 
   protected escolher(templateId: number | null, modeloId: number | null): void {
     this.ref.close({ templateId, modeloId });

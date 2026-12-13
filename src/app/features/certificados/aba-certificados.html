@@ -61,46 +61,70 @@
       />
     }
 
-    <p class="secundario">
-      O texto vem depois de "Certificamos que NOME". Use variáveis como
-      <code>{{ '{{evento.titulo}}' }}</code>, <code>{{ '{{certificado.cargaHoraria}}' }}</code>,
-      <code>{{ '{{certificado.funcao}}' }}</code> e <code>{{ '{{certificado.atividade}}' }}</code>.
-    </p>
-    <div class="grade-campos textos">
-      <mat-form-field appearance="outline">
-        <mat-label>Texto dos participantes</mat-label>
-        <textarea
-          matInput
-          rows="5"
-          maxlength="2000"
-          [disabled]="!podeConfigurar()"
-          [ngModel]="c.textoParticipante"
-          (ngModelChange)="alterar('textoParticipante', $event)"
-        ></textarea>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Texto dos palestrantes</mat-label>
-        <textarea
-          matInput
-          rows="5"
-          maxlength="2000"
-          [disabled]="!podeConfigurar()"
-          [ngModel]="c.textoPalestrante"
-          (ngModelChange)="alterar('textoPalestrante', $event)"
-        ></textarea>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Texto da organização e equipe</mat-label>
-        <textarea
-          matInput
-          rows="5"
-          maxlength="2000"
-          [disabled]="!podeConfigurar()"
-          [ngModel]="c.textoOrganizador"
-          (ngModelChange)="alterar('textoOrganizador', $event)"
-        ></textarea>
-      </mat-form-field>
-    </div>
+    @if (!termoPosse()) {
+      <p class="secundario">
+        O texto vem depois de "Certificamos que NOME". Use variáveis como
+        <code>{{ '{{evento.titulo}}' }}</code>, <code>{{ '{{certificado.cargaHoraria}}' }}</code>,
+        <code>{{ '{{certificado.funcao}}' }}</code> e
+        <code>{{ '{{certificado.atividade}}' }}</code>.
+      </p>
+      <div class="grade-campos textos">
+        <mat-form-field appearance="outline">
+          <mat-label>Texto dos participantes</mat-label>
+          <textarea
+            matInput
+            rows="5"
+            maxlength="2000"
+            [disabled]="!podeConfigurar()"
+            [ngModel]="c.textoParticipante"
+            (ngModelChange)="alterar('textoParticipante', $event)"
+          ></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Texto dos palestrantes</mat-label>
+          <textarea
+            matInput
+            rows="5"
+            maxlength="2000"
+            [disabled]="!podeConfigurar()"
+            [ngModel]="c.textoPalestrante"
+            (ngModelChange)="alterar('textoPalestrante', $event)"
+          ></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Texto da organização e equipe</mat-label>
+          <textarea
+            matInput
+            rows="5"
+            maxlength="2000"
+            [disabled]="!podeConfigurar()"
+            [ngModel]="c.textoOrganizador"
+            (ngModelChange)="alterar('textoOrganizador', $event)"
+          ></textarea>
+        </mat-form-field>
+      </div>
+    }
+
+    @if (termoPosse()) {
+      <h3 class="grupo">Termo de posse</h3>
+      <div class="grade-campos mandato">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Mandato / período da posse</mat-label>
+          <input
+            matInput
+            maxlength="120"
+            placeholder="para o ano de {{ anoPosse() }}"
+            [disabled]="!podeConfigurar()"
+            [ngModel]="c.posseMandato ?? ''"
+            (ngModelChange)="alterar('posseMandato', $event || null)"
+          />
+          <mat-hint>
+            Entra no lugar de <code>{{ '{{posse.mandato}}' }}</code>. Vazio: "para o ano de
+            {{ anoPosse() }}".
+          </mat-hint>
+        </mat-form-field>
+      </div>
+    }
 
     <h3 class="grupo">Assinaturas</h3>
     <ul class="assinaturas">
@@ -217,11 +241,20 @@
       >
         Emitir e enviar por e-mail automaticamente ao finalizar o evento
       </mat-slide-toggle>
-      <p class="secundario">
-        Participantes: inscrição confirmada e frequência de pelo menos
-        {{ painel()?.frequenciaMinima ?? evento().frequenciaMinimaCertificado }}% (definida nos
-        dados gerais). A equipe de check-in não recebe certificado.
-      </p>
+      @if (termoPosse()) {
+        <p class="secundario">
+          Termo de posse: um termo para cada comissão da pessoa, sem exigir frequência, e pode ser
+          emitido antes da posse para imprimir. Depois da posse, marque as presenças no check-in e
+          revogue os termos de quem faltou. Os termos não vão por e-mail, a não ser que você marque
+          "Enviar por e-mail ao emitir".
+        </p>
+      } @else {
+        <p class="secundario">
+          Participantes: inscrição confirmada e frequência de pelo menos
+          {{ painel()?.frequenciaMinima ?? evento().frequenciaMinimaCertificado }}% (definida nos
+          dados gerais). A equipe de check-in não recebe certificado.
+        </p>
+      }
     </div>
   } @else {
     <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
@@ -246,6 +279,21 @@
       >
         <mat-icon>refresh</mat-icon>
       </button>
+      @if (termoPosse() && (painel()?.validos ?? 0) > 0) {
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="revogarAusentes()"
+          [disabled]="ocupado() || !posseAconteceu()"
+          [matTooltip]="
+            posseAconteceu()
+              ? 'Revoga os termos de quem não tem presença registrada no check-in'
+              : 'Disponível a partir do início da posse'
+          "
+        >
+          <mat-icon>person_off</mat-icon> Revogar termos de quem faltou
+        </button>
+      }
       @if ((painel()?.validos ?? 0) > 0) {
         <button mat-stroked-button type="button" (click)="baixarZip()">
           <mat-icon>folder_zip</mat-icon> Baixar todos
@@ -273,10 +321,35 @@
       <p class="aviso"><mat-icon>schedule</mat-icon> {{ p.motivoNaoEmite }}</p>
     }
 
+    @if (semComissao().length) {
+      <div class="pendencias" role="status">
+        <mat-icon aria-hidden="true">assignment_late</mat-icon>
+        <div>
+          <strong>
+            Escolha a comissão de {{ semComissao().length }}
+            {{ semComissao().length === 1 ? 'pessoa' : 'pessoas' }}
+          </strong>
+          <p class="secundario">
+            O termo de posse só sai para quem tem comissão escolhida. Use "Escolher comissão" em
+            cada pessoa abaixo (ou inscreva pela comissão, que já preenche).
+          </p>
+        </div>
+      </div>
+    }
+    @if (equipeSemModelo()) {
+      <p class="aviso">
+        <mat-icon>info</mat-icon> A equipe ({{ equipeSemModelo() }}) só recebe certificado com um
+        modelo próprio: o termo de posse é só para os empossados.
+      </p>
+    }
+
     @if (p.emissao; as em) {
       <div class="emissao" [class.falha]="em.status === 'FALHA'">
         @if (em.status === 'PROCESSANDO') {
-          <strong>Emitindo certificados: {{ em.processados }} de {{ em.total }}</strong>
+          <strong
+            >Emitindo {{ termoPosse() ? 'termos' : 'certificados' }}: {{ em.processados }} de
+            {{ em.total }}</strong
+          >
           <mat-progress-bar
             mode="determinate"
             [value]="em.total ? (em.processados * 100) / em.total : 0"
@@ -396,10 +469,21 @@
             @if (x.tipo !== 'PARTICIPANTE') {
               <span class="chip">{{ x.funcao }}{{ x.atividade ? ': ' + x.atividade : '' }}</span>
             }
-            @if (x.frequencia !== null) {
-              <span class="chip" [class.ruim]="!x.elegivel">Frequência {{ x.frequencia }}%</span>
+            @if (x.comissaoPosse) {
+              <span class="chip comissao">{{ x.comissaoPosse }}</span>
             }
-            <span class="chip">{{ horas(x.certificado?.cargaHoraria ?? x.cargaHoraria) }}</span>
+            @if (termoPosse() && x.tipo === 'PARTICIPANTE') {
+              @if (x.frequencia) {
+                <span class="chip">Presença registrada</span>
+              } @else {
+                <span class="chip apagado">Sem presença</span>
+              }
+            } @else {
+              @if (x.frequencia !== null) {
+                <span class="chip" [class.ruim]="!x.elegivel">Frequência {{ x.frequencia }}%</span>
+              }
+              <span class="chip">{{ horas(x.certificado?.cargaHoraria ?? x.cargaHoraria) }}</span>
+            }
             @if (x.certificado; as c) {
               <span class="chip" [class]="'chip st-' + c.status">
                 {{ rotuloStatus(c) }}{{ c.versao > 1 ? ' · v' + c.versao : '' }}
@@ -415,6 +499,11 @@
           </div>
           @if (x.motivo) {
             <span class="secundario">{{ x.motivo }}</span>
+          }
+          @if (x.pendencia === 'ESCOLHER_COMISSAO') {
+            <button mat-stroked-button type="button" class="resolver" (click)="escolherComissao(x)">
+              <mat-icon>groups</mat-icon> Escolher comissão
+            </button>
           }
           @if (x.certificado?.status === 'REVOGADO') {
             <span class="secundario">Revogado: {{ x.certificado.motivoRevogacao }}</span>
@@ -458,6 +547,11 @@
               </button>
               <button mat-menu-item (click)="revogar(x)"><mat-icon>block</mat-icon> Revogar</button>
             }
+            @if (termoPosse() && x.inscricaoId) {
+              <button mat-menu-item (click)="escolherComissao(x)">
+                <mat-icon>groups</mat-icon> Comissões da posse
+              </button>
+            }
             @if (x.certificado?.status === 'REVOGADO' && !p.podeEmitir) {
               <button mat-menu-item disabled>Sem ações</button>
             }
@@ -466,7 +560,9 @@
       </li>
     </ng-template>
 
-    <h3 class="grupo">Participantes ({{ participantes().length }})</h3>
+    <h3 class="grupo">
+      {{ termoPosse() ? 'Empossados' : 'Participantes' }} ({{ participantes().length }})
+    </h3>
     <ul class="pessoas">
       @for (x of participantes(); track chave(x)) {
         <ng-container *ngTemplateOutlet="cartao; context: { $implicit: x }" />
