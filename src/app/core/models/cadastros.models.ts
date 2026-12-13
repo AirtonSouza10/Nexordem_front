@@ -41,6 +41,7 @@ export interface UsuarioRequest {
 }
 
 export const NOME_PERFIL: Record<Perfil | string, string> = {
+  ADMIN_MASTER: 'Administrador master',
   SUPER_ADMIN: 'Super administrador',
   GESTOR: 'Gestor',
   PRESIDENTE_COMISSAO: 'Presidente de comissão',
