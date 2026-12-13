@@ -45,7 +45,7 @@ export class Login {
     this.erro.set(null);
     const { email, senha } = this.form.getRawValue();
     this.auth.login(email, senha).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.router.navigate(['/sistemas']),
       error: (e) => {
         this.carregando.set(false);
         // 403: empresa suspensa ou sem sistema liberado (mensagem da API)

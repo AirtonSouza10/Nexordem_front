@@ -1,5 +1,14 @@
 import { Routes } from '@angular/router';
-import { anonimoGuard, authGuard, foraDoMasterGuard, perfilGuard } from './core/auth/auth.guards';
+import {
+  anonimoGuard,
+  authGuard,
+  entradaHubGuard,
+  perfilGuard,
+  sistemaGuard,
+} from './core/auth/auth.guards';
+
+/** O sistema atual (sem prefixo de rota nesta versao; ver docs/hub-sistemas.md). */
+const GESTAO = 'GESTAO_COMISSOES_EVENTOS';
 
 export const routes: Routes = [
   {
@@ -90,41 +99,49 @@ export const routes: Routes = [
     // editor de e-mail em tela cheia (fora do shell)
     path: 'mailing/editor',
     title: 'Editor de e-mail',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    canActivate: [
+      authGuard,
+      sistemaGuard(GESTAO),
+      perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING'),
+    ],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com o conteudo de uma campanha
     path: 'mailing/campanhas/:campanhaId/conteudo',
     title: 'Conteúdo da campanha',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    canActivate: [
+      authGuard,
+      sistemaGuard(GESTAO),
+      perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING'),
+    ],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, criando ou alterando um template (gestores)
     path: 'mailing/templates/novo',
     title: 'Novo template',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     path: 'mailing/templates/:templateId',
     title: 'Editar template',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com um e-mail automatico dos eventos (modelos de e-mail)
     path: 'modelos-email/:modeloId/editor',
     title: 'E-mail do evento',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com o template personalizado de um e-mail do evento (aba E-mails)
     path: 'eventos/:eventoId/emails-automaticos/:finalidade/editor',
     title: 'E-mail do evento',
-    canActivate: [authGuard],
+    canActivate: [authGuard, sistemaGuard(GESTAO)],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
@@ -155,8 +172,16 @@ export const routes: Routes = [
     ],
   },
   {
+    // hub: "Meus sistemas" (quem tem um unico sistema entra direto nele)
+    path: 'sistemas',
+    title: 'Meus sistemas',
+    canActivate: [authGuard, entradaHubGuard],
+    loadComponent: () => import('./features/sistemas/meus-sistemas').then((m) => m.MeusSistemas),
+  },
+  {
     path: '',
-    canActivate: [authGuard, foraDoMasterGuard],
+    canActivate: [authGuard, sistemaGuard(GESTAO)],
+    data: { sistema: GESTAO },
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },

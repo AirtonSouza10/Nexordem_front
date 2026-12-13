@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { UsuarioLogado } from '../../../core/models/auth.models';
+import { SistemaLiberado, UsuarioLogado } from '../../../core/models/auth.models';
 import { Unidade } from '../../../core/models/cadastros.models';
 import { itemDaUrl } from '../menu';
 import { NOME_PERFIL } from '../sidebar/sidebar';
@@ -48,7 +48,7 @@ function tituloAtual(snapshot: ActivatedRouteSnapshot): string | undefined {
   return titulo;
 }
 
-/** Barra superior: hamburguer, breadcrumb, seletor de unidade, busca (Ctrl+K) e menu do usuario. */
+/** Barra superior: hamburguer, seletor de sistemas, breadcrumb, seletor de unidade, busca (Ctrl+K) e menu do usuario. */
 @Component({
   selector: 'app-topbar',
   imports: [
@@ -67,6 +67,8 @@ export class Topbar {
   private readonly router = inject(Router);
 
   readonly usuario = input<UsuarioLogado | null>(null);
+  /** Sistema em uso; o seletor lista os demais liberados para o usuario. */
+  readonly sistemaAtual = input<SistemaLiberado | null>(null);
   readonly menuExpandido = input(true);
   readonly controlaId = input('nx-sidebar');
   readonly unidades = input<Unidade[]>([]);
@@ -80,6 +82,15 @@ export class Topbar {
   readonly sair = output<void>();
 
   protected readonly nomePerfil = NOME_PERFIL;
+
+  protected readonly sistemas = computed(() => this.usuario()?.sistemas ?? []);
+
+  /** Troca de sistema sem novo login: vai para a entrada do outro sistema. */
+  trocarSistema(s: SistemaLiberado): void {
+    if (s.codigo !== this.sistemaAtual()?.codigo) {
+      this.router.navigateByUrl(s.rotaEntrada || '/');
+    }
+  }
 
   protected readonly migalhas = toSignal(
     this.router.events.pipe(
