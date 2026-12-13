@@ -4,11 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { Router } from '@angular/router';
-import { map } from 'rxjs';
+import { map, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { Pagina } from '../../core/models/auth.models';
 import { DashboardUnidade } from '../dashboard/dashboard';
+import { EmptyState } from '../../shared/ui/empty-state';
 
 interface Unidade {
   id: number;
@@ -20,9 +21,16 @@ interface Unidade {
 
 @Component({
   selector: 'app-inicio',
-  imports: [MatCardModule, MatListModule, DashboardUnidade],
+  imports: [MatCardModule, MatListModule, DashboardUnidade, EmptyState],
   template: `
-    @if (painel) {
+    @if (master) {
+      <h1>Olá, {{ auth.usuario()?.nome }}</h1>
+      <app-empty-state
+        icone="apartment"
+        titulo="Painel do administrador master em preparação"
+        descricao="Aqui você vai cadastrar as empresas e liberar os sistemas de cada uma. Esta área chega numa próxima versão."
+      />
+    } @else if (painel) {
       <app-dashboard />
     } @else {
       <h1>Olá, {{ auth.usuario()?.nome }}</h1>
@@ -69,12 +77,16 @@ export class Inicio {
       inject(Router).navigate(['/mailing'], { replaceUrl: true });
   }
 
+  /** O administrador master (dono da plataforma) nao usa os sistemas das empresas. */
+  protected readonly master = this.auth.temPerfil('ADMIN_MASTER');
   /** Administradores e gestores veem o painel da unidade. */
   protected readonly painel = this.auth.temPerfil('SUPER_ADMIN', 'GESTOR');
   protected readonly unidades = toSignal(
-    inject(HttpClient)
-      .get<Pagina<Unidade>>(`${environment.apiUrl}/unidades`, { params: { size: 100 } })
-      .pipe(map((p) => p.content)),
+    this.master
+      ? of([] as Unidade[])
+      : inject(HttpClient)
+          .get<Pagina<Unidade>>(`${environment.apiUrl}/unidades`, { params: { size: 100 } })
+          .pipe(map((p) => p.content)),
     { initialValue: [] as Unidade[] },
   );
 }

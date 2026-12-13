@@ -73,6 +73,7 @@ const VALORES: Record<string, string> = {
   ...NOME_STATUS_CONTATO,
   ...NOME_STATUS_DIRETORIA,
   ...NOME_STATUS_VINCULO,
+  ADMIN_MASTER: 'Administrador master',
   SUPER_ADMIN: 'Super administrador',
   GESTOR: 'Gestor',
   PRESIDENTE_COMISSAO: 'Presidente de comissão',

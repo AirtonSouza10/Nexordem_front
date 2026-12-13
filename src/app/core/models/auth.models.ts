@@ -1,5 +1,11 @@
+/** ADMIN_MASTER: dono da plataforma (hub), sem empresa; nao usa os sistemas das empresas. */
 export type Perfil =
-  'SUPER_ADMIN' | 'GESTOR' | 'PRESIDENTE_COMISSAO' | 'EQUIPE_EVENTO' | 'MARKETING';
+  | 'ADMIN_MASTER'
+  | 'SUPER_ADMIN'
+  | 'GESTOR'
+  | 'PRESIDENTE_COMISSAO'
+  | 'EQUIPE_EVENTO'
+  | 'MARKETING';
 export type TipoUnidade = 'SEDE' | 'SUBSECAO';
 
 export interface UnidadeResumo {
