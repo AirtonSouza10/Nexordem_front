@@ -15,7 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { debounceTime, filter, map, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/models/auth.models';
-import { NOME_PERFIL, Unidade, Usuario } from '../../core/models/cadastros.models';
+import { AcessoUsuario, NOME_PERFIL, Unidade, Usuario } from '../../core/models/cadastros.models';
 import { confirmar } from '../../shared/confirmacao-dialog';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { UnidadesService } from '../unidades/unidades.service';
@@ -81,6 +81,11 @@ export class GestoresLista {
     this.carregar();
   }
 
+  /** Acessos ligados do usuario. */
+  protected ativos(u: Usuario): AcessoUsuario[] {
+    return (u.acessos ?? []).filter((a) => a.ativo);
+  }
+
   carregar(): void {
     this.carregando.set(true);
     this.service.listar({ ...this.filtros.getRawValue(), ...this.pagina() }).subscribe({
@@ -118,9 +123,9 @@ export class GestoresLista {
   alternarStatus(u: Usuario): void {
     const inativar = u.ativo;
     confirmar(this.dialog, {
-      titulo: inativar ? 'Inativar gestor' : 'Reativar gestor',
+      titulo: inativar ? 'Inativar usuário' : 'Reativar usuário',
       mensagem: inativar
-        ? `Deseja inativar "${u.nome}"? Ele não conseguirá mais entrar no sistema.`
+        ? `Deseja inativar "${u.nome}"? A pessoa não conseguirá mais entrar nos sistemas.`
         : `Deseja reativar "${u.nome}"?`,
       confirmar: inativar ? 'Inativar' : 'Reativar',
       perigo: inativar,
@@ -130,7 +135,7 @@ export class GestoresLista {
         switchMap(() => this.service.alterarStatus(u.id, !u.ativo)),
       )
       .subscribe(() => {
-        this.notificacao.sucesso(inativar ? 'Gestor inativado.' : 'Gestor reativado.');
+        this.notificacao.sucesso(inativar ? 'Usuário inativado.' : 'Usuário reativado.');
         this.carregar();
       });
   }

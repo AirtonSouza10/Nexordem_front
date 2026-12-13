@@ -45,10 +45,19 @@ export class Login {
     this.erro.set(null);
     const { email, senha } = this.form.getRawValue();
     this.auth.login(email, senha).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.router.navigate(['/sistemas']),
       error: (e) => {
         this.carregando.set(false);
-        this.erro.set(e.status === 401 ? 'E-mail ou senha inválidos.' : null);
+        // 403: empresa suspensa ou sem sistema liberado (mensagem da API)
+        this.erro.set(
+          e.status === 401
+            ? 'E-mail ou senha inválidos.'
+            : e.status === 403
+              ? (e.error?.mensagem ?? 'Acesso não liberado.')
+              : e.status === 0
+                ? 'Não foi possível conectar ao servidor. Verifique sua conexão.'
+                : (e.error?.mensagem ?? 'Não foi possível entrar. Tente novamente.'),
+        );
       },
     });
   }

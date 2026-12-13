@@ -1,9 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginResponse, Perfil, PreferenciasUsuario, UsuarioLogado } from '../models/auth.models';
+import { SEM_AVISO_DE_ERRO } from '../http/erro.interceptor';
+import {
+  LoginResponse,
+  Perfil,
+  PreferenciasUsuario,
+  SistemaLiberado,
+  UsuarioLogado,
+} from '../models/auth.models';
 
 const CHAVE_ACCESS = 'nexordem.access';
 const CHAVE_REFRESH = 'nexordem.refresh';
@@ -27,9 +34,16 @@ export class AuthService {
   }
 
   login(email: string, senha: string): Observable<LoginResponse> {
-    return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, senha })
-      .pipe(tap((r) => this.salvar(r)));
+    return (
+      this.http
+        // a tela de login mostra o erro no proprio formulario (sem o aviso geral)
+        .post<LoginResponse>(
+          `${environment.apiUrl}/auth/login`,
+          { email, senha },
+          { context: new HttpContext().set(SEM_AVISO_DE_ERRO, true) },
+        )
+        .pipe(tap((r) => this.salvar(r)))
+    );
   }
 
   refresh(): Observable<LoginResponse> {
@@ -38,6 +52,27 @@ export class AuthService {
         refreshToken: this.refreshToken,
       })
       .pipe(tap((r) => this.salvar(r)));
+  }
+
+  /** Relê o usuario logado (/auth/me) e atualiza a sessao local, mantendo os tokens. */
+  recarregarUsuario(): Observable<UsuarioLogado> {
+    return this.http.get<UsuarioLogado>(`${environment.apiUrl}/auth/me`).pipe(
+      tap((u) => {
+        localStorage.setItem(CHAVE_USUARIO, JSON.stringify(u));
+        this._usuario.set(u);
+      }),
+    );
+  }
+
+  /** Sessao salva antes do hub (sem empresa e sistemas): precisa ser completada pelo /auth/me. */
+  sessaoIncompleta(): boolean {
+    const u = this._usuario();
+    return !!u && (u.sistemas === undefined || u.papel === undefined);
+  }
+
+  /** Sistemas liberados para o usuario (vazio para o master e para sessoes antigas). */
+  sistemas(): SistemaLiberado[] {
+    return this._usuario()?.sistemas ?? [];
   }
 
   logout(): void {

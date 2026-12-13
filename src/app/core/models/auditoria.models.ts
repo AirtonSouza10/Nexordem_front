@@ -69,4 +69,7 @@ export const NOME_ENTIDADE: Record<string, string> = {
   EnvioEmail: 'Campanha de e-mail',
   EnvioCertificado: 'Envio de certificados',
   EmailMensagem: 'E-mail do evento',
+  Empresa: 'Empresa',
+  EmpresaSistema: 'Sistema liberado para a empresa',
+  Sistema: 'Sistema do catálogo',
 };

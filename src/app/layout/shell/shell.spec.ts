@@ -228,9 +228,9 @@ describe('menu', () => {
     expect(equipe.map((s) => s.titulo)).toEqual(['Visão geral', 'Eventos']);
     expect(equipe.flatMap((s) => s.itens.map((i) => i.rota))).toEqual(['/inicio', '/eventos']);
     const admin = menuDoPerfil('SUPER_ADMIN').flatMap((s) => s.itens.map((i) => i.rota));
-    expect(admin).toContain('/gestores');
+    expect(admin).toContain('/usuarios');
     expect(menuDoPerfil('GESTOR').flatMap((s) => s.itens.map((i) => i.rota))).not.toContain(
-      '/gestores',
+      '/usuarios',
     );
   });
 

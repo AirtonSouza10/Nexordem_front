@@ -3,7 +3,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { LogotiposAtivosService } from '../../core/logotipos/logotipos-ativos.service';
@@ -44,6 +44,13 @@ export class Shell {
   );
 
   protected readonly drawerAberto = signal(false);
+
+  /** Sistema deste shell (data.sistema da rota) e os demais liberados, para o seletor da topbar. */
+  private readonly codigoSistema: string | undefined =
+    inject(ActivatedRoute).snapshot.data['sistema'];
+  protected readonly sistemaAtual = computed(
+    () => this.auth.usuario()?.sistemas?.find((s) => s.codigo === this.codigoSistema) ?? null,
+  );
 
   /** Sidebar visualmente recolhida (so no modo fixo; o drawer sempre abre expandido). */
   protected readonly recolhida = computed(

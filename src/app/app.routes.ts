@@ -1,7 +1,31 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { anonimoGuard, authGuard, perfilGuard } from './core/auth/auth.guards';
+import { AuthService } from './core/auth/auth.service';
+import {
+  anonimoGuard,
+  authGuard,
+  entradaHubGuard,
+  perfilGuard,
+  sistemaGuard,
+} from './core/auth/auth.guards';
+
+/** O sistema atual (sem prefixo de rota nesta versao; ver docs/hub-sistemas.md). */
+const GESTAO = 'GESTAO_COMISSOES_EVENTOS';
 
 export const routes: Routes = [
+  {
+    // pagina publica do hub (landing)
+    path: '',
+    pathMatch: 'full',
+    title: 'Sistemas para gestão institucional',
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: 'sistemas-nexordem/:codigo',
+    title: 'Sistema',
+    loadComponent: () =>
+      import('./features/landing/sistema-publico').then((m) => m.SistemaPublicoPagina),
+  },
   {
     path: 'login',
     title: 'Entrar',
@@ -90,49 +114,97 @@ export const routes: Routes = [
     // editor de e-mail em tela cheia (fora do shell)
     path: 'mailing/editor',
     title: 'Editor de e-mail',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    canActivate: [
+      authGuard,
+      sistemaGuard(GESTAO),
+      perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING'),
+    ],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com o conteudo de uma campanha
     path: 'mailing/campanhas/:campanhaId/conteudo',
     title: 'Conteúdo da campanha',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING')],
+    canActivate: [
+      authGuard,
+      sistemaGuard(GESTAO),
+      perfilGuard('SUPER_ADMIN', 'GESTOR', 'MARKETING'),
+    ],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, criando ou alterando um template (gestores)
     path: 'mailing/templates/novo',
     title: 'Novo template',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     path: 'mailing/templates/:templateId',
     title: 'Editar template',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com um e-mail automatico dos eventos (modelos de e-mail)
     path: 'modelos-email/:modeloId/editor',
     title: 'E-mail do evento',
-    canActivate: [authGuard, perfilGuard('SUPER_ADMIN', 'GESTOR')],
+    canActivate: [authGuard, sistemaGuard(GESTAO), perfilGuard('SUPER_ADMIN', 'GESTOR')],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
     // o mesmo editor, com o template personalizado de um e-mail do evento (aba E-mails)
     path: 'eventos/:eventoId/emails-automaticos/:finalidade/editor',
     title: 'E-mail do evento',
-    canActivate: [authGuard],
+    canActivate: [authGuard, sistemaGuard(GESTAO)],
     loadComponent: () => import('./features/mailing/editor-email').then((m) => m.EditorEmail),
   },
   {
+    // painel do administrador master (dono da plataforma), fora do shell dos sistemas
+    path: 'master',
+    canActivate: [authGuard, perfilGuard('ADMIN_MASTER')],
+    loadComponent: () => import('./features/master/master-shell').then((m) => m.MasterShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'empresas' },
+      {
+        path: 'empresas',
+        title: 'Empresas',
+        loadComponent: () =>
+          import('./features/master/empresas-lista').then((m) => m.EmpresasLista),
+      },
+      {
+        path: 'empresas/:id',
+        title: 'Empresa',
+        loadComponent: () =>
+          import('./features/master/empresa-detalhe').then((m) => m.EmpresaDetalhe),
+      },
+      {
+        path: 'sistemas',
+        title: 'Catálogo de sistemas',
+        loadComponent: () =>
+          import('./features/master/sistemas-catalogo').then((m) => m.SistemasCatalogo),
+      },
+      {
+        path: 'auditoria',
+        title: 'Auditoria',
+        loadComponent: () =>
+          import('./features/master/auditoria-master').then((m) => m.AuditoriaMaster),
+      },
+    ],
+  },
+  {
+    // hub: "Meus sistemas" (quem tem um unico sistema entra direto nele)
+    path: 'sistemas',
+    title: 'Meus sistemas',
+    canActivate: [authGuard, entradaHubGuard],
+    loadComponent: () => import('./features/sistemas/meus-sistemas').then((m) => m.MeusSistemas),
+  },
+  {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, sistemaGuard(GESTAO)],
+    data: { sistema: GESTAO },
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {
         path: 'inicio',
         title: 'Início',
@@ -424,14 +496,17 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/auditoria/auditoria-lista').then((m) => m.AuditoriaLista),
       },
+      // a antiga tela Gestores virou Usuarios (o endereco antigo continua valendo)
+      { path: 'gestores', pathMatch: 'full', redirectTo: 'usuarios' },
       {
-        path: 'gestores',
-        title: 'Gestores',
+        path: 'usuarios',
+        title: 'Usuários',
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () =>
           import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),
       },
     ],
   },
-  { path: '**', redirectTo: '' },
+  // endereco desconhecido: logado vai para os sistemas, visitante para a pagina publica
+  { path: '**', redirectTo: () => (inject(AuthService).autenticado() ? '/sistemas' : '/') },
 ];

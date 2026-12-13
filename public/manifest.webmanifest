@@ -3,7 +3,7 @@
   "short_name": "Nexordem",
   "description": "Tecnologia e gestão institucional",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/sistemas",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F6F8FB",

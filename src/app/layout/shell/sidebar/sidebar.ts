@@ -12,6 +12,7 @@ import { environment } from '../../../../environments/environment';
 import { menuDoPerfil } from '../menu';
 
 export const NOME_PERFIL: Record<Perfil, string> = {
+  ADMIN_MASTER: 'Administrador master',
   SUPER_ADMIN: 'Super administrador',
   GESTOR: 'Gestor',
   PRESIDENTE_COMISSAO: 'Presidente de comissão',

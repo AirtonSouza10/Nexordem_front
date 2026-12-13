@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
 import { Pagina, Perfil } from '../../core/models/auth.models';
-import { Usuario, UsuarioRequest } from '../../core/models/cadastros.models';
+import { SistemaDisponivel, Usuario, UsuarioRequest } from '../../core/models/cadastros.models';
 
 export interface FiltroUsuarios {
   termo?: string | null;
@@ -17,12 +17,18 @@ export interface FiltroUsuarios {
 }
 
 @Injectable({ providedIn: 'root' })
+/** Usuarios da empresa (antiga tela Gestores). */
 export class GestoresService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/usuarios`;
 
   listar(filtro: FiltroUsuarios): Observable<Pagina<Usuario>> {
     return this.http.get<Pagina<Usuario>>(this.url, { params: montarParams({ ...filtro }) });
+  }
+
+  /** Sistemas liberados para a empresa, para a secao "Acesso aos sistemas". */
+  sistemasDisponiveis(): Observable<SistemaDisponivel[]> {
+    return this.http.get<SistemaDisponivel[]>(`${this.url}/sistemas-disponiveis`);
   }
 
   criar(dados: UsuarioRequest): Observable<Usuario> {
