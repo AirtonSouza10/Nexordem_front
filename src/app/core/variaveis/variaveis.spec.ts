@@ -117,4 +117,12 @@ describe('registro de variaveis no front', () => {
       { nome: 'c', inicio: 12, fim: 30 },
     ]);
   });
+
+  it('aceita a data em ata (extenso), a formatacao do termo de posse', () => {
+    const p = problemasVariaveis(
+      ['{{posse.data | extenso}}', '{{posse.data | extensao}}'],
+      ['posse.data'],
+    );
+    expect(p.formatacoes).toEqual(['{{posse.data | extensao}}']);
+  });
 });

@@ -148,6 +148,8 @@ export class CertificadosService {
       equipeIds: number[];
       todosElegiveis: boolean;
       enviarEmail: boolean;
+      /** Termos de posse escolhidos (inscricao + comissao). */
+      termos?: { inscricaoId: number; comissaoId: number }[];
     },
   ): Observable<EmissaoCertificados> {
     return this.http.post<EmissaoCertificados>(`${this.base(eventoId)}/emissoes`, dados);
@@ -159,13 +161,21 @@ export class CertificadosService {
 
   emitirUm(
     eventoId: number,
-    alvo: { inscricaoId: number | null; equipeId: number | null },
+    alvo: { inscricaoId: number | null; equipeId: number | null; comissaoId?: number | null },
   ): Observable<CertificadoResumo> {
     return this.http.post<CertificadoResumo>(`${this.base(eventoId)}/emitir-um`, alvo);
   }
 
   reemitir(eventoId: number, id: number): Observable<CertificadoResumo> {
     return this.http.post<CertificadoResumo>(`${this.base(eventoId)}/${id}/reemitir`, {});
+  }
+
+  /** Termo de posse: revoga os termos de quem nao tem presenca registrada. */
+  revogarAusentes(eventoId: number): Observable<{ revogados: number; mantidos: number }> {
+    return this.http.post<{ revogados: number; mantidos: number }>(
+      `${this.base(eventoId)}/revogar-ausentes`,
+      {},
+    );
   }
 
   revogar(eventoId: number, id: number, motivo: string): Observable<CertificadoResumo> {

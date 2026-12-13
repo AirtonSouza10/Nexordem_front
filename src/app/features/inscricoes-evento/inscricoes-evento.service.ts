@@ -1,10 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { montarParams } from '../../core/http/params';
 import { Pagina } from '../../core/models/auth.models';
 import {
+  ComissoesPosse,
   InscricaoEvento,
   InscricaoEventoResumo,
   InscricaoManualRequest,
@@ -15,6 +16,7 @@ import {
   ResumoInscricoes,
   StatusInscricao,
 } from '../../core/models/inscricoes-evento.models';
+import { SEM_AVISO_DE_ERRO } from '../../core/http/erro.interceptor';
 import { ExportacaoService } from '../../shared/exportacao.service';
 
 export interface FiltroInscricoesEvento {
@@ -67,6 +69,35 @@ export class InscricoesEventoService {
 
   buscar(eventoId: number, id: number): Observable<InscricaoEvento> {
     return this.http.get<InscricaoEvento>(`${this.api}/${eventoId}/inscricoes/${id}`);
+  }
+
+  /** Termo de posse: comissoes em que a pessoa toma posse (um termo por comissao) e as opcoes. */
+  comissoesPosse(eventoId: number, id: number): Observable<ComissoesPosse> {
+    return this.http.get<ComissoesPosse>(
+      `${this.api}/${eventoId}/inscricoes/${id}/comissoes-posse`,
+      { context: new HttpContext().set(SEM_AVISO_DE_ERRO, true) },
+    );
+  }
+
+  adicionarComissaoPosse(
+    eventoId: number,
+    id: number,
+    comissaoId: number,
+  ): Observable<ComissoesPosse> {
+    return this.http.post<ComissoesPosse>(
+      `${this.api}/${eventoId}/inscricoes/${id}/comissoes-posse`,
+      { comissaoId },
+    );
+  }
+
+  removerComissaoPosse(
+    eventoId: number,
+    id: number,
+    comissaoId: number,
+  ): Observable<ComissoesPosse> {
+    return this.http.delete<ComissoesPosse>(
+      `${this.api}/${eventoId}/inscricoes/${id}/comissoes-posse/${comissaoId}`,
+    );
   }
 
   criar(eventoId: number, dados: InscricaoManualRequest): Observable<InscricaoEvento> {

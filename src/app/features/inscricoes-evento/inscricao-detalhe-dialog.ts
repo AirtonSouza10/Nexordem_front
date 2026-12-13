@@ -3,10 +3,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { filter, Observable, switchMap } from 'rxjs';
 import {
+  ComissoesPosse,
   InscricaoEvento,
   NOME_FORMA_PAGAMENTO,
   NOME_ORIGEM,
@@ -27,6 +31,8 @@ export interface DadosDetalhe {
   inscricaoId: number;
   /** Evento encerrado/cancelado: so leitura. */
   somenteLeitura: boolean;
+  /** Evento de termo de posse: mostra as comissoes da posse mesmo sem nenhuma escolhida. */
+  termoPosse?: boolean;
 }
 
 /** Detalhe de uma inscricao: dados, valor, respostas, comprovante, pagamentos e acoes. */
@@ -38,8 +44,11 @@ export interface DadosDetalhe {
     RouterLink,
     MatDialogModule,
     MatButtonModule,
+    MatFormFieldModule,
     MatIconModule,
     MatProgressBarModule,
+    MatSelectModule,
+    MatTooltipModule,
   ],
   template: `
     @if (ocupado()) {
@@ -148,6 +157,68 @@ export interface DadosDetalhe {
               }
             </div>
           </section>
+        }
+
+        @if (comissoes(); as c) {
+          @if (dados.termoPosse || c.selecionadas.length) {
+            <section aria-labelledby="titulo-posse">
+              <h3 id="titulo-posse">Comissões da posse</h3>
+              <p class="secundario">
+                Um termo de posse para cada comissão. Termos já emitidos não mudam.
+              </p>
+              <ul class="comissoes">
+                @for (x of c.selecionadas; track x.comissaoId) {
+                  <li>
+                    <div class="corpo">
+                      <strong>{{ x.nome }}</strong>
+                      <span class="secundario">{{
+                        x.vinculoAprovado ? (x.cargo ?? 'membro(a)') : 'Sem vínculo aprovado'
+                      }}</span>
+                    </div>
+                    @if (podeAgir()) {
+                      <button
+                        mat-icon-button
+                        type="button"
+                        (click)="removerComissao(x.comissaoId)"
+                        [disabled]="ocupado()"
+                        matTooltip="Tirar a comissão"
+                        [attr.aria-label]="'Tirar a comissão ' + x.nome"
+                      >
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    }
+                  </li>
+                } @empty {
+                  <li class="secundario pendente">
+                    Nenhuma comissão escolhida: o termo desta pessoa não é emitido.
+                  </li>
+                }
+              </ul>
+              @if (podeAgir() && disponiveis().length) {
+                <mat-form-field
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                  class="nova-comissao"
+                >
+                  <mat-label>Acrescentar comissão</mat-label>
+                  <mat-select
+                    [value]="null"
+                    (valueChange)="adicionarComissao($event)"
+                    [disabled]="ocupado()"
+                  >
+                    @for (o of disponiveis(); track o.comissaoId) {
+                      <mat-option [value]="o.comissaoId"
+                        >{{ o.nome
+                        }}{{
+                          o.vinculoAprovado ? ' · ' + (o.cargo ?? 'membro(a)') : ''
+                        }}</mat-option
+                      >
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+            </section>
+          }
         }
 
         @if (!i.isento || i.pagamentos.length) {
@@ -324,6 +395,35 @@ export interface DadosDetalhe {
       flex: 1 1 220px;
       min-width: 0;
     }
+    .comissoes {
+      list-style: none;
+      margin: 0 0 8px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comissoes li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 12px;
+      border: 1px solid var(--nx-border);
+      border-radius: 12px;
+    }
+    .comissoes li.pendente {
+      border-style: dashed;
+      padding: 10px 12px;
+    }
+    .comissoes .corpo {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .nova-comissao {
+      width: min(420px, 100%);
+    }
     .aviso {
       color: var(--nx-error);
       margin: 8px 0 0;
@@ -340,7 +440,7 @@ export interface DadosDetalhe {
   `,
 })
 export class InscricaoDetalheDialog {
-  private readonly dados = inject<DadosDetalhe>(MAT_DIALOG_DATA);
+  protected readonly dados = inject<DadosDetalhe>(MAT_DIALOG_DATA);
   private readonly service = inject(InscricoesEventoService);
   private readonly dialog = inject(MatDialog);
   private readonly notificacao = inject(NotificacaoService);
@@ -362,10 +462,52 @@ export class InscricaoDetalheDialog {
     return !!s && s !== 'CANCELADA' && s !== 'RECUSADA';
   });
 
+  protected readonly comissoes = signal<ComissoesPosse | null>(null);
+  /** Comissoes que ainda podem ser acrescentadas (as com vinculo aprovado primeiro). */
+  protected readonly disponiveis = computed(() => {
+    const c = this.comissoes();
+    if (!c) return [];
+    const ja = new Set(c.selecionadas.map((x) => x.comissaoId));
+    return c.opcoes
+      .filter((o) => !ja.has(o.comissaoId))
+      .sort((a, b) => Number(b.vinculoAprovado) - Number(a.vinculoAprovado));
+  });
+
   constructor() {
     this.service
       .buscar(this.dados.eventoId, this.dados.inscricaoId)
       .subscribe((i) => this.i.set(i));
+    this.service
+      .comissoesPosse(this.dados.eventoId, this.dados.inscricaoId)
+      .subscribe((c) => this.comissoes.set(c));
+  }
+
+  protected adicionarComissao(comissaoId: number | null): void {
+    if (comissaoId == null) return;
+    this.alterarComissoes(
+      this.service.adicionarComissaoPosse(this.dados.eventoId, this.dados.inscricaoId, comissaoId),
+      'Comissão acrescentada.',
+    );
+  }
+
+  protected removerComissao(comissaoId: number): void {
+    this.alterarComissoes(
+      this.service.removerComissaoPosse(this.dados.eventoId, this.dados.inscricaoId, comissaoId),
+      'Comissão retirada.',
+    );
+  }
+
+  private alterarComissoes(req: Observable<ComissoesPosse>, mensagem: string): void {
+    this.ocupado.set(true);
+    req.subscribe({
+      next: (c) => {
+        this.comissoes.set(c);
+        this.alterado.set(true);
+        this.ocupado.set(false);
+        this.notificacao.sucesso(mensagem);
+      },
+      error: () => this.ocupado.set(false),
+    });
   }
 
   private executar(req: Observable<InscricaoEvento>, mensagem: string): void {

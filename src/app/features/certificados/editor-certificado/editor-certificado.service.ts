@@ -5,13 +5,15 @@ import { environment } from '../../../../environments/environment';
 import { montarParams } from '../../../core/http/params';
 import { DesignCertificado, Orientacao } from '../render/design-certificado';
 
-export type CategoriaCertificado = 'PARTICIPACAO' | 'PALESTRANTE' | 'ORGANIZACAO' | 'OUTRO';
+export type CategoriaCertificado =
+  'PARTICIPACAO' | 'PALESTRANTE' | 'ORGANIZACAO' | 'POSSE' | 'OUTRO';
 export type ModoEdicaoCertificado = 'LIVRE' | 'CONTEUDO_APENAS';
 
 export const CATEGORIAS_CERTIFICADO: { valor: CategoriaCertificado; rotulo: string }[] = [
   { valor: 'PARTICIPACAO', rotulo: 'Participação' },
   { valor: 'PALESTRANTE', rotulo: 'Palestrante' },
   { valor: 'ORGANIZACAO', rotulo: 'Organização' },
+  { valor: 'POSSE', rotulo: 'Termo de posse' },
   { valor: 'OUTRO', rotulo: 'Outro' },
 ];
 

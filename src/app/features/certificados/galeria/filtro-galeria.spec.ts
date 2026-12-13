@@ -21,6 +21,14 @@ const lista = [
     fabrica: false,
     categoria: 'PALESTRANTE' as const,
   },
+  {
+    ...base,
+    id: 10,
+    nome: 'Termo de posse',
+    fabrica: true,
+    orientacao: 'RETRATO' as const,
+    categoria: 'POSSE' as const,
+  },
 ];
 const todos: FiltrosGaleria = {
   busca: '',
@@ -34,16 +42,17 @@ const ids = (f: Partial<FiltrosGaleria>) =>
 
 describe('filtros da galeria de modelos', () => {
   it('mostra só os ativos e deixa de fora as personalizações de evento', () => {
-    expect(ids({})).toEqual([9, 2, 1, 7, 8]);
+    expect(ids({})).toEqual([9, 2, 1, 7, 8, 10]);
     expect(ids({ situacao: 'inativos' })).toEqual([5]);
     expect(ids({ situacao: 'todos' })).not.toContain(6);
   });
 
   it('filtra por escopo, orientação e categoria', () => {
-    expect(ids({ escopo: 'sistema' })).toEqual([2, 1, 7]);
+    expect(ids({ escopo: 'sistema' })).toEqual([2, 1, 7, 10]);
     expect(ids({ escopo: 'unidade' })).toEqual([9, 8]);
-    expect(ids({ orientacao: 'RETRATO' })).toEqual([7]);
+    expect(ids({ orientacao: 'RETRATO' })).toEqual([7, 10]);
     expect(ids({ categoria: 'PALESTRANTE' })).toEqual([8]);
+    expect(ids({ categoria: 'POSSE' })).toEqual([10]);
   });
 
   it('busca no nome e na descrição sem diferenciar acentos', () => {
@@ -52,6 +61,6 @@ describe('filtros da galeria de modelos', () => {
   });
 
   it('ordena os do sistema primeiro, na ordem de carga, e os demais pelo nome', () => {
-    expect([...lista].sort(ordemGaleria).map((t) => t.id)).toEqual([1, 2, 7, 5, 8, 6, 9]);
+    expect([...lista].sort(ordemGaleria).map((t) => t.id)).toEqual([1, 2, 7, 10, 5, 8, 6, 9]);
   });
 });

@@ -133,7 +133,8 @@ const ICONE: Record<ElementoCertificado['tipo'], string> = {
       border-left-color: var(--nx-primary);
     }
     li.oculta .nome {
-      opacity: 0.5;
+      color: var(--nx-text-muted);
+      font-style: italic;
     }
     li.vazio {
       padding: 12px;

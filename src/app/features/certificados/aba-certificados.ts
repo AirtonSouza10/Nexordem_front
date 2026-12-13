@@ -40,6 +40,7 @@ import { confirmar } from '../../shared/confirmacao-dialog';
 import { ExportacaoService } from '../../shared/exportacao.service';
 import { NotificacaoService } from '../../shared/notificacao.service';
 import { MotivoDialog } from '../eventos/motivo-dialog';
+import { InscricaoDetalheDialog } from '../inscricoes-evento/inscricao-detalhe-dialog';
 import { CertificadosService } from './certificados.service';
 import { mensagemDeErro } from './modelo-certificado-editor';
 import { ModelosDoEvento, TIPOS } from './modelos-do-evento';
@@ -105,6 +106,26 @@ export class AbaCertificados {
   private sondagem?: ReturnType<typeof setTimeout>;
 
   protected readonly emAndamento = computed(() => this.painel()?.emissao?.status === 'PROCESSANDO');
+
+  /** O modelo dos participantes e um termo de posse (um termo por comissao, sem exigir frequencia). */
+  protected readonly termoPosse = computed(() => !!this.painel()?.termoPosse);
+  /** "termo(s) de posse" ou "certificado(s)", para os textos da tela. */
+  protected readonly documento = computed(() =>
+    this.termoPosse() ? 'termo(s) de posse' : 'certificado(s)',
+  );
+  /** Inscritos sem comissao da posse escolhida (o termo deles nao sai). */
+  protected readonly semComissao = computed(() =>
+    (this.painel()?.participantes ?? []).filter((x) => x.pendencia === 'ESCOLHER_COMISSAO'),
+  );
+  protected readonly equipeSemModelo = computed(
+    () => (this.painel()?.equipe ?? []).filter((x) => x.pendencia === 'MODELO_EQUIPE').length,
+  );
+  /** Ano da posse (inicio do evento), para o texto padrao do mandato. */
+  protected readonly anoPosse = computed(() => new Date(this.evento().dataInicio).getFullYear());
+  /** A posse ja comecou: da para revogar os termos de quem faltou. */
+  protected readonly posseAconteceu = computed(
+    () => new Date(this.evento().dataInicio).getTime() <= Date.now(),
+  );
 
   protected readonly participantes = computed(() =>
     this.filtrar(this.painel()?.participantes ?? []),
@@ -350,7 +371,7 @@ export class AbaCertificados {
           this.acompanhar(emissaoId);
         } else {
           if (em.falhas) this.notificacao.aviso(`Emissão concluída com ${em.falhas} falha(s).`);
-          else this.notificacao.sucesso(`${em.emitidos} certificado(s) emitido(s).`);
+          else this.notificacao.sucesso(`${em.emitidos} ${this.documento()} emitido(s).`);
           this.carregar();
         }
       });
@@ -364,7 +385,12 @@ export class AbaCertificados {
       if (f === 'A_EMITIR' && !this.aEmitir(x)) return false;
       if (f === 'EMITIDOS' && x.certificado?.status !== 'VALIDO') return false;
       if (f === 'SEM_DIREITO' && x.elegivel) return false;
-      return !t || normalizar(x.nome).includes(t) || (x.email ?? '').toLowerCase().includes(t);
+      return (
+        !t ||
+        normalizar(x.nome).includes(t) ||
+        (x.email ?? '').toLowerCase().includes(t) ||
+        normalizar(x.comissaoPosse ?? '').includes(t)
+      );
     });
   }
 
@@ -376,8 +402,10 @@ export class AbaCertificados {
     return x.elegivel && x.certificado?.status !== 'VALIDO';
   }
 
+  /** Termo de posse: uma linha por comissao, entao a chave leva a comissao. */
   protected chave(x: ElegivelCertificado): string {
-    return x.inscricaoId ? 'i' + x.inscricaoId : 'e' + x.equipeId;
+    if (!x.inscricaoId) return 'e' + x.equipeId;
+    return 'i' + x.inscricaoId + (x.comissaoPosseId ? 'c' + x.comissaoPosseId : '');
   }
 
   protected selecionado(x: ElegivelCertificado): boolean {
@@ -409,9 +437,9 @@ export class AbaCertificados {
   protected emitirTodos(): void {
     const n = this.contagem().A_EMITIR;
     confirmar(this.dialog, {
-      titulo: 'Emitir certificados',
+      titulo: this.termoPosse() ? 'Emitir termos de posse' : 'Emitir certificados',
       mensagem:
-        `Emitir ${n} certificado(s) para todos que têm direito e ainda não receberam?` +
+        `Emitir ${n} ${this.documento()} para todos que têm direito e ainda não receberam?` +
         (this.enviarEmail ? ' Cada pessoa recebe o PDF por e-mail.' : ''),
       confirmar: 'Emitir',
     })
@@ -420,18 +448,14 @@ export class AbaCertificados {
   }
 
   protected emitirSelecionados(): void {
-    const s = [...this.selecionados()];
-    this.iniciar({
-      inscricaoIds: s.filter((k) => k.startsWith('i')).map((k) => Number(k.slice(1))),
-      equipeIds: s.filter((k) => k.startsWith('e')).map((k) => Number(k.slice(1))),
-      todosElegiveis: false,
-    });
+    this.iniciar({ ...alvosDaSelecao([...this.selecionados()]), todosElegiveis: false });
   }
 
   private iniciar(alvos: {
     inscricaoIds: number[];
     equipeIds: number[];
     todosElegiveis: boolean;
+    termos?: { inscricaoId: number; comissaoId: number }[];
   }): void {
     this.ocupado.set(true);
     this.service.emitir(this.evento().id, { ...alvos, enviarEmail: this.enviarEmail }).subscribe({
@@ -448,8 +472,12 @@ export class AbaCertificados {
 
   protected emitirUm(x: ElegivelCertificado): void {
     this.executar(
-      this.service.emitirUm(this.evento().id, { inscricaoId: x.inscricaoId, equipeId: x.equipeId }),
-      'Certificado emitido.',
+      this.service.emitirUm(this.evento().id, {
+        inscricaoId: x.inscricaoId,
+        equipeId: x.equipeId,
+        comissaoId: x.comissaoPosseId ?? null,
+      }),
+      x.comissaoPosseId ? 'Termo de posse emitido.' : 'Certificado emitido.',
     );
   }
 
@@ -500,6 +528,50 @@ export class AbaCertificados {
       )
       .subscribe({
         next: () => this.concluir('Certificado revogado.'),
+        error: () => this.ocupado.set(false),
+      });
+  }
+
+  /** Abre a ficha da inscricao para escolher as comissoes da posse. */
+  protected escolherComissao(x: ElegivelCertificado): void {
+    if (!x.inscricaoId) return;
+    this.dialog
+      .open(InscricaoDetalheDialog, {
+        data: {
+          eventoId: this.evento().id,
+          inscricaoId: x.inscricaoId,
+          somenteLeitura: false,
+          termoPosse: true,
+        },
+        maxWidth: '96vw',
+      })
+      .afterClosed()
+      .subscribe(() => this.carregar());
+  }
+
+  /** Termo de posse: revoga os termos de quem nao tem presenca registrada no check-in. */
+  protected revogarAusentes(): void {
+    confirmar(this.dialog, {
+      titulo: 'Revogar termos de quem faltou',
+      mensagem:
+        'Os termos de posse válidos de quem não tem presença registrada no check-in passam a aparecer ' +
+        'como revogados na validação, com o motivo "Não compareceu à posse". Confira as presenças antes.',
+      confirmar: 'Revogar termos',
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => {
+          this.ocupado.set(true);
+          return this.service.revogarAusentes(this.evento().id);
+        }),
+      )
+      .subscribe({
+        next: (r) =>
+          this.concluir(
+            r.revogados
+              ? `${r.revogados} termo(s) revogado(s). ${r.mantidos} continuam válidos.`
+              : 'Nenhum termo revogado: todos têm presença registrada.',
+          ),
         error: () => this.ocupado.set(false),
       });
   }
@@ -560,6 +632,24 @@ export class AbaCertificados {
     },
     { valor: 'EVENTO', rotulo: 'A carga horária total do evento' },
   ];
+}
+
+/** Separa as chaves selecionadas em inscricoes, equipe e termos de posse (inscricao + comissao). */
+export function alvosDaSelecao(chaves: string[]): {
+  inscricaoIds: number[];
+  equipeIds: number[];
+  termos: { inscricaoId: number; comissaoId: number }[];
+} {
+  const inscricaoIds: number[] = [];
+  const equipeIds: number[] = [];
+  const termos: { inscricaoId: number; comissaoId: number }[] = [];
+  for (const k of chaves) {
+    const termo = /^i(\d+)c(\d+)$/.exec(k);
+    if (termo) termos.push({ inscricaoId: Number(termo[1]), comissaoId: Number(termo[2]) });
+    else if (k.startsWith('i')) inscricaoIds.push(Number(k.slice(1)));
+    else if (k.startsWith('e')) equipeIds.push(Number(k.slice(1)));
+  }
+  return { inscricaoIds, equipeIds, termos };
 }
 
 function normalizar(s: string): string {
