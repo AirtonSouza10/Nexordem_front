@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { SistemaLiberado } from '../../core/models/auth.models';
 import { NOME_PERFIL } from '../../layout/shell/sidebar/sidebar';
@@ -10,7 +10,7 @@ import { EmptyState } from '../../shared/ui';
 /** Hub "Meus sistemas": os sistemas liberados para o usuario e os dados da conta. */
 @Component({
   selector: 'app-meus-sistemas',
-  imports: [MatButtonModule, MatIconModule, EmptyState],
+  imports: [RouterLink, MatButtonModule, MatIconModule, EmptyState],
   template: `
     <a class="pular" href="#conteudo-hub">Pular para o conteúdo</a>
     <header class="topo">
@@ -85,9 +85,16 @@ import { EmptyState } from '../../shared/ui';
             }
           </dl>
         }
-        <button mat-button type="button" (click)="auth.logout()">
-          <mat-icon>logout</mat-icon> Sair de todos os sistemas
-        </button>
+        <div class="acoes-conta">
+          @if (ehAdministrador()) {
+            <a mat-stroked-button routerLink="/usuarios">
+              <mat-icon>manage_accounts</mat-icon> Usuários da empresa
+            </a>
+          }
+          <button mat-button type="button" (click)="auth.logout()">
+            <mat-icon>logout</mat-icon> Sair de todos os sistemas
+          </button>
+        </div>
       </section>
     </main>
   `,
@@ -249,6 +256,11 @@ import { EmptyState } from '../../shared/ui';
         margin: 0;
         overflow-wrap: anywhere;
       }
+    }
+    .acoes-conta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--nx-space-2);
     }
     @media (max-width: 599.98px) {
       .topo {

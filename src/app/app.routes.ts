@@ -476,9 +476,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/auditoria/auditoria-lista').then((m) => m.AuditoriaLista),
       },
+      // a antiga tela Gestores virou Usuarios (o endereco antigo continua valendo)
+      { path: 'gestores', pathMatch: 'full', redirectTo: 'usuarios' },
       {
-        path: 'gestores',
-        title: 'Gestores',
+        path: 'usuarios',
+        title: 'Usuários',
         canActivate: [perfilGuard('SUPER_ADMIN')],
         loadComponent: () =>
           import('./features/gestores/gestores-lista').then((m) => m.GestoresLista),
