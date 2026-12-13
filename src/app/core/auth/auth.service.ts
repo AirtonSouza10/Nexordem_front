@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { SEM_AVISO_DE_ERRO } from '../http/erro.interceptor';
 import { LoginResponse, Perfil, PreferenciasUsuario, UsuarioLogado } from '../models/auth.models';
 
 const CHAVE_ACCESS = 'nexordem.access';
@@ -27,9 +28,16 @@ export class AuthService {
   }
 
   login(email: string, senha: string): Observable<LoginResponse> {
-    return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, senha })
-      .pipe(tap((r) => this.salvar(r)));
+    return (
+      this.http
+        // a tela de login mostra o erro no proprio formulario (sem o aviso geral)
+        .post<LoginResponse>(
+          `${environment.apiUrl}/auth/login`,
+          { email, senha },
+          { context: new HttpContext().set(SEM_AVISO_DE_ERRO, true) },
+        )
+        .pipe(tap((r) => this.salvar(r)))
+    );
   }
 
   refresh(): Observable<LoginResponse> {
